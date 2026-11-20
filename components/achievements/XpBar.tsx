@@ -49,7 +49,6 @@ export function XpBar({
   // The numbers are drawn inside the border, like the Profile and map bars.
   const innerW = width - SOFT_BAR.border * 2;
   const innerH = BAR_HEIGHT - SOFT_BAR.border * 2;
-  const innerRadius = SOFT_BAR.radius - SOFT_BAR.border - SOFT_BAR.inset;
   const nextX = useDerivedValue(() =>
     nextFont ? innerW - TEXT_INSET - nextFont.measureText(nextText.value).width : 0,
   );
@@ -71,14 +70,14 @@ export function XpBar({
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
     >
-      {/* The fill runs right up to the border, with a rounded end so it never looks cut off. */}
+      {/* The fill runs right up to the border and ends in a straight edge. */}
       <View
         className="absolute"
         style={{ top: SOFT_BAR.inset, bottom: SOFT_BAR.inset, left: SOFT_BAR.inset, right: SOFT_BAR.inset }}
       >
         <Animated.View
           style={[
-            { height: "100%", minWidth: innerRadius * 2, borderRadius: innerRadius, backgroundColor: SOFT_BAR.fill },
+            { height: "100%", backgroundColor: SOFT_BAR.fill },
             fillStyle,
           ]}
         />

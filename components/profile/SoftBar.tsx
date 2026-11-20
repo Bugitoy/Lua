@@ -25,12 +25,10 @@ type SoftBarProps = {
 
 /**
  * A white bar with a soft grey border, filled light green from the left
- * right up to the border. The fill's end is rounded, so it never looks cut off.
+ * right up to the border, with a straight edge where the fill ends.
  */
 export function SoftBar({ progress, height = SOFT_BAR.height, children, accessibilityLabel }: SoftBarProps) {
   const p = Math.min(1, Math.max(0, progress || 0));
-  // Matches the bar's inside corners, so the fill's rounded end curves like the bar.
-  const innerRadius = Math.max(4, SOFT_BAR.radius - SOFT_BAR.border - SOFT_BAR.inset);
   return (
     <View
       accessible={accessibilityLabel != null}
@@ -48,14 +46,8 @@ export function SoftBar({ progress, height = SOFT_BAR.height, children, accessib
       <View className="absolute" style={{ top: SOFT_BAR.inset, bottom: SOFT_BAR.inset, left: SOFT_BAR.inset, right: SOFT_BAR.inset }}>
         {p > 0 ? (
           <View
-            style={{
-              height: "100%",
-              width: `${p * 100}%`,
-              // Never thinner than its own rounded ends.
-              minWidth: innerRadius * 2,
-              borderRadius: innerRadius,
-              backgroundColor: SOFT_BAR.fill,
-            }}
+            // A straight end; the bar's rounded corners clip its start.
+            style={{ height: "100%", width: `${p * 100}%`, backgroundColor: SOFT_BAR.fill }}
           />
         ) : null}
       </View>
