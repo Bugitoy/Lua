@@ -114,7 +114,6 @@
     },
     "title": "일정",
     "backToToday": "오늘로 돌아가기",
-    "liveMap": "실시간 지도",
     "empty": {
       "todayTitle": "아직 목표가 없습니다",
       "todayDescription": "+ 버튼을 눌러 장소를 추가하세요. 그곳까지 걸어간 다음 여기에서 목표를 체크하세요.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "완료",
+      "xp": "+{{xp}} XP",
       "notReached": "미도착",
       "tickOff": "체크하기",
       "tickOffLabel": "{{title}} 체크하기",
@@ -227,18 +227,24 @@
       "editHint": "탭하여 수정, 길게 눌러 삭제"
     },
     "status": {
-      "today": "실시간",
-      "past": "지난 날",
-      "future": "예정",
-      "done": "{{done}}/{{total}} 완료",
-      "goals_other": "목표 {{count}}개",
-      "empty": "목표 없음"
+      "done": "{{done}}/{{total}} 완료"
+    },
+    "list": {
+      "title": "목표",
+      "planned": "{{count}}개 예정"
+    },
+    "filter": {
+      "all": "전체 {{count}}",
+      "done": "완료 {{count}}",
+      "missed": "놓침 {{count}}",
+      "noneDone": "아직 완료한 목표가 없어요",
+      "noneMissed": "놓친 목표가 없어요"
     },
     "calendar": {
       "previous": "이전",
       "next": "다음",
       "showMonth": "한 달 전체 보기",
-      "showWeek": "한 주 보기",
+      "showYear": "1년 전체 보기",
       "dayGoals_other": "{{date}}, 목표 {{count}}개"
     }
   },
@@ -943,7 +949,6 @@
     "profileAvatar": "프로필 아바타",
     "customizeAvatarHint": "옷장을 열어 Lua를 꾸밉니다",
     "openProfile": "프로필 열기",
-    "openLiveMap": "실시간 지도 열기",
     "addScheduleItem": "일정 항목 추가",
     "recenterOnMe": "내 위치로 재중심",
     "zoomInMap": "지도 확대",

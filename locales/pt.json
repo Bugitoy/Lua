@@ -114,7 +114,6 @@
     },
     "title": "Agenda",
     "backToToday": "Voltar para hoje",
-    "liveMap": "Mapa ao vivo",
     "empty": {
       "todayTitle": "Ainda não há metas",
       "todayDescription": "Toque no botão + para adicionar um lugar. Caminhe até ele e depois marque a meta como feita aqui.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "Concluída",
+      "xp": "+{{xp}} XP",
       "notReached": "Não alcançada",
       "tickOff": "Marcar feita",
       "tickOffLabel": "Marcar {{title}} como feita",
@@ -227,19 +227,24 @@
       "editHint": "Toque para editar, toque e segure para remover"
     },
     "status": {
-      "today": "Ao vivo",
-      "past": "Passado",
-      "future": "Planejado",
-      "done": "{{done}}/{{total}} concluídas",
-      "goals_one": "{{count}} meta",
-      "goals_other": "{{count}} metas",
-      "empty": "Sem metas"
+      "done": "{{done}}/{{total}} concluídas"
+    },
+    "list": {
+      "title": "Metas",
+      "planned": "{{count}} planejadas"
+    },
+    "filter": {
+      "all": "Todas {{count}}",
+      "done": "Feitas {{count}}",
+      "missed": "Perdidas {{count}}",
+      "noneDone": "Nenhuma meta feita ainda",
+      "noneMissed": "Nenhuma meta perdida"
     },
     "calendar": {
       "previous": "Anterior",
       "next": "Próximo",
       "showMonth": "Mostrar o mês inteiro",
-      "showWeek": "Mostrar uma semana",
+      "showYear": "Mostrar o ano inteiro",
       "dayGoals_one": "{{date}}, {{count}} meta",
       "dayGoals_other": "{{date}}, {{count}} metas"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "Avatar do perfil",
     "customizeAvatarHint": "Abre o guarda-roupa para vestir seu Lua",
     "openProfile": "Abrir perfil",
-    "openLiveMap": "Abrir mapa ao vivo",
     "addScheduleItem": "Adicionar item à agenda",
     "recenterOnMe": "Centralizar em mim",
     "zoomInMap": "Aumentar zoom do mapa",

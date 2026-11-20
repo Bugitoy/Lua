@@ -114,7 +114,6 @@
     },
     "title": "कार्यक्रम",
     "backToToday": "आज पर वापस जाएँ",
-    "liveMap": "लाइव मानचित्र",
     "empty": {
       "todayTitle": "अभी कोई लक्ष्य नहीं",
       "todayDescription": "स्थान जोड़ने के लिए + बटन दबाएँ। वहाँ तक चलकर जाएँ, फिर यहाँ लक्ष्य को पूरा चिह्नित करें।",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "पूर्ण",
+      "xp": "+{{xp}} XP",
       "notReached": "पहुँचे नहीं",
       "tickOff": "पूरा करें",
       "tickOffLabel": "{{title}} पूरा चिह्नित करें",
@@ -227,19 +227,24 @@
       "editHint": "बदलने के लिए टैप करें, हटाने के लिए देर तक दबाएँ"
     },
     "status": {
-      "today": "लाइव",
-      "past": "बीता दिन",
-      "future": "योजना",
-      "done": "{{done}}/{{total}} पूरे",
-      "goals_one": "{{count}} लक्ष्य",
-      "goals_other": "{{count}} लक्ष्य",
-      "empty": "कोई लक्ष्य नहीं"
+      "done": "{{done}}/{{total}} पूरे"
+    },
+    "list": {
+      "title": "लक्ष्य",
+      "planned": "{{count}} तय"
+    },
+    "filter": {
+      "all": "सभी {{count}}",
+      "done": "पूरे {{count}}",
+      "missed": "छूटे {{count}}",
+      "noneDone": "अभी तक कोई लक्ष्य पूरा नहीं हुआ",
+      "noneMissed": "कोई लक्ष्य नहीं छूटा"
     },
     "calendar": {
       "previous": "पिछला",
       "next": "अगला",
       "showMonth": "पूरा महीना दिखाएँ",
-      "showWeek": "एक सप्ताह दिखाएँ",
+      "showYear": "पूरा साल दिखाएँ",
       "dayGoals_one": "{{date}}, {{count}} लक्ष्य",
       "dayGoals_other": "{{date}}, {{count}} लक्ष्य"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "प्रोफ़ाइल अवतार",
     "customizeAvatarHint": "अपने Lua को तैयार करने के लिए वॉर्डरोब खोलता है",
     "openProfile": "प्रोफ़ाइल खोलें",
-    "openLiveMap": "लाइव मानचित्र खोलें",
     "addScheduleItem": "कार्यक्रम आइटम जोड़ें",
     "recenterOnMe": "मेरे स्थान पर केंद्रित करें",
     "zoomInMap": "मानचित्र ज़ूम इन",

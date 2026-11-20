@@ -2,29 +2,16 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
 import { Link } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GeoMapView } from "@/components/map/GeoMapView";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { AddScheduleModal } from "@/components/schedule/AddScheduleModal";
 import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
+import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
-import { ScheduleItemCard, type GoalCardStatus } from "@/components/schedule/ScheduleItemCard";
-import {
-  SCHEDULE_THEME_PRESETS,
-  type GoalFields,
-  type ScheduleThemeKey,
-} from "@/components/schedule/scheduleTypes";
+import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useLocation } from "@/hooks/useLocation";
@@ -32,7 +19,7 @@ import { dayKey, startOfDay } from "@/lib/dayKey";
 import { useDayHistory } from "@/lib/dayHistory";
 import { tickOffGoal } from "@/lib/goalCheckIn";
 import { getGoalPlan, planFields, planOccursOn, plansOn, useGoalPlans } from "@/lib/goalPlans";
-import { formatAppDate, formatAppTime } from "@/lib/i18n/formatLocale";
+import { formatAppDate } from "@/lib/i18n/formatLocale";
 import {
   addGoal,
   editGoal,
@@ -47,24 +34,23 @@ import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
 /** Past days are read-only, today is live, later days hold planned goals. */
 type DayKind = "past" | "today" | "future";
 
+/** Which of the day's goals the list shows. */
+type GoalFilter = "all" | "done" | "missed";
+
 type GoalCard = {
   key: string;
   time: string;
   title: string;
   location: string;
   note?: string;
-  themeKey: ScheduleThemeKey;
   repeating: boolean;
-  status: GoalCardStatus;
+  status: GoalStatus;
+  xpEarned?: number;
   /** Null for a past day's goal, which can't change. */
   target: GoalTarget | null;
 };
 
-const STATUS_DOT: Record<DayKind, string> = {
-  past: "#a3a3a3",
-  today: LUA_GREEN,
-  future: "#f59e0b",
-};
+const isDone = (status: GoalStatus) => status === "complete" || status === "done";
 
 function itemFields(item: ScheduledItem): GoalFields {
   const {
@@ -74,6 +60,7 @@ function itemFields(item: ScheduledItem): GoalFields {
     arrivalId: _arrivalId,
     completed: _completed,
     completedAtMs: _completedAtMs,
+    xpEarned: _xpEarned,
     seriesId: _seriesId,
     ...fields
   } = item;
@@ -108,8 +95,7 @@ export default function ScheduleScreen() {
   const scheduledItems = useScheduledItems();
   const plans = useGoalPlans();
   const history = useDayHistory();
-  // The map tab already tracks the user; this one only needs a position while it
-  // is showing, and no compass for the small preview map.
+  // A rough position while this tab is showing, to rank the new goal sheet's place search.
   const isFocused = useIsFocused();
   const { location } = useLocation({ enabled: isFocused });
 
@@ -121,8 +107,7 @@ export default function ScheduleScreen() {
     [lat, lng],
   );
 
-  // Live clock — shows hours and minutes, so it ticks on each minute boundary
-  // instead of re-rendering the whole screen every second.
+  // Ticks each minute, so "today" moves on at midnight while the screen is open.
   const [now, setNow] = useState(() => new Date());
   const tickRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -138,12 +123,6 @@ export default function ScheduleScreen() {
       if (tickRef.current) clearTimeout(tickRef.current);
     };
   }, []);
-  const timeString = formatAppTime(now, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  // The clock also moves "today" on at midnight.
   const today = dayKey(now);
   /** The day picked on the calendar; null follows today. */
   const [pickedDay, setPickedDay] = useState<string | null>(null);
@@ -173,9 +152,9 @@ export default function ScheduleScreen() {
         title: goal.title,
         location: goal.location,
         note: goal.note,
-        themeKey: goal.themeKey,
         repeating: goal.repeating === true,
         status: goal.completed ? "done" : "missed",
+        xpEarned: goal.xpEarned,
         target: null,
       }));
     }
@@ -186,9 +165,9 @@ export default function ScheduleScreen() {
         title: item.title,
         location: item.location,
         note: item.note,
-        themeKey: item.themeKey,
         repeating: !!item.seriesId,
         status: item.completed ? "complete" : item.reachedAtMs != null ? "reached" : "pending",
+        xpEarned: item.xpEarned,
         target: { kind: "today", item },
       }));
     }
@@ -198,20 +177,33 @@ export default function ScheduleScreen() {
       title: plan.title,
       location: plan.location,
       note: plan.note,
-      themeKey: plan.themeKey,
       repeating: plan.repeat != null,
       status: "planned",
       target: { kind: "planned", plan, day: selectedDay },
     }));
   }, [history, kind, plans, scheduledItems, selectedDay]);
 
-  const doneCount = cards.filter((c) => c.status === "complete" || c.status === "done").length;
-  const statusDetail =
+  const doneCount = cards.filter((c) => isDone(c.status)).length;
+  // Only a day that has ended can have missed goals; today's unfinished ones are still to do.
+  const missedCount = cards.filter((c) => c.status === "missed").length;
+  const listDetail =
     cards.length === 0
-      ? t("schedule.status.empty")
+      ? null
       : kind === "future"
-        ? t("schedule.status.goals", { count: cards.length })
+        ? t("schedule.list.planned", { count: cards.length })
         : t("schedule.status.done", { done: doneCount, total: cards.length });
+
+  // All / Done / Missed, for days that have results (today and past days).
+  const [filter, setFilter] = useState<GoalFilter>("all");
+  useEffect(() => setFilter("all"), [selectedDay]);
+  const showFilters = kind !== "future" && cards.length > 0;
+  const shownCards = !showFilters
+    ? cards
+    : filter === "done"
+      ? cards.filter((c) => isDone(c.status))
+      : filter === "missed"
+        ? cards.filter((c) => c.status === "missed")
+        : cards;
 
   // ─── New goal / edit sheet ──────────────────────────────────────────────────
 
@@ -317,56 +309,10 @@ export default function ScheduleScreen() {
           </View>
           <Link href="/(tabs)/profile" asChild>
             <Pressable accessibilityLabel={t("a11y.openProfile")}>
-              <MySpriteAvatar size={44} backdrop="transparent" />
+              <MySpriteAvatar size={44} />
             </Pressable>
           </Link>
         </View>
-
-        {kind === "today" && (
-          <View
-            className="mb-5 overflow-hidden rounded-2xl"
-            style={{ height: 148, backgroundColor: "#e5e5e5" }}
-          >
-            <GeoMapView
-              currentLocation={location}
-              destination={null}
-              nearbyPlaces={[]}
-              scheduledItems={scheduledItems}
-              interactive={false}
-            />
-            <Link href="/" asChild>
-              <Pressable
-                accessibilityLabel={t("a11y.openLiveMap")}
-                style={StyleSheet.absoluteFill}
-              >
-                <View
-                  className="absolute inset-0 bg-neutral-900/25"
-                  pointerEvents="none"
-                />
-                <View className="absolute bottom-0 left-0 right-0 flex-row items-center justify-between px-3 py-2">
-                  <View className="rounded-md bg-black/40 px-2 py-1">
-                    <Text
-                      className="text-xs text-white"
-                      style={{ fontFamily: Pixelify.medium }}
-                    >
-                      {t("schedule.liveMap")}
-                    </Text>
-                  </View>
-                  <Text
-                    className="text-white"
-                    style={{
-                      fontFamily: Pixelify.bold,
-                      fontSize: 32,
-                      lineHeight: 32,
-                    }}
-                  >
-                    {timeString}
-                  </Text>
-                </View>
-              </Pressable>
-            </Link>
-          </View>
-        )}
 
         <ScheduleCalendar
           selectedDay={selectedDay}
@@ -375,23 +321,25 @@ export default function ScheduleScreen() {
           countFor={countFor}
         />
 
-        <View className="mb-4 mt-3 flex-row items-center gap-2 px-1">
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: STATUS_DOT[kind] }} />
-          <Text className="text-neutral-600" style={{ fontFamily: Pixelify.medium, fontSize: 12 }}>
-            {`${t(`schedule.status.${kind}`)} · ${statusDetail}`}
-          </Text>
-        </View>
+        {/* GOALS · 2/6 DONE */}
+        <Text
+          className="mb-3 mt-6 px-1 text-neutral-500"
+          style={{ fontFamily: Pixelify.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase" }}
+        >
+          {listDetail ? `${t("schedule.list.title")} · ${listDetail}` : t("schedule.list.title")}
+        </Text>
+
+        {showFilters ? (
+          <View className="mb-3 flex-row items-center gap-2">
+            <FilterChip label={t("schedule.filter.all", { count: cards.length })} active={filter === "all"} onPress={() => setFilter("all")} />
+            <FilterChip label={t("schedule.filter.done", { count: doneCount })} active={filter === "done"} onPress={() => setFilter("done")} />
+            <FilterChip label={t("schedule.filter.missed", { count: missedCount })} active={filter === "missed"} onPress={() => setFilter("missed")} />
+          </View>
+        ) : null}
 
         {cards.length === 0 ? (
-          <View
-            className="items-center rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-10"
-            style={{ marginBottom: 24 }}
-          >
-            <Ionicons
-              name={kind === "today" ? "map-outline" : "calendar-outline"}
-              size={32}
-              color="#a3a3a3"
-            />
+          <View className="items-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-10">
+            <Ionicons name={kind === "today" ? "flag-outline" : "calendar-outline"} size={32} color="#a3a3a3" />
             <Text
               className="mt-3 text-center text-neutral-700"
               style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
@@ -405,30 +353,34 @@ export default function ScheduleScreen() {
               {t(`schedule.empty.${kind}Description`)}
             </Text>
           </View>
+        ) : shownCards.length === 0 ? (
+          <View className="items-center rounded-3xl bg-white px-6 py-8">
+            <Text className="text-center text-neutral-500" style={{ fontFamily: Pixelify.medium, fontSize: 12 }}>
+              {t(filter === "done" ? "schedule.filter.noneDone" : "schedule.filter.noneMissed")}
+            </Text>
+          </View>
         ) : (
-          cards.map((card) => {
-            const preset = SCHEDULE_THEME_PRESETS[card.themeKey] ?? SCHEDULE_THEME_PRESETS.academic;
-            const { target } = card;
-            return (
-              <ScheduleItemCard
-                key={card.key}
-                time={card.time}
-                title={card.title}
-                location={card.location}
-                note={card.note}
-                icon={preset.icon}
-                repeating={card.repeating}
-                status={card.status}
-                onPress={target && card.status !== "complete" ? () => openEdit(target) : undefined}
-                onLongPress={target ? () => confirmRemove(target, card.title) : undefined}
-                onTickOff={
+          <GoalList
+            goals={shownCards.map((card): GoalRowData => {
+              const { target } = card;
+              return {
+                key: card.key,
+                time: card.time,
+                title: card.title,
+                location: card.location,
+                note: card.note,
+                repeating: card.repeating,
+                status: card.status,
+                xpEarned: card.xpEarned,
+                onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
+                onLongPress: target ? () => confirmRemove(target, card.title) : undefined,
+                onTickOff:
                   target?.kind === "today" && card.status === "reached"
                     ? () => tickOffGoal(target.item.id)
-                    : undefined
-                }
-              />
-            );
-          })
+                    : undefined,
+              };
+            })}
+          />
         )}
       </ScrollView>
 
@@ -503,5 +455,27 @@ export default function ScheduleScreen() {
         ) : null}
       </Modal>
     </View>
+  );
+}
+
+/** One of the All / Done / Missed filters over the goal list. */
+function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      hitSlop={4}
+      className="rounded-full border px-4 py-2 active:opacity-70"
+      style={
+        active
+          ? { borderColor: LUA_GREEN, backgroundColor: "rgba(22,163,74,0.08)" }
+          : { borderColor: "transparent" }
+      }
+    >
+      <Text style={{ fontFamily: Pixelify.semibold, fontSize: 13, color: active ? LUA_GREEN : "#525252" }}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }

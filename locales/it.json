@@ -114,7 +114,6 @@
     },
     "title": "Programma",
     "backToToday": "Torna a oggi",
-    "liveMap": "Mappa live",
     "empty": {
       "todayTitle": "Nessun obiettivo ancora",
       "todayDescription": "Tocca il pulsante + per aggiungere un luogo. Raggiungilo a piedi, poi spunta l'obiettivo qui.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "Completato",
+      "xp": "+{{xp}} XP",
       "notReached": "Non raggiunto",
       "tickOff": "Spunta",
       "tickOffLabel": "Spunta {{title}}",
@@ -227,19 +227,24 @@
       "editHint": "Tocca per modificare, tieni premuto per rimuovere"
     },
     "status": {
-      "today": "Live",
-      "past": "Passato",
-      "future": "Programmato",
-      "done": "{{done}}/{{total}} completati",
-      "goals_one": "{{count}} obiettivo",
-      "goals_other": "{{count}} obiettivi",
-      "empty": "Nessun obiettivo"
+      "done": "{{done}}/{{total}} completati"
+    },
+    "list": {
+      "title": "Obiettivi",
+      "planned": "{{count}} in programma"
+    },
+    "filter": {
+      "all": "Tutti {{count}}",
+      "done": "Fatti {{count}}",
+      "missed": "Mancati {{count}}",
+      "noneDone": "Ancora nessun obiettivo fatto",
+      "noneMissed": "Nessun obiettivo mancato"
     },
     "calendar": {
       "previous": "Precedente",
       "next": "Successivo",
       "showMonth": "Mostra tutto il mese",
-      "showWeek": "Mostra una settimana",
+      "showYear": "Mostra tutto l'anno",
       "dayGoals_one": "{{date}}, {{count}} obiettivo",
       "dayGoals_other": "{{date}}, {{count}} obiettivi"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "Avatar profilo",
     "customizeAvatarHint": "Apre il guardaroba per vestire il tuo Lua",
     "openProfile": "Apri profilo",
-    "openLiveMap": "Apri mappa live",
     "addScheduleItem": "Aggiungi elemento al programma",
     "recenterOnMe": "Centra sulla mia posizione",
     "zoomInMap": "Ingrandisci mappa",

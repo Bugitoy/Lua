@@ -114,7 +114,6 @@
     },
     "title": "日程",
     "backToToday": "回到今天",
-    "liveMap": "实时地图",
     "empty": {
       "todayTitle": "暂无目标",
       "todayDescription": "点击 + 按钮添加地点。步行到达后，在这里勾选完成目标。",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "已完成",
+      "xp": "+{{xp}} XP",
       "notReached": "未到达",
       "tickOff": "勾选完成",
       "tickOffLabel": "勾选完成 {{title}}",
@@ -227,18 +227,24 @@
       "editHint": "点按编辑，长按删除"
     },
     "status": {
-      "today": "实时",
-      "past": "已过去",
-      "future": "已计划",
-      "done": "已完成 {{done}}/{{total}}",
-      "goals_other": "{{count}} 个目标",
-      "empty": "没有目标"
+      "done": "已完成 {{done}}/{{total}}"
+    },
+    "list": {
+      "title": "目标",
+      "planned": "已安排 {{count}} 个"
+    },
+    "filter": {
+      "all": "全部 {{count}}",
+      "done": "已完成 {{count}}",
+      "missed": "已错过 {{count}}",
+      "noneDone": "还没有完成的目标",
+      "noneMissed": "没有错过的目标"
     },
     "calendar": {
       "previous": "上一页",
       "next": "下一页",
       "showMonth": "显示整月",
-      "showWeek": "显示一周",
+      "showYear": "显示全年",
       "dayGoals_other": "{{date}}，{{count}} 个目标"
     }
   },
@@ -943,7 +949,6 @@
     "profileAvatar": "个人资料头像",
     "customizeAvatarHint": "打开衣橱为你的 Lua 换装",
     "openProfile": "打开个人资料",
-    "openLiveMap": "打开实时地图",
     "addScheduleItem": "添加日程项目",
     "recenterOnMe": "重新定位到我",
     "zoomInMap": "放大地图",

@@ -114,7 +114,6 @@
     },
     "title": "Planning",
     "backToToday": "Revenir à aujourd'hui",
-    "liveMap": "Carte en direct",
     "empty": {
       "todayTitle": "Aucun objectif pour l'instant",
       "todayDescription": "Appuyez sur le bouton + pour ajouter un lieu. Marchez jusqu'à celui-ci, puis cochez l'objectif ici.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "Terminé",
+      "xp": "+{{xp}} XP",
       "notReached": "Pas atteint",
       "tickOff": "Cocher",
       "tickOffLabel": "Cocher {{title}}",
@@ -227,19 +227,24 @@
       "editHint": "Appuyez pour modifier, appui long pour retirer"
     },
     "status": {
-      "today": "En direct",
-      "past": "Passé",
-      "future": "Prévu",
-      "done": "{{done}}/{{total}} accomplis",
-      "goals_one": "{{count}} objectif",
-      "goals_other": "{{count}} objectifs",
-      "empty": "Aucun objectif"
+      "done": "{{done}}/{{total}} accomplis"
+    },
+    "list": {
+      "title": "Objectifs",
+      "planned": "{{count}} prévus"
+    },
+    "filter": {
+      "all": "Tous {{count}}",
+      "done": "Accomplis {{count}}",
+      "missed": "Manqués {{count}}",
+      "noneDone": "Aucun objectif accompli pour l'instant",
+      "noneMissed": "Aucun objectif manqué"
     },
     "calendar": {
       "previous": "Précédent",
       "next": "Suivant",
       "showMonth": "Afficher tout le mois",
-      "showWeek": "Afficher une semaine",
+      "showYear": "Afficher toute l'année",
       "dayGoals_one": "{{date}}, {{count}} objectif",
       "dayGoals_other": "{{date}}, {{count}} objectifs"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "Avatar du profil",
     "customizeAvatarHint": "Ouvre la garde-robe pour habiller ton Lua",
     "openProfile": "Ouvrir le profil",
-    "openLiveMap": "Ouvrir la carte en direct",
     "addScheduleItem": "Ajouter un élément au planning",
     "recenterOnMe": "Recentrer sur ma position",
     "zoomInMap": "Zoomer sur la carte",

@@ -114,7 +114,6 @@
     },
     "title": "スケジュール",
     "backToToday": "今日に戻る",
-    "liveMap": "ライブマップ",
     "empty": {
       "todayTitle": "目標がまだありません",
       "todayDescription": "+ ボタンをタップして場所を追加。そこまで歩いたら、ここで目標にチェックを入れましょう。",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "完了",
+      "xp": "+{{xp}} XP",
       "notReached": "未到着",
       "tickOff": "チェック",
       "tickOffLabel": "{{title}}をチェック",
@@ -227,18 +227,24 @@
       "editHint": "タップで編集、長押しで削除"
     },
     "status": {
-      "today": "ライブ",
-      "past": "過去",
-      "future": "予定",
-      "done": "{{done}}/{{total}} 達成",
-      "goals_other": "目標 {{count}} 件",
-      "empty": "目標なし"
+      "done": "{{done}}/{{total}} 達成"
+    },
+    "list": {
+      "title": "目標",
+      "planned": "{{count}}件の予定"
+    },
+    "filter": {
+      "all": "すべて {{count}}",
+      "done": "達成 {{count}}",
+      "missed": "未達成 {{count}}",
+      "noneDone": "まだ達成した目標はありません",
+      "noneMissed": "未達成の目標はありません"
     },
     "calendar": {
       "previous": "前へ",
       "next": "次へ",
       "showMonth": "月全体を表示",
-      "showWeek": "1週間を表示",
+      "showYear": "1年分を表示",
       "dayGoals_other": "{{date}}、目標 {{count}} 件"
     }
   },
@@ -943,7 +949,6 @@
     "profileAvatar": "プロフィールアバター",
     "customizeAvatarHint": "クローゼットを開いてLuaを着せ替えます",
     "openProfile": "プロフィールを開く",
-    "openLiveMap": "ライブマップを開く",
     "addScheduleItem": "スケジュール項目を追加",
     "recenterOnMe": "現在地に再センター",
     "zoomInMap": "マップを拡大",

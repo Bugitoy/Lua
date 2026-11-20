@@ -114,7 +114,6 @@
     },
     "title": "Zeitplan",
     "backToToday": "Zurück zu heute",
-    "liveMap": "Live-Karte",
     "empty": {
       "todayTitle": "Noch keine Ziele",
       "todayDescription": "Tippe auf die +-Schaltfläche, um einen Ort hinzuzufügen. Geh dorthin und hak das Ziel dann hier ab.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "Abgeschlossen",
+      "xp": "+{{xp}} XP",
       "notReached": "Nicht erreicht",
       "tickOff": "Abhaken",
       "tickOffLabel": "{{title}} abhaken",
@@ -227,19 +227,24 @@
       "editHint": "Tippen zum Bearbeiten, lange drücken zum Entfernen"
     },
     "status": {
-      "today": "Live",
-      "past": "Vergangen",
-      "future": "Geplant",
-      "done": "{{done}}/{{total}} erledigt",
-      "goals_one": "{{count}} Ziel",
-      "goals_other": "{{count}} Ziele",
-      "empty": "Keine Ziele"
+      "done": "{{done}}/{{total}} erledigt"
+    },
+    "list": {
+      "title": "Ziele",
+      "planned": "{{count}} geplant"
+    },
+    "filter": {
+      "all": "Alle {{count}}",
+      "done": "Erledigt {{count}}",
+      "missed": "Verpasst {{count}}",
+      "noneDone": "Noch keine Ziele erledigt",
+      "noneMissed": "Keine verpassten Ziele"
     },
     "calendar": {
       "previous": "Zurück",
       "next": "Weiter",
       "showMonth": "Ganzen Monat anzeigen",
-      "showWeek": "Eine Woche anzeigen",
+      "showYear": "Das ganze Jahr zeigen",
       "dayGoals_one": "{{date}}, {{count}} Ziel",
       "dayGoals_other": "{{date}}, {{count}} Ziele"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "Profil-Avatar",
     "customizeAvatarHint": "Öffnet die Garderobe, um deinen Lua einzukleiden",
     "openProfile": "Profil öffnen",
-    "openLiveMap": "Live-Karte öffnen",
     "addScheduleItem": "Zeitplaneintrag hinzufügen",
     "recenterOnMe": "Auf mich zentrieren",
     "zoomInMap": "Karte vergrößern",

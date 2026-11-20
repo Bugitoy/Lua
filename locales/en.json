@@ -114,7 +114,6 @@
     },
     "title": "Schedule",
     "backToToday": "Back to today",
-    "liveMap": "Live map",
     "empty": {
       "todayTitle": "No goals yet",
       "todayDescription": "Tap the + button to add a place. Walk up to it, then tick the goal off here.",
@@ -217,6 +216,7 @@
     },
     "card": {
       "complete": "Complete",
+      "xp": "+{{xp}} XP",
       "notReached": "Not reached",
       "tickOff": "Tick off",
       "tickOffLabel": "Tick off {{title}}",
@@ -227,19 +227,24 @@
       "editHint": "Tap to edit, long-press to remove"
     },
     "status": {
-      "today": "Live",
-      "past": "Past",
-      "future": "Planned",
-      "done": "{{done}}/{{total}} done",
-      "goals_one": "{{count}} goal",
-      "goals_other": "{{count}} goals",
-      "empty": "No goals"
+      "done": "{{done}}/{{total}} done"
+    },
+    "list": {
+      "title": "Goals",
+      "planned": "{{count}} planned"
+    },
+    "filter": {
+      "all": "All {{count}}",
+      "done": "Done {{count}}",
+      "missed": "Missed {{count}}",
+      "noneDone": "No goals done yet",
+      "noneMissed": "No missed goals"
     },
     "calendar": {
       "previous": "Previous",
       "next": "Next",
       "showMonth": "Show the whole month",
-      "showWeek": "Show one week",
+      "showYear": "Show the whole year",
       "dayGoals_one": "{{date}}, {{count}} goal",
       "dayGoals_other": "{{date}}, {{count}} goals"
     }
@@ -947,7 +952,6 @@
     "profileAvatar": "Profile avatar",
     "customizeAvatarHint": "Opens the wardrobe to dress up your Lua",
     "openProfile": "Open profile",
-    "openLiveMap": "Open live map",
     "addScheduleItem": "Add schedule item",
     "recenterOnMe": "Recenter on me",
     "zoomInMap": "Zoom in map",
