@@ -19,11 +19,21 @@ export type GoalRecord = {
   title: string;
   location: string;
   time: string;
-  themeKey: ScheduleThemeKey;
+  /** The goal's type id, or null for a goal with no type. */
+  themeKey: ScheduleThemeKey | null;
+  /**
+   * The type as it was that day (see `typeSnapshot` in lib/goalTypes), so
+   * later renames or deletes can leave the day alone. `typeName` is left out
+   * when the type had its built-in name.
+   */
+  typeName?: string;
+  typeIcon?: string;
   completed: boolean;
   completedAtMs: number | null;
   /** XP the goal paid when ticked off, when it paid any. */
   xpEarned?: number;
+  /** Time the goal's timer ran, for a goal with a type. */
+  timeSpentMs?: number;
   note?: string;
   /** One day of a repeating goal. */
   repeating?: boolean;
@@ -87,7 +97,11 @@ function sanitize(raw: unknown): DayRecord | null {
             title: String(g.title ?? ""),
             location: String(g.location ?? ""),
             time: String(g.time ?? ""),
-            themeKey: (g.themeKey as ScheduleThemeKey) ?? "academic",
+            // A saved null means no type; only records from before types were optional lack the key.
+            themeKey: typeof g.themeKey === "string" ? g.themeKey : g.themeKey === null ? null : "academic",
+            ...(typeof g.typeName === "string" && g.typeName ? { typeName: g.typeName } : {}),
+            ...(typeof g.typeIcon === "string" && g.typeIcon ? { typeIcon: g.typeIcon } : {}),
+            ...(typeof g.timeSpentMs === "number" && g.timeSpentMs > 0 ? { timeSpentMs: g.timeSpentMs } : {}),
             completed: g.completed === true,
             completedAtMs: typeof g.completedAtMs === "number" ? g.completedAtMs : null,
             ...(typeof g.note === "string" && g.note ? { note: g.note } : {}),
@@ -163,6 +177,50 @@ export function removeSampleDays(): number {
   listeners.forEach((l) => l());
   if (hydrated) save();
   return removed;
+}
+
+// ─── Goal types on past days ─────────────────────────────────────────────────
+
+/** True when any recorded day has a goal of type `typeId`. */
+export function historyUsesType(typeId: string): boolean {
+  for (const record of Object.values(history)) {
+    if (record.goals.some((g) => g.themeKey === typeId)) return true;
+  }
+  return false;
+}
+
+/**
+ * Changes every past goal of type `typeId`:
+ * - `snapshot`: saves that name and icon on them. With `onlyMissing`, only on
+ *   goals that don't have one yet (pinning them to the type as it is now).
+ * - `null`: takes the type off them; they become goals with no type.
+ */
+export function setHistoryGoalType(
+  typeId: string,
+  snapshot: { typeName?: string; typeIcon?: string } | null,
+  { onlyMissing = false }: { onlyMissing?: boolean } = {},
+): void {
+  let changed = false;
+  const next: Record<string, DayRecord> = {};
+  for (const [day, record] of Object.entries(history)) {
+    if (!record.goals.some((g) => g.themeKey === typeId)) {
+      next[day] = record;
+      continue;
+    }
+    const goals = record.goals.map((g) => {
+      if (g.themeKey !== typeId) return g;
+      const { typeName: _name, typeIcon: _icon, ...rest } = g;
+      if (snapshot === null) return { ...rest, themeKey: null };
+      if (onlyMissing && g.typeIcon != null) return g;
+      return { ...rest, ...snapshot };
+    });
+    changed = true;
+    next[day] = { ...record, goals };
+  }
+  if (!changed) return;
+  history = next;
+  listeners.forEach((l) => l());
+  if (hydrated) save();
 }
 
 export function getDayHistory(): DayHistory {

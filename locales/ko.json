@@ -146,6 +146,28 @@
       "addButton": "일정에 추가",
       "saveButton": "변경 사항 저장"
     },
+    "types": {
+      "title": "목표 유형",
+      "editChip": "편집",
+      "add": "유형 추가",
+      "newTitle": "새 유형",
+      "editTitle": "유형 편집",
+      "name": "이름",
+      "namePlaceholder": "예: 헬스",
+      "icon": "아이콘",
+      "save": "저장",
+      "delete": "유형 삭제",
+      "workNote": "고정 · 작업 시간으로 계산돼요",
+      "pastEditTitle": "지난 목표도 바꿀까요?",
+      "pastEditMessage": "'{{name}}' 유형의 지난 목표는 새 이름과 아이콘으로 바꾸거나 원래대로 둘 수 있어요.",
+      "updatePast": "지난 목표도 바꾸기",
+      "keepPast": "원래대로 두기",
+      "deleteTitle": "'{{name}}'을(를) 삭제할까요?",
+      "deleteMessage": "이 유형인 오늘의 목표와 예정된 목표는 유형이 없어져요.",
+      "deletePastMessage": "이 유형인 오늘의 목표와 예정된 목표는 유형이 없어져요. 지난 목표는 유형을 유지하거나 함께 없앨 수 있어요(없애면 그 시간은 이 유형의 통계에서 빠져요).",
+      "removePast": "지난 목표에서도 없애기",
+      "keepPastDelete": "지난 목표에는 유지"
+    },
     "repeat": {
       "presets": {
         "never": "안 함",

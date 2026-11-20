@@ -146,6 +146,28 @@
       "addButton": "スケジュールに追加",
       "saveButton": "変更を保存"
     },
+    "types": {
+      "title": "目標の種類",
+      "editChip": "編集",
+      "add": "種類を追加",
+      "newTitle": "新しい種類",
+      "editTitle": "種類を編集",
+      "name": "名前",
+      "namePlaceholder": "例：ジム",
+      "icon": "アイコン",
+      "save": "保存",
+      "delete": "種類を削除",
+      "workNote": "固定 · 作業時間として数えます",
+      "pastEditTitle": "過去の目標も変更しますか？",
+      "pastEditMessage": "「{{name}}」の過去の目標は、新しい名前とアイコンに変えることも、元のままにすることもできます。",
+      "updatePast": "過去の目標も変更",
+      "keepPast": "元のままにする",
+      "deleteTitle": "「{{name}}」を削除しますか？",
+      "deleteMessage": "この種類の今日の目標と予定中の目標は種類なしになります。",
+      "deletePastMessage": "この種類の今日の目標と予定中の目標は種類なしになります。過去の目標はそのまま残すことも、同じく外すこともできます（外すと、その時間はこの種類の統計から外れます）。",
+      "removePast": "過去の目標からも外す",
+      "keepPastDelete": "過去の目標には残す"
+    },
     "repeat": {
       "presets": {
         "never": "なし",

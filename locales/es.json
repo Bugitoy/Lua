@@ -146,6 +146,28 @@
       "addButton": "Añadir al horario",
       "saveButton": "Guardar cambios"
     },
+    "types": {
+      "title": "Tipos de meta",
+      "editChip": "Editar",
+      "add": "Añadir tipo",
+      "newTitle": "Nuevo tipo",
+      "editTitle": "Editar tipo",
+      "name": "Nombre",
+      "namePlaceholder": "p. ej. Gimnasio",
+      "icon": "Icono",
+      "save": "Guardar",
+      "delete": "Eliminar tipo",
+      "workNote": "Bloqueado · cuenta como horas trabajadas",
+      "pastEditTitle": "¿Cambiar también las metas pasadas?",
+      "pastEditMessage": "Las metas pasadas con «{{name}}» pueden pasar al nuevo nombre e icono, o conservar los que tenían.",
+      "updatePast": "Cambiar las pasadas",
+      "keepPast": "Dejarlas como estaban",
+      "deleteTitle": "¿Eliminar «{{name}}»?",
+      "deleteMessage": "Las metas de hoy y las planeadas con este tipo quedarán sin tipo.",
+      "deletePastMessage": "Las metas de hoy y las planeadas con este tipo quedarán sin tipo. Las pasadas pueden conservarlo o perderlo también (su tiempo deja de contar para este tipo).",
+      "removePast": "Quitar de las pasadas",
+      "keepPastDelete": "Conservar en las pasadas"
+    },
     "repeat": {
       "presets": {
         "never": "Nunca",

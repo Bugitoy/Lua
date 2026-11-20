@@ -6,13 +6,13 @@ import { Animated, BackHandler, Pressable, Text, View } from "react-native";
 import { formatXp } from "@/components/achievements/theme";
 import type { MapSelection } from "@/components/map/GeoMapView";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
-import { SCHEDULE_THEME_PRESETS } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { LocationCoords } from "@/hooks/useLocation";
 import { useGameStats } from "@/lib/gameStats";
 import type { LatLngPoint } from "@/lib/geo";
 import { tickOffGoal } from "@/lib/goalCheckIn";
+import { getGoalType, UNTYPED_ICON } from "@/lib/goalTypes";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { distanceFromSpriteMeters, formatWalkingEta, walkingEtaMinutes } from "@/lib/mapMarker";
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
@@ -197,7 +197,8 @@ function GoalBody({ goal, location, onWalkTo, onClose }: MapSelectionCardProps &
   const { t } = useTranslation();
   // A finished goal shows no distance, so it needs no route.
   const away = useAwayText(location, goal.completed ? null : goal);
-  const preset = SCHEDULE_THEME_PRESETS[goal.themeKey] ?? SCHEDULE_THEME_PRESETS.academic;
+  // The type's icon as it is now (types can be edited), or a flag for a goal with no type.
+  const typeIcon = getGoalType(goal.themeKey)?.icon ?? UNTYPED_ICON;
   const reached = goal.reachedAtMs != null;
   const status = goal.completed
     ? { label: t("schedule.card.complete"), icon: "checkmark-circle" as const, color: TICK_GREEN, bg: "#dcfce7" }
@@ -210,7 +211,7 @@ function GoalBody({ goal, location, onWalkTo, onClose }: MapSelectionCardProps &
       <Header
         icon={
           <IconBubble>
-            <Ionicons name={preset.icon} size={22} color={LUA_GREEN} />
+            <Ionicons name={typeIcon} size={22} color={LUA_GREEN} />
           </IconBubble>
         }
         eyebrow={

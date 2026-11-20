@@ -5,6 +5,7 @@ import type { GoalFields, ScheduleItemData } from "@/components/schedule/schedul
 import type { GoalRecord } from "@/lib/dayHistory";
 import { dayKey } from "@/lib/dayKey";
 import { updateGameStats } from "@/lib/gameStats";
+import { typeSnapshot } from "@/lib/goalTypes";
 
 /**
  * Today's goals, saved on the phone. Goals last one day: at midnight
@@ -32,6 +33,8 @@ export type ScheduledItem = ScheduleItemData & {
   completedAtMs: number | null;
   /** XP this goal paid when ticked off (only the first goal ticked at a place pays), or 0. */
   xpEarned: number;
+  /** Time its timer has run today, for a goal with a type (an untyped goal's time isn't kept). */
+  timeSpentMs: number;
 };
 
 type StoreState = {
@@ -106,6 +109,9 @@ function sanitizeItem(raw: unknown): ScheduledItem | null {
     completed,
     completedAtMs,
     xpEarned: typeof r.xpEarned === "number" && r.xpEarned > 0 ? r.xpEarned : 0,
+    timeSpentMs: typeof r.timeSpentMs === "number" && r.timeSpentMs > 0 ? r.timeSpentMs : 0,
+    // A saved null is a goal with no type; goals from before types were optional always had one.
+    themeKey: typeof r.themeKey === "string" ? r.themeKey : null,
   };
 }
 
@@ -149,6 +155,7 @@ function newItem(data: Omit<ScheduleItemData, "id">): ScheduledItem {
     completed: false,
     completedAtMs: null,
     xpEarned: 0,
+    timeSpentMs: 0,
   };
 }
 
@@ -208,6 +215,26 @@ export function markGoalsReached(ids: Iterable<string>, arrivalId: string): stri
  * Ticks off a goal the user has reached today.
  * Returns `true` only on the first completion so callers can reward it once.
  */
+/** Adds time its timer ran to a goal. */
+export function addGoalTime(id: string, ms: number): void {
+  const item = state.items.get(id);
+  if (!item || !(ms > 0)) return;
+  const next = new Map(state.items);
+  next.set(id, { ...item, timeSpentMs: item.timeSpentMs + ms });
+  commit({ items: next });
+}
+
+/** Takes a deleted type off today's goals; they become goals with no type. */
+export function clearScheduleGoalType(typeId: string): void {
+  let next: Map<string, ScheduledItem> | null = null;
+  for (const item of state.items.values()) {
+    if (item.themeKey !== typeId) continue;
+    next ??= new Map(state.items);
+    next.set(item.id, { ...item, themeKey: null });
+  }
+  if (next) commit({ items: next });
+}
+
 /** Records the XP a ticked-off goal paid, for the Schedule list. */
 export function setGoalXp(id: string, xp: number): void {
   const item = state.items.get(id);
@@ -260,11 +287,14 @@ export function toGoalRecord(item: ScheduledItem): GoalRecord {
     location: item.location,
     time: item.time,
     themeKey: item.themeKey,
+    // The type as it is today, so editing or deleting it later can leave this day alone.
+    ...typeSnapshot(item.themeKey),
     completed: item.completed,
     completedAtMs: item.completedAtMs,
     ...(item.note ? { note: item.note } : {}),
     ...(item.seriesId ? { repeating: true } : {}),
     ...(item.xpEarned > 0 ? { xpEarned: item.xpEarned } : {}),
+    ...(item.timeSpentMs > 0 ? { timeSpentMs: item.timeSpentMs } : {}),
   };
 }
 

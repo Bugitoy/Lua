@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import type { GoalRecord } from "@/lib/dayHistory";
 import { addDays } from "@/lib/calendarGrid";
+import { typeSnapshot } from "@/lib/goalTypes";
 import { occursOn, sanitizeRepeat, type RepeatRule } from "@/lib/repeatRule";
 
 /**
@@ -71,6 +72,7 @@ function sanitizePlan(raw: unknown): GoalPlan | null {
   }
   return {
     ...(r as unknown as GoalPlan),
+    themeKey: typeof r.themeKey === "string" ? r.themeKey : null,
     repeat: sanitizeRepeat(r.repeat),
     endDay: typeof r.endDay === "string" ? r.endDay : null,
     skipDays: Array.isArray(r.skipDays) ? r.skipDays.filter((d): d is string => typeof d === "string") : [],
@@ -129,12 +131,24 @@ export function missedGoalRecord(plan: GoalPlan, day: string): GoalRecord {
     title: plan.title,
     location: plan.location,
     time: plan.time,
-    themeKey: plan.themeKey,
+    themeKey: plan.themeKey ?? null,
+    ...typeSnapshot(plan.themeKey),
     completed: false,
     completedAtMs: null,
     ...(plan.note ? { note: plan.note } : {}),
     ...(plan.repeat ? { repeating: true } : {}),
   };
+}
+
+/** Takes a deleted type off every plan; their goals will have no type. */
+export function clearPlansGoalType(typeId: string): void {
+  let next: Map<string, GoalPlan> | null = null;
+  for (const plan of state.plans.values()) {
+    if (plan.themeKey !== typeId) continue;
+    next ??= new Map(state.plans);
+    next.set(plan.id, { ...plan, themeKey: null });
+  }
+  if (next) commit(next);
 }
 
 export function getGoalPlan(id: string): GoalPlan | undefined {

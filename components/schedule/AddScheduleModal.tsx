@@ -14,6 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GoalTypesManager } from "@/components/schedule/GoalTypesManager";
 import { HomeAddressPrompt } from "@/components/schedule/HomeAddressPrompt";
 import { MapLocationPicker } from "@/components/schedule/MapLocationPicker";
 import { NearbyLocationSearchField } from "@/components/schedule/NearbyLocationSearchField";
@@ -33,6 +34,7 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import { closeAppAlert, useAppAlert } from "@/lib/appAlert";
 import { startOfDay } from "@/lib/dayKey";
 import { haversineMeters } from "@/lib/geo";
+import { getGoalType, goalTypeName, UNTYPED_ICON, useGoalTypes } from "@/lib/goalTypes";
 import { HOME_PLACE_ID, homeAsPlace } from "@/lib/homeAddress";
 import { formatAppDate, formatAppTime } from "@/lib/i18n/formatLocale";
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
@@ -41,7 +43,7 @@ import { presetOf, type RepeatRule } from "@/lib/repeatRule";
 import type { GoalDraft, RepeatScope } from "@/lib/scheduleActions";
 import { TOO_CLOSE_GOAL_METERS } from "@/lib/walkingRules";
 
-import { SCHEDULE_THEME_PRESETS, type ScheduleThemeKey } from "./scheduleTypes";
+import { themePreset, type ScheduleIconName, type ScheduleThemeKey } from "./scheduleTypes";
 
 /** Returns a clean copy of `now` with seconds cleared. */
 function defaultPickerTime(): Date {
@@ -137,7 +139,15 @@ export function AddScheduleModal({
   const [note, setNote] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [picked, setPicked] = useState<NearbyPlace | null>(null);
-  const [theme, setTheme] = useState<ScheduleThemeKey>("academic");
+  /** The goal's type; null is a goal with no type, the default. */
+  const [theme, setTheme] = useState<ScheduleThemeKey | null>(null);
+  const goalTypes = useGoalTypes();
+  /** "Goal types" (add, edit, delete) is open over the sheet. */
+  const [typesOpen, setTypesOpen] = useState(false);
+  // A type deleted while chosen leaves the goal with no type.
+  useEffect(() => {
+    if (theme && !goalTypes.some((type) => type.id === theme)) setTheme(null);
+  }, [goalTypes, theme]);
   const [repeat, setRepeat] = useState<RepeatChoice>(DEFAULT_REPEAT_CHOICE);
   /** Last day of a repeating goal; null repeats forever. */
   const [until, setUntil] = useState<string | null>(null);
@@ -243,7 +253,8 @@ export function AddScheduleModal({
     setNote("");
     setSearchQuery("");
     setPicked(null);
-    setTheme("academic");
+    setTheme(null);
+    setTypesOpen(false);
     setRepeat(DEFAULT_REPEAT_CHOICE);
     setUntil(null);
     setUntilPickerOpen(false);
@@ -299,7 +310,7 @@ export function AddScheduleModal({
   const saveAt = useCallback((place: NearbyPlace, scope: RepeatScope = "future") => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
-    const preset = SCHEDULE_THEME_PRESETS[theme];
+    const preset = themePreset(theme);
     const trimmedNote = note.trim();
     onSave({
       day: goalDay,
@@ -318,7 +329,7 @@ export function AddScheduleModal({
         latitude: place.latitude,
         longitude: place.longitude,
         placeId: place.id,
-        icon: preset.icon,
+        icon: getGoalType(theme)?.icon ?? UNTYPED_ICON,
         gradientColors: preset.gradientColors,
         glowColor: preset.glowColor,
       },
@@ -408,6 +419,8 @@ export function AddScheduleModal({
       onRequestClose={
         appAlert
           ? closeAppAlert
+          : typesOpen
+          ? () => setTypesOpen(false)
           : mapPickerOpen
           ? () => setMapPickerOpen(false)
           : homePrompt
@@ -465,39 +478,28 @@ export function AddScheduleModal({
             >
               <FieldLabel>{t("schedule.addModal.type")}</FieldLabel>
               <View className="mb-4 flex-row flex-wrap gap-2">
-                {(
-                  [
-                    // One green for every type, matching the goal cards.
-                    ["academic", "schedule.addModal.types.academic", LUA_GREEN],
-                    ["meal", "schedule.addModal.types.meal", LUA_GREEN],
-                    ["social", "schedule.addModal.types.social", LUA_GREEN],
-                  ] as const
-                ).map(([key, labelKey, accent]) => {
-                  const selected = theme === key;
+                {goalTypes.map((type) => {
+                  const selected = theme === type.id;
                   return (
-                    <Pressable
-                      key={key}
-                      onPress={() => setTheme(key)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      className="rounded-lg border px-2.5 py-1.5 active:opacity-80"
-                      style={{
-                        borderColor: selected ? accent : "#d4d4d4",
-                        backgroundColor: selected ? `${accent}1F` : "#fafafa",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: Pixelify.semibold,
-                          fontSize: 13,
-                          color: selected ? accent : "#262626",
-                        }}
-                      >
-                        {t(labelKey)}
-                      </Text>
-                    </Pressable>
+                    <TypeChip
+                      key={type.id}
+                      icon={type.icon}
+                      label={goalTypeName(type)}
+                      selected={selected}
+                      // Tapping the chosen type again leaves the goal with no type.
+                      onPress={() => setTheme(selected ? null : type.id)}
+                    />
                   );
                 })}
+                <TypeChip
+                  icon="pencil-outline"
+                  label={t("schedule.types.editChip")}
+                  selected={false}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTypesOpen(true);
+                  }}
+                />
               </View>
 
               {/* Date and time side by side */}
@@ -717,6 +719,9 @@ export function AddScheduleModal({
               }}
             />
           ) : null}
+          {typesOpen ? (
+            <GoalTypesManager bottomInset={keyboardOverlap} onClose={() => setTypesOpen(false)} />
+          ) : null}
           {/* Alerts raised while the sheet is open (e.g. by the home prompt) draw here, above it. */}
           <AppAlertHost />
         </View>
@@ -787,6 +792,37 @@ function SelectButton({
           color={open ? LUA_GREEN : "#737373"}
         />
       )}
+    </Pressable>
+  );
+}
+
+/** One goal type to pick in the sheet (or the Edit chip). */
+function TypeChip({
+  icon,
+  label,
+  selected,
+  onPress,
+}: {
+  icon: ScheduleIconName;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      className="flex-row items-center gap-1.5 rounded-lg border px-2.5 py-1.5 active:opacity-80"
+      style={{
+        borderColor: selected ? LUA_GREEN : "#d4d4d4",
+        backgroundColor: selected ? `${LUA_GREEN}1F` : "#fafafa",
+      }}
+    >
+      <Ionicons name={icon} size={13} color={selected ? LUA_GREEN : "#525252"} />
+      <Text style={{ fontFamily: Pixelify.semibold, fontSize: 13, color: selected ? LUA_GREEN : "#262626" }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

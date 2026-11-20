@@ -11,6 +11,7 @@ import {
 } from "@/lib/dayHistory";
 import { getGameStats, subscribeGameStats, updateGameStats } from "@/lib/gameStats";
 import { missedGoalRecord, plansOn, startGoalPlans, takePlansForDay } from "@/lib/goalPlans";
+import { startGoalTypes } from "@/lib/goalTypes";
 import { restoreDistanceMiles } from "@/lib/odometerRecorder";
 import {
   clearSchedule,
@@ -226,6 +227,8 @@ export function startDailyProgress(): Promise<void> {
         startSchedule(),
         startGoalPlans(),
         startDayHistory(),
+        // Goal types are saved with each goal when a day is recorded.
+        startGoalTypes(),
       ]);
       if (raw) saved = sanitize(JSON.parse(raw));
     } catch {

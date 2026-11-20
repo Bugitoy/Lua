@@ -146,6 +146,28 @@
       "addButton": "Ajouter au planning",
       "saveButton": "Enregistrer"
     },
+    "types": {
+      "title": "Types d'objectif",
+      "editChip": "Modifier",
+      "add": "Ajouter un type",
+      "newTitle": "Nouveau type",
+      "editTitle": "Modifier le type",
+      "name": "Nom",
+      "namePlaceholder": "ex. Sport",
+      "icon": "Icône",
+      "save": "Enregistrer",
+      "delete": "Supprimer le type",
+      "workNote": "Verrouillé · compte comme heures travaillées",
+      "pastEditTitle": "Modifier aussi les objectifs passés ?",
+      "pastEditMessage": "Les objectifs passés avec « {{name}} » peuvent prendre le nouveau nom et la nouvelle icône, ou garder les anciens.",
+      "updatePast": "Modifier les passés",
+      "keepPast": "Les laisser tels quels",
+      "deleteTitle": "Supprimer « {{name}} » ?",
+      "deleteMessage": "Les objectifs d'aujourd'hui et prévus de ce type n'auront plus de type.",
+      "deletePastMessage": "Les objectifs d'aujourd'hui et prévus de ce type n'auront plus de type. Les objectifs passés peuvent le garder ou le perdre aussi (leur temps ne compte alors plus pour ce type).",
+      "removePast": "Retirer des passés",
+      "keepPastDelete": "Garder sur les passés"
+    },
     "repeat": {
       "presets": {
         "never": "Jamais",

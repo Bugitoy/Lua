@@ -146,6 +146,28 @@
       "addButton": "添加到日程",
       "saveButton": "保存更改"
     },
+    "types": {
+      "title": "目标类型",
+      "editChip": "编辑",
+      "add": "添加类型",
+      "newTitle": "新类型",
+      "editTitle": "编辑类型",
+      "name": "名称",
+      "namePlaceholder": "例如：健身",
+      "icon": "图标",
+      "save": "保存",
+      "delete": "删除类型",
+      "workNote": "已锁定 · 计入工作时长",
+      "pastEditTitle": "也更改过去的目标吗？",
+      "pastEditMessage": "过去带有“{{name}}”的目标可以改用新名称和图标，也可以保留原来的。",
+      "updatePast": "更改过去的目标",
+      "keepPast": "保持原样",
+      "deleteTitle": "删除“{{name}}”？",
+      "deleteMessage": "今天和已安排的此类型目标将不再有类型。",
+      "deletePastMessage": "今天和已安排的此类型目标将不再有类型。过去的目标可以保留它，也可以一并去掉（去掉后，其时长不再计入此类型的统计）。",
+      "removePast": "也从过去的目标去掉",
+      "keepPastDelete": "保留在过去的目标上"
+    },
     "repeat": {
       "presets": {
         "never": "不重复",

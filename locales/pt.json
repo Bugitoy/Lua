@@ -146,6 +146,28 @@
       "addButton": "Adicionar à agenda",
       "saveButton": "Salvar alterações"
     },
+    "types": {
+      "title": "Tipos de meta",
+      "editChip": "Editar",
+      "add": "Adicionar tipo",
+      "newTitle": "Novo tipo",
+      "editTitle": "Editar tipo",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Academia",
+      "icon": "Ícone",
+      "save": "Salvar",
+      "delete": "Excluir tipo",
+      "workNote": "Bloqueado · conta como horas trabalhadas",
+      "pastEditTitle": "Mudar também as metas passadas?",
+      "pastEditMessage": "As metas passadas com \"{{name}}\" podem passar para o novo nome e ícone, ou manter os que tinham.",
+      "updatePast": "Mudar as passadas",
+      "keepPast": "Deixar como estavam",
+      "deleteTitle": "Excluir \"{{name}}\"?",
+      "deleteMessage": "As metas de hoje e as planejadas com este tipo ficarão sem tipo.",
+      "deletePastMessage": "As metas de hoje e as planejadas com este tipo ficarão sem tipo. As passadas podem mantê-lo ou perdê-lo também (o tempo delas deixa de contar para este tipo).",
+      "removePast": "Tirar das passadas",
+      "keepPastDelete": "Manter nas passadas"
+    },
     "repeat": {
       "presets": {
         "never": "Nunca",

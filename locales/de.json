@@ -146,6 +146,28 @@
       "addButton": "Zum Zeitplan hinzufügen",
       "saveButton": "Änderungen speichern"
     },
+    "types": {
+      "title": "Zieltypen",
+      "editChip": "Bearbeiten",
+      "add": "Typ hinzufügen",
+      "newTitle": "Neuer Typ",
+      "editTitle": "Typ bearbeiten",
+      "name": "Name",
+      "namePlaceholder": "z. B. Fitness",
+      "icon": "Symbol",
+      "save": "Speichern",
+      "delete": "Typ löschen",
+      "workNote": "Gesperrt · zählt als Arbeitszeit",
+      "pastEditTitle": "Auch frühere Ziele ändern?",
+      "pastEditMessage": "Frühere Ziele mit „{{name}}“ können den neuen Namen und das neue Symbol übernehmen oder ihre alten behalten.",
+      "updatePast": "Frühere Ziele ändern",
+      "keepPast": "So lassen",
+      "deleteTitle": "„{{name}}“ löschen?",
+      "deleteMessage": "Heutige und geplante Ziele dieses Typs haben dann keinen Typ.",
+      "deletePastMessage": "Heutige und geplante Ziele dieses Typs haben dann keinen Typ. Frühere Ziele können ihn behalten oder auch verlieren (ihre Zeit zählt dann nicht mehr zu diesem Typ).",
+      "removePast": "Auch bei früheren entfernen",
+      "keepPastDelete": "Bei früheren behalten"
+    },
     "repeat": {
       "presets": {
         "never": "Nie",

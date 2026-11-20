@@ -146,6 +146,28 @@
       "addButton": "Aggiungi al programma",
       "saveButton": "Salva modifiche"
     },
+    "types": {
+      "title": "Tipi di obiettivo",
+      "editChip": "Modifica",
+      "add": "Aggiungi tipo",
+      "newTitle": "Nuovo tipo",
+      "editTitle": "Modifica tipo",
+      "name": "Nome",
+      "namePlaceholder": "es. Palestra",
+      "icon": "Icona",
+      "save": "Salva",
+      "delete": "Elimina tipo",
+      "workNote": "Bloccato · conta come ore lavorate",
+      "pastEditTitle": "Cambiare anche gli obiettivi passati?",
+      "pastEditMessage": "Gli obiettivi passati con \"{{name}}\" possono prendere il nuovo nome e la nuova icona, o tenere quelli di prima.",
+      "updatePast": "Cambia i passati",
+      "keepPast": "Lasciali com'erano",
+      "deleteTitle": "Eliminare \"{{name}}\"?",
+      "deleteMessage": "Gli obiettivi di oggi e in programma con questo tipo resteranno senza tipo.",
+      "deletePastMessage": "Gli obiettivi di oggi e in programma con questo tipo resteranno senza tipo. Quelli passati possono tenerlo o perderlo anche loro (il loro tempo smette di contare per questo tipo).",
+      "removePast": "Togli dai passati",
+      "keepPastDelete": "Tieni sui passati"
+    },
     "repeat": {
       "presets": {
         "never": "Mai",

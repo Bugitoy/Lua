@@ -146,6 +146,28 @@
       "addButton": "Add to schedule",
       "saveButton": "Save changes"
     },
+    "types": {
+      "title": "Goal types",
+      "editChip": "Edit",
+      "add": "Add type",
+      "newTitle": "New type",
+      "editTitle": "Edit type",
+      "name": "Name",
+      "namePlaceholder": "e.g. Gym",
+      "icon": "Icon",
+      "save": "Save",
+      "delete": "Delete type",
+      "workNote": "Locked · counts as hours worked",
+      "pastEditTitle": "Update past goals too?",
+      "pastEditMessage": "Past goals with \"{{name}}\" can change to the new name and icon, or keep the ones they had.",
+      "updatePast": "Update past goals",
+      "keepPast": "Keep as they were",
+      "deleteTitle": "Delete \"{{name}}\"?",
+      "deleteMessage": "Today's and planned goals with this type will have no type.",
+      "deletePastMessage": "Today's and planned goals with this type will have no type. Past goals can keep it, or lose it too (their time then leaves this type's stats).",
+      "removePast": "Remove from past goals",
+      "keepPastDelete": "Keep on past goals"
+    },
     "repeat": {
       "presets": {
         "never": "Never",

@@ -3,11 +3,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 export type ScheduleIconName = ComponentProps<typeof Ionicons>["name"];
 
-export type ScheduleThemeKey = "academic" | "meal" | "social";
+/** A goal type id (see lib/goalTypes): "academic" (Work), "meal", "social" or a user-made type. */
+export type ScheduleThemeKey = string;
 
 export type ScheduleItemData = {
   id: string;
-  themeKey: ScheduleThemeKey;
+  /** The goal's type, or null for a goal with no type. */
+  themeKey: ScheduleThemeKey | null;
   /** Display time, e.g. "3:39 PM", or an em dash when none was chosen. */
   time: string;
   /** Minutes after midnight for `time`; missing on goals saved before it existed. */
@@ -32,8 +34,9 @@ export type ScheduleItemData = {
 /** Everything a goal holds apart from where it lives: what the New goal sheet fills in. */
 export type GoalFields = Omit<ScheduleItemData, "id" | "seriesId">;
 
+/** Colours saved with a goal; the built-in types have their own, anything else gets the neutral ones. */
 export const SCHEDULE_THEME_PRESETS: Record<
-  ScheduleThemeKey,
+  "academic" | "meal" | "social",
   Pick<ScheduleItemData, "gradientColors" | "glowColor"> & {
     icon: ScheduleIconName;
   }
@@ -54,3 +57,14 @@ export const SCHEDULE_THEME_PRESETS: Record<
     glowColor: "#2563eb",
   },
 };
+
+const NEUTRAL_PRESET = {
+  icon: "flag-outline" as ScheduleIconName,
+  gradientColors: ["#e5e5e5", "#a3a3a3"] as [string, string],
+  glowColor: "#737373",
+};
+
+/** The saved colours for a goal of type `key`, or the neutral ones for no type or a user-made type. */
+export function themePreset(key: ScheduleThemeKey | null | undefined) {
+  return (key && SCHEDULE_THEME_PRESETS[key as keyof typeof SCHEDULE_THEME_PRESETS]) || NEUTRAL_PRESET;
+}
