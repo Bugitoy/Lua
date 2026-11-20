@@ -10,7 +10,6 @@ import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { AddScheduleModal } from "@/components/schedule/AddScheduleModal";
 import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
 import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
-import { MapWallpaper } from "@/components/schedule/MapWallpaper";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
 import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
@@ -50,6 +49,9 @@ type GoalCard = {
   /** Null for a past day's goal, which can't change. */
   target: GoalTarget | null;
 };
+
+/** The page behind the cards: a soft grey, a little darker than neutral-100, so the white cards stand out. */
+const PAGE_GREY = "#ececec";
 
 const isDone = (status: GoalStatus) => status === "complete" || status === "done";
 
@@ -262,9 +264,7 @@ export default function ScheduleScreen() {
   const fabBottom = insets.bottom + tabBarClearance - 74;
 
   return (
-    <View className="flex-1 bg-neutral-100">
-      {/* Fixed behind the page: the content scrolls over it. */}
-      <MapWallpaper />
+    <View className="flex-1" style={{ backgroundColor: PAGE_GREY }}>
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
