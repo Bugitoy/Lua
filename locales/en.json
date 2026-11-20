@@ -80,13 +80,14 @@
       "goals": "Goals",
       "findingRoute": "Finding walking route…"
     },
-    "study": {
-      "promptTitle": "Begin working here?",
-      "beginStudying": "Begin Working",
-      "stopStudying": "Stop Working",
-      "studying": "Work in progress",
-      "timer": "Work time",
-      "eligibleHint": "Work goal nearby"
+    "timer": {
+      "nearby": "Goal nearby",
+      "typeTime": "{{type}} time",
+      "untypedTime": "Time · not saved",
+      "untypedHint": "Give this goal a type to keep its time.",
+      "start": "Start timer",
+      "stop": "Stop timer",
+      "running": "Timer running"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -399,6 +400,10 @@
           {
             "q": "How does my streak work?",
             "a": "Your streak counts the days in a row where you ticked off every goal you had. Today joins it as soon as you tick off its last goal.\n\nA day with no goals, or with any goal left unticked, resets it to 0, and so does a day you didn't open Lua when goals were planned.\n\nSteps don't affect your streak, but they still count toward Lua's health."
+          },
+          {
+            "q": "What do goal types and the timer do?",
+            "a": "A goal can have a type, like Work, Meal or Social, or none. Tap Edit next to the types when adding a goal to add your own, rename them or delete them. Work can't be changed, because its time counts as your hours worked.\n\nWhen you're at a goal, the map offers a timer. Time at a Work goal counts as hours worked. Time at other types is kept on the goal, and Stats shows it per type. A goal with no type still has a timer, but its time isn't saved."
           },
           {
             "q": "Can I plan goals for later days?",

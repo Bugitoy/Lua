@@ -28,12 +28,14 @@ import {
   noopNearbyPlacesProvider,
   type NearbyPlace,
 } from "@/lib/nearbyPlacesProvider";
+import { getGoalType, goalTypeName, isWorkType, useGoalTypes } from "@/lib/goalTypes";
 import { useScheduledItems } from "@/lib/scheduleStore";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 import {
   startStudySession,
   stopStudySession,
   useStudySession,
+  type TimerMode,
 } from "@/lib/studySession";
 
 /** Mirrors [MapStatsCard](components/map/MapStatsCard.tsx) layout so overlays don't collide. */
@@ -62,6 +64,8 @@ export default function MapScreen() {
   const studySession = useStudySession();
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
   const scheduledItems = useScheduledItems();
+  // Read so an edited type's name updates the timer card.
+  useGoalTypes();
   const [studyCalloutGoalId, setStudyCalloutGoalId] = useState<string | null>(
     null,
   );
@@ -137,14 +141,14 @@ export default function MapScreen() {
     };
   }, [gpsLocation]);
 
-  // Goal arrival detection + academic study prompt routing.
+  // Goal arrival detection, and which goal the timer card offers (the nearest within reach, of any type).
   useEffect(() => {
     if (!gpsLocation) return;
 
     checkInAtGoals(gpsLocation);
 
-    let nearestAcademic: (typeof scheduledItems)[number] | null = null;
-    let nearestAcademicDist = Number.POSITIVE_INFINITY;
+    let nearestGoal: (typeof scheduledItems)[number] | null = null;
+    let nearestGoalDist = Number.POSITIVE_INFINITY;
 
     for (const item of scheduledItems) {
       const d = haversineMeters(
@@ -152,15 +156,14 @@ export default function MapScreen() {
         { latitude: item.latitude, longitude: item.longitude },
       );
 
-      const isAcademicGoal = item.themeKey === "academic";
-      if (isAcademicGoal && d <= GOAL_ARRIVAL_RADIUS_METERS && d < nearestAcademicDist) {
-        nearestAcademic = item;
-        nearestAcademicDist = d;
+      if (d <= GOAL_ARRIVAL_RADIUS_METERS && d < nearestGoalDist) {
+        nearestGoal = item;
+        nearestGoalDist = d;
       }
     }
 
-    if (nearestAcademic) {
-      setStudyCalloutGoalId(nearestAcademic.id);
+    if (nearestGoal) {
+      setStudyCalloutGoalId(nearestGoal.id);
       return;
     }
 
@@ -187,6 +190,12 @@ export default function MapScreen() {
         : null,
     [scheduledItems, studyCalloutGoalId],
   );
+
+  // The timer card's goal type: Work counts as hours worked, another type keeps
+  // its time on the goal, and a goal with no type keeps nothing.
+  const calloutType = getGoalType(studyCalloutGoal?.themeKey);
+  const timerMode: TimerMode = isWorkType(calloutType?.id) ? "work" : calloutType ? "typed" : "untyped";
+  const timerTypeLabel = calloutType ? goalTypeName(calloutType) : null;
 
   const isStudyingAtCalloutGoal =
     !!studyCalloutGoal &&
@@ -217,9 +226,10 @@ export default function MapScreen() {
             isStudyingAtCalloutGoal ? studySession.startedAtMs : null
           }
           studyGoalLabel={studyCalloutGoal?.label}
+          timerTypeLabel={timerTypeLabel}
           onBeginStudy={
             studyCalloutGoal
-              ? () => startStudySession(studyCalloutGoal.id, stats.hoursStudied)
+              ? () => startStudySession(studyCalloutGoal.id, stats.hoursStudied, timerMode)
               : undefined
           }
           onStopStudy={() => {

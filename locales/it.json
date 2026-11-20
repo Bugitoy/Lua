@@ -80,13 +80,14 @@
       "goals": "Obiettivi",
       "findingRoute": "Ricerca del percorso a piedi…"
     },
-    "study": {
-      "promptTitle": "Iniziare a lavorare qui?",
-      "beginStudying": "Inizia a lavorare",
-      "stopStudying": "Smetti di lavorare",
-      "studying": "Lavoro in corso",
-      "timer": "Tempo di lavoro",
-      "eligibleHint": "Obiettivo di lavoro vicino"
+    "timer": {
+      "nearby": "Obiettivo vicino",
+      "typeTime": "Tempo {{type}}",
+      "untypedTime": "Tempo · non salvato",
+      "untypedHint": "Dai un tipo a questo obiettivo per tenerne il tempo.",
+      "start": "Avvia timer",
+      "stop": "Ferma timer",
+      "running": "Timer in corso"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -399,6 +400,10 @@
           {
             "q": "Come funziona la mia serie?",
             "a": "La tua serie conta i giorni consecutivi in cui hai spuntato tutti i tuoi obiettivi. Oggi si aggiunge appena spunti l'ultimo obiettivo della giornata.\n\nUn giorno senza obiettivi, o con un obiettivo non spuntato, la riporta a 0, così come un giorno con obiettivi in programma in cui non hai aperto Lua.\n\nI passi non contano per la serie, ma contano ancora per la salute di Lua."
+          },
+          {
+            "q": "A cosa servono i tipi di obiettivo e il timer?",
+            "a": "Un obiettivo può avere un tipo, come Lavoro, Pasto o Sociale, oppure nessuno. Quando aggiungi un obiettivo, tocca Modifica accanto ai tipi per aggiungerne di tuoi, rinominarli o eliminarli. Lavoro non si può cambiare, perché il suo tempo conta come ore lavorate.\n\nQuando sei a un obiettivo, la mappa offre un timer. Il tempo a un obiettivo di Lavoro conta come ore lavorate. Il tempo degli altri tipi resta sull'obiettivo, e le Statistiche lo mostrano per tipo. Anche un obiettivo senza tipo ha il timer, ma il suo tempo non viene salvato."
           },
           {
             "q": "Posso programmare obiettivi per altri giorni?",

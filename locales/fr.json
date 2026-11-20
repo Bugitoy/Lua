@@ -80,13 +80,14 @@
       "goals": "Objectifs",
       "findingRoute": "Recherche de l'itinéraire à pied…"
     },
-    "study": {
-      "promptTitle": "Commencer à travailler ici ?",
-      "beginStudying": "Commencer le travail",
-      "stopStudying": "Arrêter le travail",
-      "studying": "Travail en cours",
-      "timer": "Temps de travail",
-      "eligibleHint": "Objectif de travail à proximité"
+    "timer": {
+      "nearby": "Objectif à proximité",
+      "typeTime": "Temps {{type}}",
+      "untypedTime": "Temps · non enregistré",
+      "untypedHint": "Donnez un type à cet objectif pour garder son temps.",
+      "start": "Lancer le minuteur",
+      "stop": "Arrêter le minuteur",
+      "running": "Minuteur en cours"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -399,6 +400,10 @@
           {
             "q": "Comment fonctionne ma série ?",
             "a": "Votre série compte les jours d'affilée où vous avez coché tous vos objectifs. Aujourd'hui s'y ajoute dès que vous cochez le dernier objectif du jour.\n\nUn jour sans objectif, ou avec un objectif non coché, la remet à 0, tout comme un jour avec des objectifs prévus où vous n'avez pas ouvert Lua.\n\nLes pas ne comptent pas pour votre série, mais ils comptent toujours pour la santé de Lua."
+          },
+          {
+            "q": "À quoi servent les types d'objectif et le minuteur ?",
+            "a": "Un objectif peut avoir un type, comme Travail, Repas ou Social, ou aucun. En ajoutant un objectif, touchez Modifier à côté des types pour ajouter les vôtres, les renommer ou les supprimer. Travail ne peut pas être modifié, car son temps compte comme vos heures travaillées.\n\nQuand vous êtes à un objectif, la carte propose un minuteur. Le temps passé à un objectif Travail compte comme heures travaillées. Le temps des autres types est gardé sur l'objectif, et les Statistiques l'affichent par type. Un objectif sans type a aussi un minuteur, mais son temps n'est pas enregistré."
           },
           {
             "q": "Puis-je prévoir des objectifs pour d'autres jours ?",

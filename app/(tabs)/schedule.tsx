@@ -64,6 +64,8 @@ function itemFields(item: ScheduledItem): GoalFields {
     completed: _completed,
     completedAtMs: _completedAtMs,
     xpEarned: _xpEarned,
+    // The timer's saved time isn't part of the goal's form; saving an edit must not reset it.
+    timeSpentMs: _timeSpentMs,
     seriesId: _seriesId,
     ...fields
   } = item;

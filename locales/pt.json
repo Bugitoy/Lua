@@ -80,13 +80,14 @@
       "goals": "Metas",
       "findingRoute": "Procurando rota a pé…"
     },
-    "study": {
-      "promptTitle": "Começar a trabalhar aqui?",
-      "beginStudying": "Começar a trabalhar",
-      "stopStudying": "Parar de trabalhar",
-      "studying": "Trabalho em andamento",
-      "timer": "Tempo de trabalho",
-      "eligibleHint": "Meta de trabalho por perto"
+    "timer": {
+      "nearby": "Meta por perto",
+      "typeTime": "Tempo de {{type}}",
+      "untypedTime": "Tempo · não é salvo",
+      "untypedHint": "Dê um tipo a esta meta para guardar o tempo dela.",
+      "start": "Iniciar cronômetro",
+      "stop": "Parar cronômetro",
+      "running": "Cronômetro rodando"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -399,6 +400,10 @@
           {
             "q": "Como funciona minha sequência?",
             "a": "Sua sequência conta os dias seguidos em que você marcou como feitas todas as suas metas. Hoje entra assim que você marca a última meta do dia.\n\nUm dia sem metas, ou com alguma meta sem marcar, volta a sequência para 0, assim como um dia com metas planejadas em que você não abriu a Lua.\n\nOs passos não afetam sua sequência, mas continuam contando para a saúde da Lua."
+          },
+          {
+            "q": "Para que servem os tipos de meta e o cronômetro?",
+            "a": "Uma meta pode ter um tipo, como Trabalho, Refeição ou Social, ou nenhum. Ao adicionar uma meta, toque em Editar ao lado dos tipos para adicionar os seus, renomeá-los ou excluí-los. Trabalho não pode ser alterado, porque o tempo dele conta como suas horas trabalhadas.\n\nQuando você está numa meta, o mapa oferece um cronômetro. O tempo numa meta de Trabalho conta como horas trabalhadas. O tempo de outros tipos fica guardado na meta, e as Estatísticas mostram por tipo. Uma meta sem tipo também tem cronômetro, mas o tempo dela não é salvo."
           },
           {
             "q": "Posso planejar metas para outros dias?",

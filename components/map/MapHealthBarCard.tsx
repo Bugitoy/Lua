@@ -14,6 +14,8 @@ type MapHealthBarCardProps = {
   studyElapsedMs: number;
   studyStartedAtMs?: number | null;
   studyGoalLabel?: string;
+  /** The goal's type name ("Meal"), or null for a goal with no type, whose time isn't kept. */
+  timerTypeLabel?: string | null;
   onBeginStudy?: () => void;
   onStopStudy?: () => void;
 };
@@ -33,6 +35,7 @@ export function MapHealthBarCard({
   studyElapsedMs,
   studyStartedAtMs = null,
   studyGoalLabel,
+  timerTypeLabel = null,
   onBeginStudy,
   onStopStudy,
 }: MapHealthBarCardProps) {
@@ -98,14 +101,20 @@ export function MapHealthBarCard({
                 className="text-xs text-neutral-700"
                 style={{ fontFamily: Pixelify.semibold }}
               >
-                {studyGoalLabel ?? t("map.study.eligibleHint")}
+                {studyGoalLabel ?? t("map.timer.nearby")}
               </Text>
               <Text
                 className="mt-0.5 text-xs"
                 style={{ fontFamily: Pixelify.medium, color: LUA_GREEN }}
               >
-                {t("map.study.timer")}: {elapsedLabel}
+                {timerTypeLabel ? t("map.timer.typeTime", { type: timerTypeLabel }) : t("map.timer.untypedTime")}:{" "}
+                {elapsedLabel}
               </Text>
+              {timerTypeLabel ? null : (
+                <Text className="mt-0.5 text-[11px] text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                  {t("map.timer.untypedHint")}
+                </Text>
+              )}
               <Pressable
                 onPress={isStudying ? onStopStudy : onBeginStudy}
                 disabled={!isStudying && !studyEligible}
@@ -119,9 +128,7 @@ export function MapHealthBarCard({
                   className="text-sm text-white"
                   style={{ fontFamily: Pixelify.bold }}
                 >
-                  {isStudying
-                    ? t("map.study.stopStudying")
-                    : t("map.study.beginStudying")}
+                  {isStudying ? t("map.timer.stop") : t("map.timer.start")}
                 </Text>
               </Pressable>
               {isStudying ? (
@@ -129,7 +136,7 @@ export function MapHealthBarCard({
                   className="mt-1 text-[11px]"
                   style={{ fontFamily: Pixelify.medium, color: "#16a34a" }}
                 >
-                  {t("map.study.studying")}
+                  {t("map.timer.running")}
                 </Text>
               ) : null}
             </View>

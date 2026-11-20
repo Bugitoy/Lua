@@ -80,13 +80,14 @@
       "goals": "Ziele",
       "findingRoute": "Fußweg wird gesucht…"
     },
-    "study": {
-      "promptTitle": "Hier mit der Arbeit beginnen?",
-      "beginStudying": "Arbeit beginnen",
-      "stopStudying": "Arbeit beenden",
-      "studying": "Arbeit läuft",
-      "timer": "Arbeitszeit",
-      "eligibleHint": "Arbeitsziel in der Nähe"
+    "timer": {
+      "nearby": "Ziel in der Nähe",
+      "typeTime": "{{type}}-Zeit",
+      "untypedTime": "Zeit · wird nicht gespeichert",
+      "untypedHint": "Gib diesem Ziel einen Typ, um die Zeit zu behalten.",
+      "start": "Timer starten",
+      "stop": "Timer stoppen",
+      "running": "Timer läuft"
     },
     "eta": {
       "lessThanOneMin": "< 1 Min.",
@@ -399,6 +400,10 @@
           {
             "q": "Wie funktioniert meine Serie?",
             "a": "Deine Serie zählt die Tage in Folge, an denen du jedes deiner Ziele abgehakt hast. Heute zählt mit, sobald du das letzte Ziel des Tages abhakst.\n\nEin Tag ohne Ziele oder mit einem nicht abgehakten Ziel setzt sie auf 0 zurück, ebenso ein Tag mit geplanten Zielen, an dem du Lua nicht geöffnet hast.\n\nSchritte zählen nicht für deine Serie, aber weiterhin für Luas Gesundheit."
+          },
+          {
+            "q": "Was bewirken Zieltypen und der Timer?",
+            "a": "Ein Ziel kann einen Typ haben, etwa Arbeit, Mahlzeit oder Sozial, oder keinen. Tippe beim Hinzufügen eines Ziels neben den Typen auf Bearbeiten, um eigene hinzuzufügen, sie umzubenennen oder zu löschen. Arbeit lässt sich nicht ändern, weil ihre Zeit als Arbeitszeit zählt.\n\nWenn du bei einem Ziel bist, bietet die Karte einen Timer an. Zeit bei einem Arbeitsziel zählt als Arbeitszeit. Zeit bei anderen Typen wird beim Ziel gespeichert und in den Statistiken pro Typ angezeigt. Ein Ziel ohne Typ hat auch einen Timer, aber seine Zeit wird nicht gespeichert."
           },
           {
             "q": "Kann ich Ziele für spätere Tage planen?",

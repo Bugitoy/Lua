@@ -80,13 +80,14 @@
       "goals": "Metas",
       "findingRoute": "Buscando ruta a pie…"
     },
-    "study": {
-      "promptTitle": "¿Empezar a trabajar aquí?",
-      "beginStudying": "Empezar a trabajar",
-      "stopStudying": "Dejar de trabajar",
-      "studying": "Trabajo en curso",
-      "timer": "Tiempo de trabajo",
-      "eligibleHint": "Meta de trabajo cerca"
+    "timer": {
+      "nearby": "Meta cerca",
+      "typeTime": "Tiempo de {{type}}",
+      "untypedTime": "Tiempo · no se guarda",
+      "untypedHint": "Dale un tipo a esta meta para guardar su tiempo.",
+      "start": "Iniciar temporizador",
+      "stop": "Detener temporizador",
+      "running": "Temporizador en marcha"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -399,6 +400,10 @@
           {
             "q": "¿Cómo funciona mi racha?",
             "a": "Tu racha cuenta los días seguidos en los que marcaste como hechas todas tus metas. Hoy se suma en cuanto marcas la última meta del día.\n\nUn día sin metas, o con alguna meta sin marcar, la reinicia a 0, y también un día con metas planeadas en el que no abriste Lua.\n\nLos pasos no afectan a tu racha, pero siguen contando para la salud de Lua."
+          },
+          {
+            "q": "¿Para qué sirven los tipos de meta y el temporizador?",
+            "a": "Una meta puede tener un tipo, como Trabajo, Comida o Social, o ninguno. Al añadir una meta, toca Editar junto a los tipos para añadir los tuyos, cambiarles el nombre o eliminarlos. Trabajo no se puede cambiar, porque su tiempo cuenta como tus horas trabajadas.\n\nCuando estás en una meta, el mapa ofrece un temporizador. El tiempo en una meta de Trabajo cuenta como horas trabajadas. El tiempo en otros tipos se guarda en la meta, y Estadísticas lo muestra por tipo. Una meta sin tipo también tiene temporizador, pero su tiempo no se guarda."
           },
           {
             "q": "¿Puedo planear metas para otros días?",
