@@ -165,8 +165,8 @@ export function ProfileSummaryCard({
           accessibilityRole="progressbar"
           accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
           accessibilityValue={{ min: 0, max: 100, now: Math.round(xpProgress * 100) }}
-          className="mt-3 justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-white"
-          style={{ height: 40 }}
+          className="mt-3 justify-center overflow-hidden rounded-2xl bg-white"
+          style={{ height: 40, borderWidth: 2, borderColor: "#efefef" }}
         >
           <View
             className="absolute bottom-0 left-0 top-0"
