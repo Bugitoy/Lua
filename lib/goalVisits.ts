@@ -17,8 +17,10 @@ import {
  * - Leaving a place with unticked goals asks about them.
  * - Coming back to such a place after a while away reminds about them.
  *
- * Prompts wait in a queue, saved on the phone, until Lua is on screen to show
- * them, so a place left while Lua was in the background still gets asked about.
+ * Prompts are saved on the phone until they're answered or every goal in them
+ * is ticked off. They only reach the user as notifications, sent while Lua is
+ * in the background or closed (see `goalNotifications`); there's no in-app
+ * card, since someone using Lua can tick goals off on the Schedule.
  */
 
 const STORAGE_KEY = "goalVisits";
@@ -242,18 +244,16 @@ export function subscribeGoalVisits(listener: Listener): () => void {
   return subscribe(listener);
 }
 
+const NO_PROMPTS: readonly CheckInPrompt[] = [];
+
 /** Today's queued prompts, oldest first. */
 export function getCheckInPrompts(): readonly CheckInPrompt[] {
-  return state.day === dayKey() ? state.prompts : [];
+  return state.day === dayKey() ? state.prompts : NO_PROMPTS;
 }
 
-function getPendingPrompt(): CheckInPrompt | null {
-  return state.day === dayKey() ? (state.prompts[0] ?? null) : null;
-}
-
-/** The prompt to show now, oldest first. */
-export function usePendingCheckInPrompt(): CheckInPrompt | null {
-  return useSyncExternalStore(subscribe, getPendingPrompt);
+/** Today's queued prompts, re-rendering when they change. */
+export function useCheckInPrompts(): readonly CheckInPrompt[] {
+  return useSyncExternalStore(subscribe, getCheckInPrompts);
 }
 
 /** True while the user is at a place with a reached goal still to tick off. */

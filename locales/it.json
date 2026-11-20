@@ -274,14 +274,8 @@
   },
   "checkIn": {
     "leaveTitle": "Hai lasciato {{place}}",
-    "leaveMessage_one": "Sei andato via alle {{time}}. Hai completato questo obiettivo?",
-    "leaveMessage_other": "Sei andato via alle {{time}}. Hai completato questi obiettivi?",
     "returnTitle": "Di nuovo a {{place}}",
-    "returnMessage_one": "L'ultima volta non hai spuntato questo obiettivo. L'hai completato?",
-    "returnMessage_other": "L'ultima volta non hai spuntato questi obiettivi. Li hai completati?",
-    "tickedOff": "Spuntato",
     "notYet": "Non ancora",
-    "done": "Fatto",
     "notification": {
       "leaveBody_one": "Hai completato \"{{goal}}\"?",
       "leaveBody_other": "Hai completato i tuoi {{count}} obiettivi lì?",

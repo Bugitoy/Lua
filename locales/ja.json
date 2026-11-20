@@ -273,14 +273,8 @@
   },
   "checkIn": {
     "leaveTitle": "{{place}}を出ました",
-    "leaveMessage_one": "{{time}}に出発しました。この目標は終わりましたか？",
-    "leaveMessage_other": "{{time}}に出発しました。これらの目標は終わりましたか？",
     "returnTitle": "{{place}}に戻りました",
-    "returnMessage_one": "前回この目標にチェックを入れていません。終わりましたか？",
-    "returnMessage_other": "前回これらの目標にチェックを入れていません。終わりましたか？",
-    "tickedOff": "チェック済み",
     "notYet": "まだ",
-    "done": "完了",
     "notification": {
       "leaveBody_one": "「{{goal}}」は終わりましたか？",
       "leaveBody_other": "そこでの{{count}}件の目標は終わりましたか？",

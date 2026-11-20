@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { GoalCheckInHost } from "@/components/schedule/GoalCheckInPrompt";
+import { GoalCheckInSync } from "@/components/schedule/GoalCheckInSync";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { useDayRollover } from "@/hooks/useDayRollover";
 import { AccountSync } from "@/lib/AccountSync";
@@ -62,7 +62,7 @@ export default function RootLayout() {
         <ProfileProvider>
           <View className="flex-1 font-sans">
             <Stack screenOptions={{ headerShown: false }} />
-            <GoalCheckInHost />
+            <GoalCheckInSync />
             <AccountSync />
             <AppAlertHost />
           </View>

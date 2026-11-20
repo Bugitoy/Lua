@@ -34,7 +34,8 @@ import { startXpLedger } from "@/lib/xpLedger";
  * - The evening reminder at 20:00 while some reached goal is still unticked.
  *
  * Both respect the Profile notifications switch (`notificationsWanted`).
- * While Lua is open the in-app prompt shows instead of a check-in.
+ * Nothing is sent for check-ins that come up while Lua is open; the user can
+ * tick goals off on the Schedule.
  */
 
 const CHANNEL_ID = "goal-check-ins";
@@ -227,7 +228,7 @@ let startPromise: Promise<void> | null = null;
 export function startGoalNotifications(): Promise<void> {
   if (startPromise) return startPromise;
   startPromise = (async () => {
-    // While Lua is open, check-ins show in the app instead; the reminder still shows.
+    // Check-ins are only sent while Lua is off screen; the reminder shows either way.
     Notifications.setNotificationHandler({
       handleNotification: async (notification) => {
         const show = (notification.request.content.data as { kind?: unknown } | null)?.kind === "nudge";
