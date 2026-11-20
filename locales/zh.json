@@ -298,10 +298,10 @@
     "experienceLevel": "经验等级",
     "summary": {
       "goalsToday": "今日目标",
+      "steps": "步数",
       "streak_other": "连续 {{count}} 天",
       "walked": "步行",
-      "worked": "工作",
-      "stepsPercent": "步数 · {{percent}}%"
+      "worked": "工作"
     },
     "sections": {
       "account": "账户",

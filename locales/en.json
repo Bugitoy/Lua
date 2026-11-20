@@ -299,11 +299,11 @@
     "experienceLevel": "Experience Level",
     "summary": {
       "goalsToday": "Goals today",
+      "steps": "steps",
       "streak_one": "{{count}}-day streak",
       "streak_other": "{{count}}-day streak",
       "walked": "walked",
-      "worked": "worked",
-      "stepsPercent": "steps · {{percent}}%"
+      "worked": "worked"
     },
     "sections": {
       "account": "Account",

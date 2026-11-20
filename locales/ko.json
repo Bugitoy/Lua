@@ -298,10 +298,10 @@
     "experienceLevel": "경험 레벨",
     "summary": {
       "goalsToday": "오늘의 목표",
+      "steps": "걸음",
       "streak_other": "{{count}}일 연속",
       "walked": "걸은 거리",
-      "worked": "작업 시간",
-      "stepsPercent": "걸음 · {{percent}}%"
+      "worked": "작업 시간"
     },
     "sections": {
       "account": "계정",

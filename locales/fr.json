@@ -299,11 +299,11 @@
     "experienceLevel": "Niveau d'expérience",
     "summary": {
       "goalsToday": "Objectifs du jour",
+      "steps": "pas",
       "streak_one": "Série de {{count}} jour",
       "streak_other": "Série de {{count}} jours",
       "walked": "parcourus",
-      "worked": "travaillé",
-      "stepsPercent": "pas · {{percent}} %"
+      "worked": "travaillé"
     },
     "sections": {
       "account": "Compte",

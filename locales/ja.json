@@ -298,10 +298,10 @@
     "experienceLevel": "経験レベル",
     "summary": {
       "goalsToday": "今日の目標",
+      "steps": "歩数",
       "streak_other": "{{count}} 日連続",
       "walked": "歩いた距離",
-      "worked": "作業時間",
-      "stepsPercent": "歩数 · {{percent}}%"
+      "worked": "作業時間"
     },
     "sections": {
       "account": "アカウント",

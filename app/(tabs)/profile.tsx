@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Device from "expo-device";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -10,8 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatXp } from "@/components/achievements/theme";
 import { xpBarProgress } from "@/components/achievements/unlockRoute";
-import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
-import { TodaySummaryCard } from "@/components/profile/TodaySummaryCard";
+import { ProfileSummaryCard } from "@/components/profile/ProfileSummaryCard";
 import { LanguagePickerModal } from "@/components/settings/LanguagePickerModal";
 import { APP_VERSION } from "@/constants/appVersion";
 import { Pixelify } from "@/constants/fonts";
@@ -234,83 +232,12 @@ export default function ProfileScreen() {
           {t("profile.title")}
         </Text>
 
-        <View
-          className="mb-4 overflow-hidden rounded-2xl bg-white"
-          style={{
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.07,
-            shadowRadius: 10,
-            elevation: 3,
-          }}
-        >
-          <LinearGradient
-            colors={["#d1fae5", "#ffffff"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={{ paddingHorizontal: 16, paddingVertical: 14, alignItems: "center" }}
-          >
-            <Pressable
-              onPress={onOpenWardrobe}
-              className="active:opacity-80"
-              accessibilityRole="button"
-              accessibilityLabel={t("a11y.profileAvatar")}
-              accessibilityHint={t("a11y.customizeAvatarHint")}
-            >
-              <MySpriteAvatar size={64} ringWidth={2} ringColor={LUA_GREEN} />
-              <View
-                className="absolute bottom-0 right-0 size-6 items-center justify-center rounded-full border-2 border-white"
-                style={{ backgroundColor: LUA_GREEN }}
-              >
-                <Ionicons name="shirt" size={11} color="#fff" />
-              </View>
-            </Pressable>
-
-            <Text
-              className="mt-2 text-lg text-neutral-900"
-              style={{ fontFamily: Pixelify.bold }}
-            >
-              {profile.displayName}
-            </Text>
-            <Text
-              className="text-sm text-neutral-500"
-              style={{ fontFamily: Pixelify.regular }}
-            >
-              {profile.handle}
-            </Text>
-
-            <View className="mt-3 w-full">
-              <View className="mb-1 flex-row items-center justify-between">
-                <Text
-                  className="text-xs text-neutral-600"
-                  style={{ fontFamily: Pixelify.semibold }}
-                >
-                  {t("profile.experienceLevel")}
-                </Text>
-                <Text
-                  className="text-xs text-neutral-400"
-                  style={{ fontFamily: Pixelify.regular }}
-                >
-                  {t("achievements.xpAmount", { xp: xpLabel })}
-                </Text>
-              </View>
-              <View className="h-2.5 overflow-hidden rounded-full bg-neutral-200">
-                <LinearGradient
-                  colors={[LUA_GREEN, "#84cc16"]}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{
-                    height: "100%",
-                    width: `${xpProgress * 100}%`,
-                    borderRadius: 999,
-                  }}
-                />
-              </View>
-            </View>
-          </LinearGradient>
-        </View>
-
-        <TodaySummaryCard
+        <ProfileSummaryCard
+          displayName={profile.displayName}
+          handle={profile.handle}
+          xpLabel={xpLabel}
+          xpProgress={xpProgress}
+          onOpenWardrobe={onOpenWardrobe}
           goalsDone={stats.goalsDone}
           goalsTotal={stats.goalsTotal}
           goalStreak={stats.goalStreak}

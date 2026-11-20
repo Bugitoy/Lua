@@ -299,11 +299,11 @@
     "experienceLevel": "Erfahrungsstufe",
     "summary": {
       "goalsToday": "Ziele heute",
+      "steps": "Schritte",
       "streak_one": "{{count}} Tag in Folge",
       "streak_other": "{{count}} Tage in Folge",
       "walked": "gegangen",
-      "worked": "gearbeitet",
-      "stepsPercent": "Schritte · {{percent}} %"
+      "worked": "gearbeitet"
     },
     "sections": {
       "account": "Konto",

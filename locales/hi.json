@@ -299,11 +299,11 @@
     "experienceLevel": "अनुभव स्तर",
     "summary": {
       "goalsToday": "आज के लक्ष्य",
+      "steps": "कदम",
       "streak_one": "{{count}} दिन की लय",
       "streak_other": "{{count}} दिन की लय",
       "walked": "चले",
-      "worked": "काम किया",
-      "stepsPercent": "कदम · {{percent}}%"
+      "worked": "काम किया"
     },
     "sections": {
       "account": "खाता",
