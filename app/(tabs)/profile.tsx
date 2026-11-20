@@ -1,10 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as Device from "expo-device";
-import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatXp } from "@/components/achievements/theme";
@@ -17,12 +15,10 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import { signOut, useAccount } from "@/lib/account";
 import { useIncomingCount } from "@/lib/friends";
 import { useAchievements } from "@/lib/achievementsStore";
-import { showAppAlert, showAppNotice } from "@/lib/appAlert";
+import { showAppAlert } from "@/lib/appAlert";
 import { useGameStats } from "@/lib/gameStats";
-import { syncEveningNudge } from "@/lib/goalNotifications";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { useLanguagePreference } from "@/lib/i18n/LanguageProvider";
-import { notificationsWanted, setNotificationChoice } from "@/lib/notificationPrefs";
 import { useProfile } from "@/lib/profileStore";
 import { useStatsXp } from "@/lib/xp";
 
@@ -109,83 +105,7 @@ export default function ProfileScreen() {
   const account = useAccount();
   const signedIn = account.status === "signedIn";
   const incomingRequests = useIncomingCount();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    // On unless the user turned it off, and only if the phone allows notifications.
-    void notificationsWanted().then((wanted) => {
-      if (active) setNotificationsEnabled(wanted);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const onToggleNotifications = useCallback(
-    async (value: boolean) => {
-      const notificationError = (message: string) =>
-        showAppNotice(
-          { icon: "alert-circle-outline", tone: "danger", title: t("notifications.errorTitle"), message },
-          t("common.ok"),
-        );
-
-      if (value) {
-        if (!Device.isDevice) {
-          showAppNotice(
-            {
-              icon: "phone-portrait-outline",
-              tone: "primary",
-              title: t("notifications.unsupportedTitle"),
-              message: t("notifications.unsupportedMessage"),
-            },
-            t("common.ok"),
-          );
-          return;
-        }
-
-        try {
-          let permission = await Notifications.getPermissionsAsync();
-
-          if (permission.status !== "granted") {
-            permission = await Notifications.requestPermissionsAsync();
-          }
-
-          if (permission.status !== "granted") {
-            showAppAlert({
-              icon: "notifications-off-outline",
-              tone: "primary",
-              title: t("notifications.permissionDeniedTitle"),
-              message: t("notifications.permissionDeniedMessage"),
-              buttons: [
-                { label: t("common.openSettings"), tone: "primary", onPress: () => void Linking.openSettings() },
-              ],
-              cancelLabel: t("common.notNow"),
-            });
-            setNotificationsEnabled(false);
-            return;
-          }
-
-          setNotificationsEnabled(true);
-          await setNotificationChoice(true);
-          syncEveningNudge(true);
-        } catch {
-          notificationError(t("notifications.errorEnabling"));
-        }
-      } else {
-        try {
-          setNotificationsEnabled(false);
-          await setNotificationChoice(false);
-          await Notifications.cancelAllScheduledNotificationsAsync();
-          syncEveningNudge(true);
-        } catch {
-          notificationError(t("notifications.errorDisabling"));
-        }
-      }
-    },
-    [t],
-  );
 
   const xp = Math.max(0, statsXp + devXpBonus);
   const xpLabel = formatXp(xp, getAppLocale());
@@ -297,13 +217,6 @@ export default function ProfileScreen() {
             sublabel={t("profile.rows.manageProfileSublabel")}
             onPress={onManageProfile}
           />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="trophy-outline"
-            label={t("profile.rows.achievements")}
-            sublabel={t("profile.rows.achievementsSublabel", { xp: xpLabel })}
-            onPress={() => router.push("/achievements")}
-          />
         </SectionCard>
 
         <Text
@@ -317,14 +230,7 @@ export default function ProfileScreen() {
             icon="notifications-outline"
             label={t("profile.rows.notifications")}
             sublabel={t("profile.rows.notificationsSublabel")}
-            rightElement={
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={onToggleNotifications}
-                trackColor={{ true: LUA_GREEN, false: "#d4d4d4" }}
-                thumbColor="#fff"
-              />
-            }
+            onPress={() => router.push("/notification-settings")}
           />
           <View className="mx-4 h-px bg-neutral-100" />
           <SettingRow

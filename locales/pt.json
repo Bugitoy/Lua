@@ -307,10 +307,8 @@
     "rows": {
       "manageProfile": "Gerenciar perfil",
       "manageProfileSublabel": "Nome, foto, usuário",
-      "achievements": "Conquistas",
-      "achievementsSublabel": "{{xp}} XP total",
       "notifications": "Notificações",
-      "notificationsSublabel": "Check-ins de metas e lembretes à noite",
+      "notificationsSublabel": "Check-ins, lembretes e rastreamento",
       "language": "Idioma",
       "appSettings": "Configurações do app",
       "appVersion": "Versão do app",
@@ -446,7 +444,7 @@
           },
           {
             "q": "Como gerencio minhas notificações?",
-            "a": "Você pode ativar ou desativar as notificações na aba Perfil. Para ajustar permissões mais avançadas do sistema (como localização em segundo plano ou acesso à câmera), toque em Configurações do app no seu perfil, que abre o menu de configurações do seu celular."
+            "a": "Toque em Notificações na aba Perfil para ativar ou desativar os check-ins de metas e o lembrete da noite um por um ou todos de uma vez. O rastreamento com a tela desligada também fica ali: ao desativá-lo, o aviso de rastreamento some, mas a distância e as chegadas às metas só contam com o Lua aberto. Para ajustar permissões mais avançadas do sistema (como localização em segundo plano ou acesso à câmera), toque em Configurações do app no seu perfil, que abre o menu de configurações do seu celular."
           }
         ]
       }
@@ -956,6 +954,24 @@
     "errorTitle": "Erro de notificação",
     "errorEnabling": "Não foi possível ativar as notificações agora. Tente novamente.",
     "errorDisabling": "Não foi possível desativar as notificações agora. Tente novamente."
+  },
+  "notificationSettings": {
+    "title": "Notificações",
+    "allLabel": "Permitir notificações",
+    "allSublabel": "Ative ou desative todas as notificações do Lua",
+    "allNote": "O Lua só envia as que estão ativadas abaixo.",
+    "allOffNote": "As notificações estão desativadas. Ative-as para escolher quais receber.",
+    "goalsTitle": "Metas",
+    "checkInsLabel": "Check-ins de metas",
+    "checkInsSublabel": "Quando você sai ou volta a um lugar com metas para marcar",
+    "eveningLabel": "Lembrete da noite",
+    "eveningSublabel": "Às 20h, se você chegou a metas mas não as marcou",
+    "goalsNote": "Os check-ins só são enviados enquanto o Lua está fechado ou em segundo plano.",
+    "trackingTitle": "Rastreamento",
+    "trackingLabel": "Rastrear com a tela desligada",
+    "trackingSublabel": "Conta sua caminhada e percebe quando você chega às metas com o Lua fechado",
+    "trackingOnNote": "Enquanto está ativo, seu celular mostra o aviso \"{{notice}}\". O Android precisa dele para rastrear com a tela desligada.",
+    "trackingOffNote": "Sua distância e chegadas às metas só contam com o Lua aberto, e os check-ins de metas não podem ser enviados."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua está registrando sua caminhada",

@@ -307,10 +307,8 @@
     "rows": {
       "manageProfile": "Gérer le profil",
       "manageProfileSublabel": "Nom, photo, identifiant",
-      "achievements": "Succès",
-      "achievementsSublabel": "{{xp}} XP au total",
       "notifications": "Notifications",
-      "notificationsSublabel": "Suivi des objectifs et rappels du soir",
+      "notificationsSublabel": "Rappels d'objectifs, rappels et suivi",
       "language": "Langue",
       "appSettings": "Paramètres de l'app",
       "appVersion": "Version de l'app",
@@ -446,7 +444,7 @@
           },
           {
             "q": "Comment gérer mes notifications ?",
-            "a": "Vous pouvez activer ou désactiver les notifications dans l'onglet Profil. Pour régler des autorisations système plus poussées (comme la localisation en arrière-plan ou l'accès à l'appareil photo), touchez Paramètres de l'app dans votre profil : cela ouvre le menu des réglages de votre téléphone."
+            "a": "Touchez Notifications dans l'onglet Profil pour activer ou désactiver les rappels d'objectifs et le rappel du soir un par un, ou tous à la fois. Le suivi écran éteint s'y trouve aussi : le désactiver retire l'avis de suivi, mais la distance et les arrivées aux objectifs ne comptent alors que lorsque Lua est ouverte. Pour régler des autorisations système plus poussées (comme la localisation en arrière-plan ou l'accès à l'appareil photo), touchez Paramètres de l'app dans votre profil : cela ouvre le menu des réglages de votre téléphone."
           }
         ]
       }
@@ -956,6 +954,24 @@
     "errorTitle": "Erreur de notification",
     "errorEnabling": "Impossible d'activer les notifications pour le moment. Veuillez réessayer.",
     "errorDisabling": "Impossible de désactiver les notifications pour le moment. Veuillez réessayer."
+  },
+  "notificationSettings": {
+    "title": "Notifications",
+    "allLabel": "Autoriser les notifications",
+    "allSublabel": "Activer ou désactiver toutes les notifications de Lua",
+    "allNote": "Lua n'envoie que celles activées ci-dessous.",
+    "allOffNote": "Les notifications sont désactivées. Active-les pour choisir celles que tu reçois.",
+    "goalsTitle": "Objectifs",
+    "checkInsLabel": "Rappels d'objectifs",
+    "checkInsSublabel": "Quand tu quittes ou retrouves un lieu avec des objectifs à cocher",
+    "eveningLabel": "Rappel du soir",
+    "eveningSublabel": "À 20 h, si tu as atteint des objectifs sans les cocher",
+    "goalsNote": "Les rappels d'objectifs ne sont envoyés que lorsque Lua est fermée ou en arrière-plan.",
+    "trackingTitle": "Suivi",
+    "trackingLabel": "Suivi écran éteint",
+    "trackingSublabel": "Compte ta marche et repère quand tu atteins tes objectifs pendant que Lua est fermée",
+    "trackingOnNote": "Pendant le suivi, ton téléphone affiche l'avis « {{notice}} ». Android en a besoin pour suivre écran éteint.",
+    "trackingOffNote": "Ta distance et tes arrivées aux objectifs ne comptent que lorsque Lua est ouverte, et les rappels d'objectifs ne peuvent pas être envoyés."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua suit votre marche",

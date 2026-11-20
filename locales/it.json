@@ -307,10 +307,8 @@
     "rows": {
       "manageProfile": "Gestisci profilo",
       "manageProfileSublabel": "Nome, foto, handle",
-      "achievements": "Traguardi",
-      "achievementsSublabel": "{{xp}} XP totali",
       "notifications": "Notifiche",
-      "notificationsSublabel": "Check-in degli obiettivi e promemoria serali",
+      "notificationsSublabel": "Check-in, promemoria e tracciamento",
       "language": "Lingua",
       "appSettings": "Impostazioni app",
       "appVersion": "Versione app",
@@ -446,7 +444,7 @@
           },
           {
             "q": "Come gestisco le notifiche?",
-            "a": "Puoi attivare o disattivare le notifiche dalla scheda Profilo. Per modificare permessi di sistema più avanzati (come la posizione in background o l'accesso alla fotocamera), tocca Impostazioni app nel tuo profilo: si aprirà il menu delle impostazioni del telefono."
+            "a": "Tocca Notifiche nella scheda Profilo per attivare o disattivare i check-in degli obiettivi e il promemoria serale uno per uno o tutti insieme. Lì trovi anche il tracciamento a schermo spento: disattivandolo sparisce l'avviso di tracciamento, ma distanza e arrivi agli obiettivi contano solo mentre Lua è aperta. Per modificare permessi di sistema più avanzati (come la posizione in background o l'accesso alla fotocamera), tocca Impostazioni app nel tuo profilo: si aprirà il menu delle impostazioni del telefono."
           }
         ]
       }
@@ -956,6 +954,24 @@
     "errorTitle": "Errore notifiche",
     "errorEnabling": "Non è stato possibile abilitare le notifiche in questo momento. Riprova.",
     "errorDisabling": "Non è stato possibile disabilitare le notifiche in questo momento. Riprova."
+  },
+  "notificationSettings": {
+    "title": "Notifiche",
+    "allLabel": "Consenti notifiche",
+    "allSublabel": "Attiva o disattiva tutte le notifiche di Lua",
+    "allNote": "Lua invia solo quelle attivate qui sotto.",
+    "allOffNote": "Le notifiche sono disattivate. Attivale per scegliere quali ricevere.",
+    "goalsTitle": "Obiettivi",
+    "checkInsLabel": "Check-in degli obiettivi",
+    "checkInsSublabel": "Quando lasci o torni in un luogo con obiettivi da spuntare",
+    "eveningLabel": "Promemoria serale",
+    "eveningSublabel": "Alle 20:00, se hai raggiunto obiettivi senza spuntarli",
+    "goalsNote": "I check-in vengono inviati solo mentre Lua è chiusa o in background.",
+    "trackingTitle": "Tracciamento",
+    "trackingLabel": "Traccia a schermo spento",
+    "trackingSublabel": "Conta la tua camminata e rileva quando raggiungi gli obiettivi con Lua chiusa",
+    "trackingOnNote": "Mentre è attivo, il telefono mostra l'avviso \"{{notice}}\". Android ne ha bisogno per tracciare a schermo spento.",
+    "trackingOffNote": "Distanza e arrivi agli obiettivi contano solo mentre Lua è aperta, e i check-in degli obiettivi non possono essere inviati."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua sta registrando la tua camminata",

@@ -307,10 +307,8 @@
     "rows": {
       "manageProfile": "Profil verwalten",
       "manageProfileSublabel": "Name, Foto, Handle",
-      "achievements": "Erfolge",
-      "achievementsSublabel": "{{xp}} XP gesamt",
       "notifications": "Benachrichtigungen",
-      "notificationsSublabel": "Ziel-Check-ins und Erinnerungen am Abend",
+      "notificationsSublabel": "Check-ins, Erinnerungen und Tracking",
       "language": "Sprache",
       "appSettings": "App-Einstellungen",
       "appVersion": "App-Version",
@@ -446,7 +444,7 @@
           },
           {
             "q": "Wie verwalte ich meine Benachrichtigungen?",
-            "a": "Du kannst Benachrichtigungen im Profil-Tab ein- oder ausschalten. Um tiefere Systemberechtigungen (wie Standort im Hintergrund oder Kamerazugriff) anzupassen, tippe in deinem Profil auf App-Einstellungen. Dadurch öffnet sich das Einstellungsmenü deines Handys."
+            "a": "Tippe im Profil-Tab auf Benachrichtigungen, um Ziel-Check-ins und die Erinnerung am Abend einzeln oder alle auf einmal ein- oder auszuschalten. Dort findest du auch das Tracking bei ausgeschaltetem Bildschirm: Schaltest du es aus, verschwindet der Tracking-Hinweis, aber Strecke und erreichte Ziele zählen dann nur, während Lua geöffnet ist. Um tiefere Systemberechtigungen (wie Standort im Hintergrund oder Kamerazugriff) anzupassen, tippe in deinem Profil auf App-Einstellungen. Dadurch öffnet sich das Einstellungsmenü deines Handys."
           }
         ]
       }
@@ -956,6 +954,24 @@
     "errorTitle": "Benachrichtigungsfehler",
     "errorEnabling": "Benachrichtigungen konnten derzeit nicht aktiviert werden. Bitte versuche es erneut.",
     "errorDisabling": "Benachrichtigungen konnten derzeit nicht deaktiviert werden. Bitte versuche es erneut."
+  },
+  "notificationSettings": {
+    "title": "Benachrichtigungen",
+    "allLabel": "Benachrichtigungen erlauben",
+    "allSublabel": "Alle Lua-Benachrichtigungen ein- oder ausschalten",
+    "allNote": "Lua sendet nur die, die unten eingeschaltet sind.",
+    "allOffNote": "Benachrichtigungen sind aus. Schalte sie ein, um auszuwählen, welche du bekommst.",
+    "goalsTitle": "Ziele",
+    "checkInsLabel": "Ziel-Check-ins",
+    "checkInsSublabel": "Wenn du einen Ort mit noch abzuhakenden Zielen verlässt oder dorthin zurückkehrst",
+    "eveningLabel": "Erinnerung am Abend",
+    "eveningSublabel": "Um 20 Uhr, wenn du Ziele erreicht, aber nicht abgehakt hast",
+    "goalsNote": "Check-ins werden nur gesendet, während Lua geschlossen oder im Hintergrund ist.",
+    "trackingTitle": "Tracking",
+    "trackingLabel": "Bei ausgeschaltetem Bildschirm tracken",
+    "trackingSublabel": "Zählt deinen Weg und bemerkt erreichte Ziele, während Lua geschlossen ist",
+    "trackingOnNote": "Solange es läuft, zeigt dein Handy den Hinweis „{{notice}}“. Android braucht ihn, um bei ausgeschaltetem Bildschirm zu tracken.",
+    "trackingOffNote": "Deine Strecke und erreichte Ziele zählen nur, während Lua geöffnet ist, und Ziel-Check-ins können nicht gesendet werden."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua verfolgt deinen Weg",

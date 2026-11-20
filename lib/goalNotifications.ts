@@ -33,7 +33,8 @@ import { startXpLedger } from "@/lib/xpLedger";
  *   older, and it's cleared once its prompt is answered anywhere.
  * - The evening reminder at 20:00 while some reached goal is still unticked.
  *
- * Both respect the Profile notifications switch (`notificationsWanted`).
+ * Both follow the main switch and their own switch on the notification
+ * settings screen (`notificationsWanted`).
  * Nothing is sent for check-ins that come up while Lua is open; the user can
  * tick goals off on the Schedule.
  */
@@ -103,7 +104,7 @@ function untickedGoals(ids: readonly string[]): ScheduledItem[] {
 }
 
 async function postCheckIn(prompt: CheckInPrompt): Promise<void> {
-  if (!(await notificationsWanted())) return;
+  if (!(await notificationsWanted("checkIns"))) return;
   const goals = untickedGoals(prompt.goalIds);
   if (goals.length === 0) return;
   const data: CheckInData = { kind: "checkIn", promptId: prompt.id, goalIds: goals.map((g) => g.id) };
@@ -124,13 +125,14 @@ async function postCheckIn(prompt: CheckInPrompt): Promise<void> {
   });
 }
 
-/** Clears check-ins whose prompt was answered, put off or replaced. */
+/** Clears check-ins whose prompt was answered, put off or replaced, or all of them once they're switched off. */
 async function clearAnsweredCheckIns(): Promise<void> {
+  const wanted = await notificationsWanted("checkIns");
   const open = new Set(getCheckInPrompts().map((p) => p.id));
   const shown = await Notifications.getPresentedNotificationsAsync();
   for (const n of shown) {
     const data = n.request.content.data as Partial<CheckInData> | null;
-    if (data?.kind === "checkIn" && (!data.promptId || !open.has(data.promptId))) {
+    if (data?.kind === "checkIn" && (!wanted || !data.promptId || !open.has(data.promptId))) {
       await Notifications.dismissNotificationAsync(n.request.identifier);
     }
   }
@@ -164,7 +166,7 @@ export function syncEveningNudge(force = false): void {
     const waiting = getScheduledItems().filter((item) => item.reachedAtMs != null && !item.completed);
     const at = new Date();
     at.setHours(NUDGE_HOUR, 0, 0, 0);
-    const due = waiting.length > 0 && Date.now() < at.getTime() && (await notificationsWanted());
+    const due = waiting.length > 0 && Date.now() < at.getTime() && (await notificationsWanted("eveningReminder"));
     const key = due ? [dayKey(), waiting.length, waiting[0].title, i18n.language].join("|") : "none";
     if (!force && key === lastNudge) return;
     lastNudge = key;
@@ -187,6 +189,12 @@ export function syncEveningNudge(force = false): void {
       },
     });
   });
+}
+
+/** Call after a notification setting changes, so what's already showing or scheduled follows it. */
+export function applyNotificationSettings(): void {
+  enqueue(clearAnsweredCheckIns);
+  syncEveningNudge(true);
 }
 
 // ─── Setup ───────────────────────────────────────────────────────────────────

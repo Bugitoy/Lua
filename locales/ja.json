@@ -305,10 +305,8 @@
     "rows": {
       "manageProfile": "プロフィール管理",
       "manageProfileSublabel": "名前、写真、ハンドル",
-      "achievements": "実績",
-      "achievementsSublabel": "合計 {{xp}} XP",
       "notifications": "通知",
-      "notificationsSublabel": "目標のチェックインと夜のリマインダー",
+      "notificationsSublabel": "チェックイン、リマインダー、トラッキング",
       "language": "言語",
       "appSettings": "アプリ設定",
       "appVersion": "アプリバージョン",
@@ -444,7 +442,7 @@
           },
           {
             "q": "通知の設定はどうすればいいですか？",
-            "a": "通知のオン・オフはプロフィールタブで切り替えられます。バックグラウンドでの位置情報やカメラへのアクセスなど、より詳細なシステム権限を変更したい場合は、プロフィールの「アプリ設定」をタップすると、スマホの設定画面が開きます。"
+            "a": "プロフィールタブの「通知」をタップすると、目標のチェックインと夜のリマインダーを個別に、またはまとめてオン・オフできます。画面オフでのトラッキングもここにあります。オフにするとトラッキング中の通知は消えますが、距離と目標への到着はLuaを開いている間だけ記録されます。バックグラウンドでの位置情報やカメラへのアクセスなど、より詳細なシステム権限を変更したい場合は、プロフィールの「アプリ設定」をタップすると、スマホの設定画面が開きます。"
           }
         ]
       }
@@ -954,6 +952,24 @@
     "errorTitle": "通知エラー",
     "errorEnabling": "現在、通知を有効にできませんでした。もう一度お試しください。",
     "errorDisabling": "現在、通知を無効にできませんでした。もう一度お試しください。"
+  },
+  "notificationSettings": {
+    "title": "通知",
+    "allLabel": "通知を許可",
+    "allSublabel": "Luaのすべての通知をオン/オフ",
+    "allNote": "Luaは下でオンにした通知だけを送ります。",
+    "allOffNote": "通知はオフです。オンにすると受け取る通知を選べます。",
+    "goalsTitle": "目標",
+    "checkInsLabel": "目標のチェックイン",
+    "checkInsSublabel": "チェックしていない目標がある場所を離れたり戻ったりしたとき",
+    "eveningLabel": "夜のリマインダー",
+    "eveningSublabel": "午後8時に、到着した目標をチェックしていない場合",
+    "goalsNote": "チェックインはLuaを閉じているときやバックグラウンドのときだけ送られます。",
+    "trackingTitle": "トラッキング",
+    "trackingLabel": "画面オフでもトラッキング",
+    "trackingSublabel": "Luaを閉じていても歩いた距離を数え、目標への到着を検知します",
+    "trackingOnNote": "動作中は「{{notice}}」という通知が表示されます。Androidで画面オフ時にトラッキングするために必要です。",
+    "trackingOffNote": "距離と目標への到着はLuaを開いている間だけ記録され、目標のチェックインは送られません。"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua が歩行を記録中",

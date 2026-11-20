@@ -15,6 +15,11 @@ import {
   useNeedsGoalTracking,
 } from "@/lib/goalVisits";
 import i18n from "@/lib/i18n";
+import {
+  screenOffTrackingAllowed,
+  useNotificationPrefs,
+  useNotificationPrefsLoaded,
+} from "@/lib/notificationPrefs";
 import { recordOdometerFix } from "@/lib/odometerRecorder";
 import { startSchedule } from "@/lib/scheduleStore";
 
@@ -145,7 +150,8 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
     // Leaving a place in the background posts a check-in notification.
     await startGoalNotifications();
 
-    if (trackingDay !== todayKey() || !needsGoalTracking()) {
+    // Also stops if the user switched screen-off tracking off after it started.
+    if (trackingDay !== todayKey() || !needsGoalTracking() || !(await screenOffTrackingAllowed())) {
       await enqueue(stopTracking);
       return;
     }
@@ -163,15 +169,19 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
 /**
  * Keeps screen-off tracking running while some goal today is still to be
  * reached, or the user is at a place with goals to tick off (so leaving it
- * is noticed). Android only allows the location service to start while Lua
- * is on screen.
+ * is noticed), unless the user switched it off on the notification settings
+ * screen. Android only allows the location service to start while Lua is on
+ * screen.
  */
 export function useBackgroundTracking(): void {
   const goalsPending = useNeedsGoalTracking();
   const onScreen = useIsOnScreen();
+  const { screenOffTracking } = useNotificationPrefs();
+  // Waits for the saved setting, so a user who switched tracking off never sees its notice flash up.
+  const prefsLoaded = useNotificationPrefsLoaded();
 
   useEffect(() => {
-    if (!onScreen) return;
-    void enqueue(goalsPending ? startTracking : stopTracking);
-  }, [onScreen, goalsPending]);
+    if (!onScreen || !prefsLoaded) return;
+    void enqueue(goalsPending && screenOffTracking ? startTracking : stopTracking);
+  }, [onScreen, goalsPending, screenOffTracking, prefsLoaded]);
 }

@@ -305,10 +305,8 @@
     "rows": {
       "manageProfile": "프로필 관리",
       "manageProfileSublabel": "이름, 사진, 핸들",
-      "achievements": "업적",
-      "achievementsSublabel": "총 {{xp}} XP",
       "notifications": "알림",
-      "notificationsSublabel": "목표 체크인과 저녁 알림",
+      "notificationsSublabel": "체크인, 알림, 위치 추적",
       "language": "언어",
       "appSettings": "앱 설정",
       "appVersion": "앱 버전",
@@ -444,7 +442,7 @@
           },
           {
             "q": "알림은 어떻게 관리하나요?",
-            "a": "프로필 탭에서 알림을 켜거나 끌 수 있습니다. 백그라운드 위치나 카메라 접근 같은 세부 시스템 권한을 조정하려면 프로필에서 앱 설정을 탭하세요. 휴대폰의 설정 메뉴가 열립니다."
+            "a": "프로필 탭에서 알림을 탭하면 목표 체크인과 저녁 알림을 하나씩 또는 한꺼번에 켜거나 끌 수 있습니다. 화면이 꺼져도 추적하는 설정도 여기에 있습니다. 끄면 추적 알림이 사라지지만, 거리와 목표 도착은 Lua가 열려 있을 때만 기록됩니다. 백그라운드 위치나 카메라 접근 같은 세부 시스템 권한을 조정하려면 프로필에서 앱 설정을 탭하세요. 휴대폰의 설정 메뉴가 열립니다."
           }
         ]
       }
@@ -954,6 +952,24 @@
     "errorTitle": "알림 오류",
     "errorEnabling": "지금은 알림을 활성화할 수 없습니다. 다시 시도해 주세요.",
     "errorDisabling": "지금은 알림을 비활성화할 수 없습니다. 다시 시도해 주세요."
+  },
+  "notificationSettings": {
+    "title": "알림",
+    "allLabel": "알림 허용",
+    "allSublabel": "Lua의 모든 알림을 켜거나 끄기",
+    "allNote": "Lua는 아래에서 켠 알림만 보내요.",
+    "allOffNote": "알림이 꺼져 있어요. 켜면 받을 알림을 고를 수 있어요.",
+    "goalsTitle": "목표",
+    "checkInsLabel": "목표 체크인",
+    "checkInsSublabel": "체크하지 않은 목표가 있는 장소를 떠나거나 다시 왔을 때",
+    "eveningLabel": "저녁 알림",
+    "eveningSublabel": "오후 8시에, 도착한 목표를 체크하지 않았다면",
+    "goalsNote": "체크인은 Lua가 닫혀 있거나 백그라운드에 있을 때만 보내요.",
+    "trackingTitle": "위치 추적",
+    "trackingLabel": "화면이 꺼져도 추적",
+    "trackingSublabel": "Lua가 닫혀 있어도 걸은 거리를 세고 목표 도착을 알아차려요",
+    "trackingOnNote": "추적 중에는 휴대폰에 \"{{notice}}\" 알림이 표시돼요. Android에서 화면이 꺼진 상태로 추적하려면 필요해요.",
+    "trackingOffNote": "거리와 목표 도착은 Lua가 열려 있을 때만 기록되고, 목표 체크인은 보낼 수 없어요."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua가 걷기를 기록하고 있습니다",

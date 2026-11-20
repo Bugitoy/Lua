@@ -307,10 +307,8 @@
     "rows": {
       "manageProfile": "Administrar perfil",
       "manageProfileSublabel": "Nombre, foto, usuario",
-      "achievements": "Logros",
-      "achievementsSublabel": "{{xp}} XP total",
       "notifications": "Notificaciones",
-      "notificationsSublabel": "Avisos de metas y recordatorios por la noche",
+      "notificationsSublabel": "Avisos de metas, recordatorios y seguimiento",
       "language": "Idioma",
       "appSettings": "Ajustes de la app",
       "appVersion": "Versión de la app",
@@ -446,7 +444,7 @@
           },
           {
             "q": "¿Cómo gestiono mis notificaciones?",
-            "a": "Puedes activar o desactivar las notificaciones en la pestaña Perfil. Para ajustar permisos del sistema más avanzados (como la ubicación en segundo plano o el acceso a la cámara), toca Ajustes de la app en tu perfil, lo que abrirá el menú de ajustes de tu teléfono."
+            "a": "Toca Notificaciones en la pestaña Perfil para activar o desactivar los avisos de metas y el recordatorio de la tarde uno por uno o todos a la vez. Ahí también está el seguimiento con la pantalla apagada: si lo desactivas, desaparece el aviso de seguimiento, pero la distancia y las llegadas a tus metas solo cuentan mientras Lua está abierta. Para ajustar permisos del sistema más avanzados (como la ubicación en segundo plano o el acceso a la cámara), toca Ajustes de la app en tu perfil, lo que abrirá el menú de ajustes de tu teléfono."
           }
         ]
       }
@@ -956,6 +954,24 @@
     "errorTitle": "Error de notificaciones",
     "errorEnabling": "No se pudieron activar las notificaciones en este momento. Inténtalo de nuevo.",
     "errorDisabling": "No se pudieron desactivar las notificaciones en este momento. Inténtalo de nuevo."
+  },
+  "notificationSettings": {
+    "title": "Notificaciones",
+    "allLabel": "Permitir notificaciones",
+    "allSublabel": "Activa o desactiva todas las notificaciones de Lua",
+    "allNote": "Lua solo envía las que estén activadas abajo.",
+    "allOffNote": "Las notificaciones están desactivadas. Actívalas para elegir cuáles recibes.",
+    "goalsTitle": "Metas",
+    "checkInsLabel": "Avisos de metas",
+    "checkInsSublabel": "Al salir de un lugar con metas por marcar o al volver a él",
+    "eveningLabel": "Recordatorio de la tarde",
+    "eveningSublabel": "A las 20:00, si alcanzaste metas pero no las marcaste",
+    "goalsNote": "Los avisos de metas solo se envían mientras Lua está cerrada o en segundo plano.",
+    "trackingTitle": "Seguimiento",
+    "trackingLabel": "Seguimiento con la pantalla apagada",
+    "trackingSublabel": "Cuenta tu caminata y detecta cuando llegas a tus metas con Lua cerrada",
+    "trackingOnNote": "Mientras está activo, tu teléfono muestra el aviso «{{notice}}». Android lo necesita para el seguimiento con la pantalla apagada.",
+    "trackingOffNote": "Tu distancia y las llegadas a tus metas solo cuentan mientras Lua está abierta, y no se pueden enviar avisos de metas."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua está registrando tu caminata",

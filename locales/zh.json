@@ -305,10 +305,8 @@
     "rows": {
       "manageProfile": "管理个人资料",
       "manageProfileSublabel": "姓名、头像、用户名",
-      "achievements": "成就",
-      "achievementsSublabel": "共 {{xp}} XP",
       "notifications": "通知",
-      "notificationsSublabel": "目标签到和晚间提醒",
+      "notificationsSublabel": "签到、提醒和追踪",
       "language": "语言",
       "appSettings": "应用设置",
       "appVersion": "应用版本",
@@ -444,7 +442,7 @@
           },
           {
             "q": "怎样管理通知？",
-            "a": "你可以在“个人资料”标签页中开启或关闭通知。如需调整更深层的系统权限（例如后台定位或相机权限），请点按个人资料中的“应用设置”，这会打开手机的系统设置菜单。"
+            "a": "在“个人资料”标签页点按“通知”,即可逐个或一次性开启或关闭目标签到和晚间提醒。息屏时追踪也在这里:关闭后追踪通知会消失,但距离和到达目标只会在 Lua 打开时记录。如需调整更深层的系统权限（例如后台定位或相机权限），请点按个人资料中的“应用设置”，这会打开手机的系统设置菜单。"
           }
         ]
       }
@@ -954,6 +952,24 @@
     "errorTitle": "通知错误",
     "errorEnabling": "当前无法启用通知，请稍后重试。",
     "errorDisabling": "当前无法关闭通知，请稍后重试。"
+  },
+  "notificationSettings": {
+    "title": "通知",
+    "allLabel": "允许通知",
+    "allSublabel": "开启或关闭 Lua 的所有通知",
+    "allNote": "Lua 只会发送下方已开启的通知。",
+    "allOffNote": "通知已关闭。开启后可以选择要接收哪些通知。",
+    "goalsTitle": "目标",
+    "checkInsLabel": "目标签到",
+    "checkInsSublabel": "当你离开或回到有待打勾目标的地点时",
+    "eveningLabel": "晚间提醒",
+    "eveningSublabel": "晚上 8 点,如果你到达了目标但还没打勾",
+    "goalsNote": "签到只会在 Lua 关闭或在后台时发送。",
+    "trackingTitle": "追踪",
+    "trackingLabel": "息屏时追踪",
+    "trackingSublabel": "在 Lua 关闭时也记录步行距离并发现你到达目标",
+    "trackingOnNote": "运行时,手机会显示“{{notice}}”通知。Android 需要它才能在息屏时追踪。",
+    "trackingOffNote": "距离和到达目标只会在 Lua 打开时记录,也无法发送目标签到。"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua 正在记录你的步行",
