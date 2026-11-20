@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Fragment } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -126,20 +125,23 @@ export function ProfileSummaryCard({
         </Text>
 
         {/* Steps, distance, work time */}
-        <View className="mt-3.5 flex-row rounded-2xl border border-neutral-200 bg-white py-3">
+        <View className="mt-3.5 flex-row gap-2">
           {[
-            { icon: "walk" as const, accent: LUA_GREEN, value: formatXp(stepsToday, locale), label: t("profile.summary.steps") },
+            { icon: "walk" as const, accent: LUA_GREEN, background: "#ecfdf3", value: formatXp(stepsToday, locale), label: t("profile.summary.steps") },
             {
               icon: "footsteps" as const,
               accent: "#2563eb",
+              background: "#eff6ff",
               value: `${distanceMiles} ${t("units.milesShort")}`,
               label: t("profile.summary.walked"),
             },
-            { icon: "briefcase" as const, accent: "#7c3aed", value: formatHours(hoursWorked), label: t("profile.summary.worked") },
-          ].map((stat, i) => (
-            <Fragment key={stat.label}>
-              {i > 0 ? <View className="w-px bg-neutral-200" /> : null}
-              <View className="min-w-0 flex-1 items-center px-1">
+            { icon: "briefcase" as const, accent: "#7c3aed", background: "#f5f3ff", value: formatHours(hoursWorked), label: t("profile.summary.worked") },
+          ].map((stat) => (
+            <View
+              key={stat.label}
+              className="min-w-0 flex-1 items-center rounded-2xl px-1 py-3"
+              style={{ backgroundColor: stat.background }}
+            >
                 <Ionicons name={stat.icon} size={16} color={stat.accent} />
                 <Text
                   className="mt-1"
@@ -150,11 +152,10 @@ export function ProfileSummaryCard({
                 >
                   {stat.value}
                 </Text>
-                <Text numberOfLines={1} style={{ fontFamily: Pixelify.regular, fontSize: 11, color: "#737373" }}>
-                  {stat.label}
-                </Text>
-              </View>
-            </Fragment>
+              <Text numberOfLines={1} style={{ fontFamily: Pixelify.medium, fontSize: 11, color: stat.accent }}>
+                {stat.label}
+              </Text>
+            </View>
           ))}
         </View>
 
