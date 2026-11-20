@@ -29,7 +29,7 @@ export function MetricButtons({ value, onChange, workLabel, workIcon }: MetricBu
             onPress={() => onChange(key)}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            className="min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-full px-1.5 py-1.5"
+            className="min-w-0 flex-1 flex-row items-center justify-center gap-1 rounded-lg px-1.5 py-1.5"
             style={{
               backgroundColor: active ? "#ffffff" : "transparent",
               borderWidth: 1.5,
