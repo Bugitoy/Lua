@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatXp } from "@/components/achievements/theme";
+import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -160,21 +161,15 @@ export function ProfileSummaryCard({
         </View>
 
         {/* Experience: a bar the XP fills from the left, with the XP written inside */}
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
-          accessibilityValue={{ min: 0, max: 100, now: Math.round(xpProgress * 100) }}
-          className="mt-3 justify-center overflow-hidden rounded-2xl bg-white"
-          style={{ height: 40, borderWidth: 2, borderColor: "#efefef" }}
-        >
-          <View
-            className="absolute bottom-0 left-0 top-0"
-            style={{ width: `${Math.min(1, Math.max(0, xpProgress)) * 100}%`, backgroundColor: "#bbf7d0" }}
-          />
-          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: "#15803d" }}>
-            {t("achievements.xpAmount", { xp: xpLabel })}
-          </Text>
+        <View className="mt-3">
+          <SoftBar
+            progress={xpProgress}
+            accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
+          >
+            <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: SOFT_BAR.ink }}>
+              {t("achievements.xpAmount", { xp: xpLabel })}
+            </Text>
+          </SoftBar>
         </View>
       </LinearGradient>
     </View>

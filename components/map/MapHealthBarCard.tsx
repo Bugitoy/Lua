@@ -1,9 +1,9 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 
 import { StudyProgressRingSkia } from "@/components/map/StudyProgressRingSkia";
+import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 
@@ -81,17 +81,16 @@ export function MapHealthBarCard({
           >
             {t("map.healthBar.title")}
           </Text>
-          <View className="mt-1 h-4 overflow-hidden rounded-full bg-neutral-200">
-            <LinearGradient
-              colors={[LUA_GREEN, "#eab308"]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={{
-                height: "100%",
-                width: `${healthRatio * 100}%`,
-                borderRadius: 999,
-              }}
-            />
+          <View className="mt-1.5">
+            <SoftBar
+              progress={healthRatio}
+              height={32}
+              accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
+            >
+              <Text className="px-3" style={{ fontFamily: Pixelify.bold, fontSize: 12, color: SOFT_BAR.ink }}>
+                {`${Math.round(healthRatio * 100)}%`}
+              </Text>
+            </SoftBar>
           </View>
 
           {shouldShowStudyRow ? (
