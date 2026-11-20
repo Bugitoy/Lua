@@ -89,13 +89,7 @@ export function ProfileSummaryCard({
             accessibilityLabel={t("a11y.profileAvatar")}
             accessibilityHint={t("a11y.customizeAvatarHint")}
           >
-            <MySpriteAvatar size={76} ringWidth={2} ringColor={LUA_GREEN} />
-            <View
-              className="absolute bottom-0 right-0 size-6 items-center justify-center rounded-full border-2 border-white"
-              style={{ backgroundColor: LUA_GREEN }}
-            >
-              <Ionicons name="shirt" size={11} color="#fff" />
-            </View>
+            <MySpriteAvatar size={76} />
           </Pressable>
 
           <View className="min-w-0 flex-1 items-end">
