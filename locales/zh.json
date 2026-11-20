@@ -677,6 +677,11 @@
       "rank": "#{{rank}}",
       "seeFull": "查看完整排行榜",
       "streakDays": "连续 {{count}} 天"
+    },
+    "time": {
+      "typeTime": "{{type}}时间",
+      "choose": "选择要显示的时间类型",
+      "goalTime": "{{type}} · {{time}}"
     }
   },
   "achievements": {

@@ -680,6 +680,11 @@
       "rank": "#{{rank}}",
       "seeFull": "Vedi classifica completa",
       "streakDays": "Serie di {{count}} giorni"
+    },
+    "time": {
+      "typeTime": "Tempo {{type}}",
+      "choose": "Scegli quale tempo mostrare",
+      "goalTime": "{{type}} · {{time}}"
     }
   },
   "achievements": {

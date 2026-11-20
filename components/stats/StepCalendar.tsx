@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,8 @@ import {
   metricShade,
   metricTotal,
   metricValue,
+  timeTargetHours,
+  typeHours,
   type MetricKey,
 } from "@/components/stats/calendarMetrics";
 import { DropdownMenu } from "@/components/stats/DropdownMenu";
@@ -19,6 +21,7 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import { addDays, daysIn, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
 import { startOfDay } from "@/lib/dayKey";
 import { isStreakDay, type DayHistory, type DayRecord } from "@/lib/dayHistory";
+import { goalTypeName, isWorkType, useGoalTypes } from "@/lib/goalTypes";
 import { formatAppDate, getAppLocale } from "@/lib/i18n/formatLocale";
 
 const VIEWS: CalendarView[] = ["week", "month", "year"];
@@ -31,7 +34,13 @@ type StepCalendarProps = {
   onSelectDay: (day: string) => void;
   /** Week view: a day in the week on screen, sent whenever it changes; null in the Month and Year views. */
   onShownWeekChange?: (dayInWeek: string | null) => void;
+  /** Which goal type's time the Work metric shows (Work itself by default). */
+  timeType: string;
+  onTimeTypeChange: (typeId: string) => void;
 };
+
+/** Hours for a full-colour day in the time metric: 8 for Work, 2 for other types. */
+const TimeTargetContext = createContext(8);
 
 const GAP = 6;
 const YEAR_COLS = 3;
@@ -52,8 +61,17 @@ const CARD_SHADOW = {
  * The Stats calendar: a Week / Month / Year menu, the four metric
  * buttons, then the chart or grid for that period in the metric's colours.
  */
-export function StepCalendar({ history, today, selectedDay, onSelectDay, onShownWeekChange }: StepCalendarProps) {
+export function StepCalendar({
+  history,
+  today,
+  selectedDay,
+  onSelectDay,
+  onShownWeekChange,
+  timeType,
+  onTimeTypeChange,
+}: StepCalendarProps) {
   const { t } = useTranslation();
+  const goalTypes = useGoalTypes();
   const [view, setView] = useState<CalendarView>("week");
   const [metric, setMetric] = useState<MetricKey>("goals");
   const [anchor, setAnchor] = useState(today.day);
@@ -66,7 +84,15 @@ export function StepCalendar({ history, today, selectedDay, onSelectDay, onShown
     onShownWeekChange?.(nextView === "week" ? nextAnchor : null);
   };
 
-  const recordFor = (day: string): DayRecord | undefined => (day === today.day ? today : history[day]);
+  const rawRecordFor = (day: string): DayRecord | undefined => (day === today.day ? today : history[day]);
+  // For another goal type, the time metric reads that type's hours in place of
+  // hours worked, so every chart, square and label below shows the chosen type.
+  const otherType = metric === "work" && !isWorkType(timeType);
+  const recordFor = (day: string): DayRecord | undefined => {
+    const record = rawRecordFor(day);
+    return otherType && record ? { ...record, workHours: typeHours(record, timeType) } : record;
+  };
+  const chosenType = goalTypes.find((type) => type.id === timeType);
 
   const nextStart = shiftPeriod(anchor, view, 1);
   const canGoForward = (view === "week" ? weekDays(nextStart)[0] : nextStart) <= today.day;
@@ -119,10 +145,39 @@ export function StepCalendar({ history, today, selectedDay, onSelectDay, onShown
             </View>
           )}
         />
+        {metric === "work" ? (
+          <DropdownMenu
+            value={timeType}
+            options={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
+            onChange={onTimeTypeChange}
+            accessibilityLabel={t("stats.time.choose")}
+            renderTrigger={(open) => (
+              <View
+                className="flex-row items-center gap-1.5 rounded-lg bg-white px-3 py-1.5"
+                style={{ borderWidth: 1, borderColor: "#e5e5e5" }}
+              >
+                <Text
+                  numberOfLines={1}
+                  className="text-xs uppercase tracking-widest"
+                  style={{ fontFamily: Pixelify.bold, color: METRICS.work.accent, maxWidth: 120 }}
+                >
+                  {chosenType ? goalTypeName(chosenType) : t("stats.metrics.study")}
+                </Text>
+                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={12} color={METRICS.work.accent} />
+              </View>
+            )}
+          />
+        ) : null}
       </View>
 
-      <MetricButtons value={metric} onChange={setMetric} />
+      <MetricButtons
+        value={metric}
+        onChange={setMetric}
+        workLabel={chosenType && !isWorkType(timeType) ? goalTypeName(chosenType) : undefined}
+        workIcon={chosenType && !isWorkType(timeType) ? chosenType.icon : undefined}
+      />
 
+      <TimeTargetContext.Provider value={timeTargetHours(timeType)}>
       <View className="rounded-2xl bg-white px-4 pt-4 pb-4" style={CARD_SHADOW}>
         {/* Period + arrows */}
         <View className="mb-4 flex-row items-center justify-between">
@@ -184,6 +239,7 @@ export function StepCalendar({ history, today, selectedDay, onSelectDay, onShown
           </View>
         )}
       </View>
+      </TimeTargetContext.Provider>
     </View>
   );
 }
@@ -327,7 +383,8 @@ type CellProps = {
 function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWidth, onSelectDay, children }: CellProps) {
   const future = day > todayKey;
   const isToday = day === todayKey;
-  const fill = METRICS[metric].shades[metricShade(metric, record)];
+  const target = useContext(TimeTargetContext);
+  const fill = METRICS[metric].shades[metricShade(metric, record, target)];
   const ring = selected ? SELECTED_RING : isToday ? TODAY_RING : null;
   return (
     <Pressable
@@ -353,6 +410,7 @@ function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWi
 }
 
 function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDay, width }: GridProps & { weeks: Week[] }) {
+  const target = useContext(TimeTargetContext);
   const size = Math.floor((width - GAP * 6) / 7);
   // Any week works for weekday names; use the first real day shown.
   const firstWeek = weekDays(weeks.flat().find((d): d is string => d != null)!);
@@ -375,7 +433,7 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDa
             if (!day) return <View key={i} style={{ width: size, height: size }} />;
             const record = recordFor(day);
             const future = day > todayKey;
-            const color = future ? "#a3a3a3" : metricShade(metric, record) >= 3 ? "#ffffff" : "#404040";
+            const color = future ? "#a3a3a3" : metricShade(metric, record, target) >= 3 ? "#ffffff" : "#404040";
             return (
               <DayCell
                 key={day}
@@ -410,6 +468,7 @@ function YearGrid({
   width,
 }: Omit<GridProps, "onSelectDay"> & { anchor: string; onOpenMonth: (firstOfMonth: string) => void }) {
   const year = startOfDay(anchor).getFullYear();
+  const target = useContext(TimeTargetContext);
   const { accent } = METRICS[metric];
   const tileW = (width - YEAR_COL_GAP * (YEAR_COLS - 1)) / YEAR_COLS;
   const pad = 3;
@@ -421,7 +480,7 @@ function YearGrid({
     const first = `${year}-${String(m + 1).padStart(2, "0")}-01`;
     const weeks = monthWeeks(first);
     const days = daysIn(weeks).filter((d) => d <= todayKey);
-    const active = days.filter((d) => metricShade(metric, recordFor(d)) > 0).length;
+    const active = days.filter((d) => metricShade(metric, recordFor(d), target) > 0).length;
     return { m, first, weeks, elapsed: days.length, active };
   });
 

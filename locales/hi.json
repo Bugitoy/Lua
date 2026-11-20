@@ -680,6 +680,11 @@
       "rank": "#{{rank}}",
       "seeFull": "पूरी लीडरबोर्ड देखें",
       "streakDays": "{{count}} दिन की लय"
+    },
+    "time": {
+      "typeTime": "{{type}} का समय",
+      "choose": "चुनें कि किसका समय दिखे",
+      "goalTime": "{{type}} · {{time}}"
     }
   },
   "achievements": {

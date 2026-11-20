@@ -7,6 +7,7 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import { SHADE_COLORS, shadeLevelForRatio } from "@/lib/calendarGrid";
 import type { DayRecord } from "@/lib/dayHistory";
 import { formatHours } from "@/lib/formatters";
+import { isWorkType } from "@/lib/goalTypes";
 import { DAILY_STEP_GOAL, METERS_PER_STEP } from "@/lib/walkingRules";
 
 /**
@@ -58,6 +59,25 @@ export const METRICS: Record<MetricKey, MetricStyle> = {
 const DISTANCE_TARGET_METERS = DAILY_STEP_GOAL * METERS_PER_STEP;
 /** A full-colour work day. */
 const WORK_TARGET_HOURS = 8;
+/** A full-colour day for any other goal type's time (meals, socialising, the user's own). */
+const OTHER_TYPE_TARGET_HOURS = 2;
+
+/** Hours that colour a day fully for a goal type's time. */
+export function timeTargetHours(typeId: string): number {
+  return isWorkType(typeId) ? WORK_TARGET_HOURS : OTHER_TYPE_TARGET_HOURS;
+}
+
+/**
+ * A day's time for one goal type. Work is the day's hours worked, the same
+ * number the leaderboard uses; any other type adds up its goals' timer time.
+ */
+export function typeHours(r: DayRecord | undefined, typeId: string): number {
+  if (!r) return 0;
+  if (isWorkType(typeId)) return r.workHours;
+  let ms = 0;
+  for (const goal of r.goals) if (goal.themeKey === typeId) ms += goal.timeSpentMs ?? 0;
+  return ms / 3_600_000;
+}
 const MILES_PER_METER = 0.000621371;
 
 function milesOf(r: DayRecord | undefined): number {
@@ -81,13 +101,17 @@ export function metricTotal(key: MetricKey, r: DayRecord | undefined): number | 
   return key === "goals" ? (r?.goals.length ?? 0) : null;
 }
 
-/** Shade level 0–4 for a calendar square. */
-export function metricShade(key: MetricKey, r: DayRecord | undefined): 0 | 1 | 2 | 3 | 4 {
+/** Shade level 0–4 for a calendar square. `workTargetHours` is a full-colour day for the time metric. */
+export function metricShade(
+  key: MetricKey,
+  r: DayRecord | undefined,
+  workTargetHours: number = WORK_TARGET_HOURS,
+): 0 | 1 | 2 | 3 | 4 {
   if (!r) return 0;
   if (key === "steps") return shadeLevelForRatio(r.steps / DAILY_STEP_GOAL);
   if (key === "distance") return shadeLevelForRatio(r.meters / DISTANCE_TARGET_METERS);
   if (key === "goals") return r.goals.length > 0 ? shadeLevelForRatio(goalsDone(r) / r.goals.length) : 0;
-  return shadeLevelForRatio(r.workHours / WORK_TARGET_HOURS);
+  return shadeLevelForRatio(r.workHours / workTargetHours);
 }
 
 /** The day's value as text, e.g. "5,460", "2.4 mi", "2/3", "6h 30m". */

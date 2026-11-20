@@ -677,6 +677,11 @@
       "rank": "#{{rank}}",
       "seeFull": "전체 순위 보기",
       "streakDays": "{{count}}일 연속"
+    },
+    "time": {
+      "typeTime": "{{type}} 시간",
+      "choose": "표시할 시간 유형 선택",
+      "goalTime": "{{type}} · {{time}}"
     }
   },
   "achievements": {

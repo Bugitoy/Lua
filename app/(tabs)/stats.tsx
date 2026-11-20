@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,13 +8,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LeaderboardControls } from "@/components/leaderboard/LeaderboardControls";
 import { LeaderRow, MyLeaderRow } from "@/components/leaderboard/LeaderRow";
 import { formatXp } from "@/components/achievements/theme";
+import { typeHours } from "@/components/stats/calendarMetrics";
 import { DayDetailCard } from "@/components/stats/DayDetailCard";
+import { DropdownMenu } from "@/components/stats/DropdownMenu";
 import { StepCalendar } from "@/components/stats/StepCalendar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { weekDays } from "@/lib/calendarGrid";
 import { useDayHistory, type DayRecord } from "@/lib/dayHistory";
 import { formatHours } from "@/lib/formatters";
+import { goalTypeName, isWorkType, useGoalTypes, WORK_TYPE_ID } from "@/lib/goalTypes";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import {
   rankLeaderboard,
@@ -52,6 +55,17 @@ export default function StatsScreen() {
   const [leaderPeriod, setLeaderPeriod] = useState<LeaderboardPeriod>("today");
   const leaderValue = useLeaderValue();
 
+  // Which goal type's time the calendar's time metric, the weekly average and
+  // the day card show. Starts on Work, the number the leaderboard uses.
+  const goalTypes = useGoalTypes();
+  const [timeType, setTimeType] = useState(WORK_TYPE_ID);
+  // A type deleted while chosen falls back to Work.
+  useEffect(() => {
+    if (!goalTypes.some((type) => type.id === timeType)) setTimeType(WORK_TYPE_ID);
+  }, [goalTypes, timeType]);
+  const chosenType = goalTypes.find((type) => type.id === timeType);
+  const showsWork = isWorkType(timeType);
+
   // Averages for the Monday–Sunday week on screen in the Week view (or, in Month
   // and Year, the picked day's week), over its days so far. A day with nothing
   // saved counts as zero.
@@ -64,9 +78,9 @@ export default function StatsScreen() {
     return {
       steps: average((r) => r.steps),
       miles: average((r) => r.meters * MILES_PER_METER),
-      workHours: average((r) => r.workHours),
+      timeHours: average((r) => typeHours(r, timeType)),
     };
-  }, [shownWeekDay, calendarDay, history, todayRecord]);
+  }, [shownWeekDay, calendarDay, history, todayRecord, timeType]);
 
   const averages = [
     {
@@ -82,10 +96,15 @@ export default function StatsScreen() {
       value: t("stats.summary.distanceValue", { distance: averageWeek.miles.toFixed(1) }),
     },
     {
-      icon: "briefcase-outline" as const,
-      label: t("stats.averages.workTime"),
+      icon: showsWork || !chosenType ? ("briefcase-outline" as const) : chosenType.icon,
+      label:
+        showsWork || !chosenType
+          ? t("stats.averages.workTime")
+          : t("stats.time.typeTime", { type: goalTypeName(chosenType) }),
       accent: "#8b5cf6",
-      value: formatHours(averageWeek.workHours),
+      value: formatHours(averageWeek.timeHours),
+      // Tapping it picks which type's time to show, like the calendar's menu.
+      chooseType: true,
     },
   ];
 
@@ -111,8 +130,9 @@ export default function StatsScreen() {
         {/* Averages for the calendar's chosen week */}
         <SectionLabel>{t("stats.averages.weekTitle")}</SectionLabel>
         <View className="mb-5 flex-row gap-2.5">
-          {averages.map((card) => (
-            <View key={card.label} className="min-w-0 flex-1 rounded-2xl bg-white p-3" style={CARD_SHADOW}>
+          {averages.map((card) => {
+            const body = (
+            <View className="min-w-0 flex-1 rounded-2xl bg-white p-3" style={CARD_SHADOW}>
               <View
                 className="mb-3 size-9 items-center justify-center rounded-xl"
                 style={{ backgroundColor: `${card.accent}15` }}
@@ -132,7 +152,24 @@ export default function StatsScreen() {
                 {card.label}
               </Text>
             </View>
-          ))}
+            );
+            return "chooseType" in card ? (
+              <View key="time" className="min-w-0 flex-1">
+                <DropdownMenu
+                  value={timeType}
+                  options={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
+                  onChange={setTimeType}
+                  align="right"
+                  accessibilityLabel={t("stats.time.choose")}
+                  renderTrigger={() => body}
+                />
+              </View>
+            ) : (
+              <View key={card.label} className="min-w-0 flex-1">
+                {body}
+              </View>
+            );
+          })}
         </View>
 
         {/* Calendar + the tapped day */}
@@ -142,11 +179,14 @@ export default function StatsScreen() {
           selectedDay={calendarDay}
           onSelectDay={setCalendarDay}
           onShownWeekChange={setShownWeekDay}
+          timeType={timeType}
+          onTimeTypeChange={setTimeType}
         />
         <DayDetailCard
           day={calendarDay}
           record={calendarDay === todayRecord.day ? todayRecord : history[calendarDay]}
           isToday={calendarDay === todayRecord.day}
+          timeType={timeType}
         />
 
         {/* Leaderboard */}

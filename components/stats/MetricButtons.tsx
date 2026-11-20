@@ -8,15 +8,20 @@ import { Pixelify } from "@/constants/fonts";
 type MetricButtonsProps = {
   value: MetricKey;
   onChange: (key: MetricKey) => void;
+  /** The Work button's label and icon while it shows another goal type's time. */
+  workLabel?: string;
+  workIcon?: keyof typeof Ionicons.glyphMap;
 };
 
 /** Steps / Distance / Goals / Work, sharing one row. */
-export function MetricButtons({ value, onChange }: MetricButtonsProps) {
+export function MetricButtons({ value, onChange, workLabel, workIcon }: MetricButtonsProps) {
   const { t } = useTranslation();
   return (
     <View className="mb-3 flex-row gap-1">
       {METRIC_KEYS.map((key) => {
-        const { icon, accent, labelKey } = METRICS[key];
+        const { accent, labelKey } = METRICS[key];
+        const icon = key === "work" && workIcon ? workIcon : METRICS[key].icon;
+        const label = key === "work" && workLabel ? workLabel : t(labelKey);
         const active = key === value;
         return (
           <Pressable
@@ -43,7 +48,7 @@ export function MetricButtons({ value, onChange }: MetricButtonsProps) {
                 color: active ? accent : "#9ca3af",
               }}
             >
-              {t(labelKey)}
+              {label}
             </Text>
           </Pressable>
         );

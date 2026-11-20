@@ -9,7 +9,9 @@ import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { startOfDay } from "@/lib/dayKey";
 import type { DayRecord, GoalRecord } from "@/lib/dayHistory";
+import { typeHours } from "@/components/stats/calendarMetrics";
 import { formatHours } from "@/lib/formatters";
+import { goalTypeName, isWorkType, recordedType, useGoalTypes, WORK_TYPE_ID } from "@/lib/goalTypes";
 import { formatAppDate, formatAppTime, getAppLocale } from "@/lib/i18n/formatLocale";
 import { DAILY_STEP_GOAL } from "@/lib/walkingRules";
 
@@ -20,11 +22,15 @@ type DayDetailCardProps = {
   day: string;
   record: DayRecord | undefined;
   isToday: boolean;
+  /** Which goal type's time the time figure shows; Work by default. */
+  timeType?: string;
 };
 
 /** What happened on one day: steps, distance, work, XP, health, and each goal done or missed. */
-export function DayDetailCard({ day, record, isToday }: DayDetailCardProps) {
+export function DayDetailCard({ day, record, isToday, timeType = WORK_TYPE_ID }: DayDetailCardProps) {
   const { t } = useTranslation();
+  const chosenType = useGoalTypes().find((type) => type.id === timeType);
+  const showsWork = isWorkType(timeType) || !chosenType;
   const locale = getAppLocale();
   const title = formatAppDate(startOfDay(day), { weekday: "long", month: "long", day: "numeric" });
 
@@ -66,10 +72,10 @@ export function DayDetailCard({ day, record, isToday }: DayDetailCardProps) {
               })}
             />
             <Figure
-              icon="briefcase-outline"
+              icon={showsWork ? "briefcase-outline" : chosenType.icon}
               accent="#8b5cf6"
-              label={t("stats.summary.study")}
-              value={formatHours(record.workHours)}
+              label={showsWork ? t("stats.summary.study") : t("stats.time.typeTime", { type: goalTypeName(chosenType) })}
+              value={formatHours(typeHours(record, showsWork ? WORK_TYPE_ID : chosenType.id))}
             />
             <Figure
               icon="star-outline"
@@ -215,6 +221,8 @@ function GoalRow({ goal, isToday }: { goal: GoalRecord; isToday: boolean }) {
       ? t("stats.day.notYet")
       : t("stats.day.missed");
   const details = [goal.time, goal.location].filter((s) => s && s !== t("common.emDash")).join(" · ");
+  // The type as it was that day, even if it's since been renamed or deleted.
+  const recorded = recordedType(goal);
 
   return (
     <View className="flex-row items-start gap-2.5 py-2">
@@ -227,6 +235,16 @@ function GoalRow({ goal, isToday }: { goal: GoalRecord; isToday: boolean }) {
           <Text className="text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }} numberOfLines={2}>
             {details}
           </Text>
+        ) : null}
+        {goal.timeSpentMs ? (
+          <View className="mt-0.5 flex-row items-center gap-1">
+            <Ionicons name="timer-outline" size={11} color="#8b5cf6" />
+            <Text style={{ fontFamily: Pixelify.medium, fontSize: 11, color: "#8b5cf6" }}>
+              {recorded
+                ? t("stats.time.goalTime", { type: recorded.name, time: formatHours(goal.timeSpentMs / 3_600_000) })
+                : formatHours(goal.timeSpentMs / 3_600_000)}
+            </Text>
+          </View>
         ) : null}
       </View>
       <Text style={{ fontFamily: Pixelify.semibold, fontSize: 11, color }}>{status}</Text>
