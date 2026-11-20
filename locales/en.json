@@ -298,17 +298,12 @@
     "title": "Profile",
     "experienceLevel": "Experience Level",
     "summary": {
-      "goalsLabel": "goals",
-      "goalsToGo_one": "{{count}} goal to go",
-      "goalsToGo_other": "{{count}} goals to go",
-      "allDone": "All goals done!",
-      "noGoals": "No goals yet",
+      "goalsToday": "Goals today",
       "streak_one": "{{count}}-day streak",
       "streak_other": "{{count}}-day streak",
-      "streakNone": "No streak yet",
-      "ofSteps": "of {{goal}} steps",
       "walked": "walked",
-      "worked": "worked"
+      "worked": "worked",
+      "stepsPercent": "steps · {{percent}}%"
     },
     "sections": {
       "account": "Account",

@@ -297,15 +297,11 @@
     "title": "个人资料",
     "experienceLevel": "经验等级",
     "summary": {
-      "goalsLabel": "目标",
-      "goalsToGo_other": "还剩 {{count}} 个目标",
-      "allDone": "所有目标已完成！",
-      "noGoals": "暂无目标",
+      "goalsToday": "今日目标",
       "streak_other": "连续 {{count}} 天",
-      "streakNone": "暂无连续记录",
-      "ofSteps": "目标 {{goal}} 步",
       "walked": "步行",
-      "worked": "工作"
+      "worked": "工作",
+      "stepsPercent": "步数 · {{percent}}%"
     },
     "sections": {
       "account": "账户",

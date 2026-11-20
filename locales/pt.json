@@ -298,17 +298,12 @@
     "title": "Perfil",
     "experienceLevel": "Nível de experiência",
     "summary": {
-      "goalsLabel": "metas",
-      "goalsToGo_one": "Falta {{count}} meta",
-      "goalsToGo_other": "Faltam {{count}} metas",
-      "allDone": "Todas as metas concluídas!",
-      "noGoals": "Ainda não há metas",
+      "goalsToday": "Metas de hoje",
       "streak_one": "Sequência de {{count}} dia",
       "streak_other": "Sequência de {{count}} dias",
-      "streakNone": "Ainda sem sequência",
-      "ofSteps": "de {{goal}} passos",
       "walked": "caminhados",
-      "worked": "trabalhados"
+      "worked": "trabalhados",
+      "stepsPercent": "passos · {{percent}}%"
     },
     "sections": {
       "account": "Conta",
