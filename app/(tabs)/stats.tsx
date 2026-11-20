@@ -131,8 +131,10 @@ export default function StatsScreen() {
         <SectionLabel>{t("stats.averages.weekTitle")}</SectionLabel>
         <View className="mb-5 flex-row gap-2.5">
           {averages.map((card) => {
+            // The wrapper below sets the width; flex-1 here would start the card at zero height
+            // inside it, so the cards collapsed and their numbers shrank when the screen re-laid out.
             const body = (
-            <View className="min-w-0 flex-1 rounded-2xl bg-white p-3" style={CARD_SHADOW}>
+            <View className="min-w-0 rounded-2xl bg-white p-3" style={[CARD_SHADOW, { flexGrow: 1 }]}>
               <View
                 className="mb-3 size-9 items-center justify-center rounded-xl"
                 style={{ backgroundColor: `${card.accent}15` }}
