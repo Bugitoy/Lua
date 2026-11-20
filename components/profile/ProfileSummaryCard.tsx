@@ -158,7 +158,7 @@ export function ProfileSummaryCard({
           ))}
         </View>
 
-        {/* Experience: a bar the XP fills from the left, with the total written inside */}
+        {/* Experience: a bar the XP fills from the left, with the XP written inside */}
         <View
           accessible
           accessibilityRole="progressbar"
@@ -171,9 +171,8 @@ export function ProfileSummaryCard({
             className="absolute bottom-0 left-0 top-0"
             style={{ width: `${Math.min(1, Math.max(0, xpProgress)) * 100}%`, backgroundColor: "#bbf7d0" }}
           />
-          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.semibold, fontSize: 13, color: "#262626" }}>
-            {t("profile.experience")}{" "}
-            <Text style={{ fontFamily: Pixelify.bold, color: "#171717" }}>{t("achievements.xpAmount", { xp: xpLabel })}</Text>
+          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: "#171717" }}>
+            {t("achievements.xpAmount", { xp: xpLabel })}
           </Text>
         </View>
       </LinearGradient>
