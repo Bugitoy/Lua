@@ -145,7 +145,7 @@ export function ProfileSummaryCard({
                 <Ionicons name={stat.icon} size={16} color={stat.accent} />
                 <Text
                   className="mt-1"
-                  style={{ fontFamily: Pixelify.bold, fontSize: 15, color: "#171717" }}
+                  style={{ fontFamily: Pixelify.bold, fontSize: 15, color: stat.accent }}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.7}
@@ -172,7 +172,7 @@ export function ProfileSummaryCard({
             className="absolute bottom-0 left-0 top-0"
             style={{ width: `${Math.min(1, Math.max(0, xpProgress)) * 100}%`, backgroundColor: "#bbf7d0" }}
           />
-          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: "#171717" }}>
+          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: "#15803d" }}>
             {t("achievements.xpAmount", { xp: xpLabel })}
           </Text>
         </View>
