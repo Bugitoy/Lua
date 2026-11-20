@@ -296,10 +296,9 @@ export default function ScheduleScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t("schedule.backToToday")}
                   hitSlop={8}
-                  className="flex-row items-center gap-1 rounded-full border px-2 py-0.5 active:opacity-70"
+                  className="flex-row items-center rounded-full border px-2 py-0.5 active:opacity-70"
                   style={{ borderColor: LUA_GREEN, backgroundColor: "rgba(22,163,74,0.08)" }}
                 >
-                  <Ionicons name="arrow-back" size={11} color={LUA_GREEN} />
                   <Text style={{ fontFamily: Pixelify.semibold, fontSize: 12, color: LUA_GREEN }}>
                     {t("common.today")}
                   </Text>
