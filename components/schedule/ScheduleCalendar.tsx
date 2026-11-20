@@ -86,11 +86,11 @@ export function ScheduleCalendar({
 
   return (
     <View
-      className={monthOnly ? "rounded-xl border border-neutral-200 bg-white p-3" : "rounded-3xl bg-white px-4 pb-4 pt-4"}
+      className={monthOnly ? "rounded-xl border border-neutral-200 bg-white p-3" : "rounded-3xl bg-white px-4 pb-3 pt-3"}
       style={monthOnly ? undefined : CARD_SHADOW}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
     >
-      <View className="mb-3 flex-row items-center justify-between">
+      <View className={`${monthOnly ? "mb-3" : "mb-2"} flex-row items-center justify-between`}>
         <ArrowButton
           icon="chevron-back"
           label={t("schedule.calendar.previous")}
@@ -182,7 +182,7 @@ function MonthGrid({
         ))}
       </View>
 
-      <View style={{ gap: compact ? 2 : 4 }}>
+      <View style={{ gap: 2 }}>
         {weeks.map((week, w) => (
           <View key={w} className="flex-row">
             {week.map((day, i) =>
@@ -246,7 +246,7 @@ function DayCell({
         style={{
           width: "92%",
           maxWidth: compact ? 38 : 44,
-          height: compact ? 40 : 46,
+          height: compact ? 40 : 38,
           borderRadius: 12,
           backgroundColor: selected ? LUA_GREEN : "transparent",
           borderWidth: isToday && !selected ? 1.5 : 0,
@@ -256,7 +256,7 @@ function DayCell({
         <Text style={{ fontFamily: Pixelify.bold, fontSize: compact ? 14 : 15, color: textColor }}>
           {date.getDate()}
         </Text>
-        <View className="mt-1.5 flex-row" style={{ height: 2.5, gap: 2 }}>
+        <View className={`${compact ? "mt-1.5" : "mt-1"} flex-row`} style={{ height: 2.5, gap: 2 }}>
           {Array.from({ length: lines }, (_, i) => (
             <View key={i} style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} />
           ))}
