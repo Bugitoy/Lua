@@ -311,7 +311,7 @@ export default function ScheduleScreen() {
           </View>
           <Link href="/(tabs)/profile" asChild>
             <Pressable accessibilityLabel={t("a11y.openProfile")}>
-              <MySpriteAvatar size={44} />
+              <MySpriteAvatar size={44} backdrop="transparent" />
             </Pressable>
           </Link>
         </View>
