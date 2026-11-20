@@ -145,29 +145,6 @@ export function StepCalendar({
             </View>
           )}
         />
-        {metric === "work" ? (
-          <DropdownMenu
-            value={timeType}
-            options={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
-            onChange={onTimeTypeChange}
-            accessibilityLabel={t("stats.time.choose")}
-            renderTrigger={(open) => (
-              <View
-                className="flex-row items-center gap-1.5 rounded-lg bg-white px-3 py-1.5"
-                style={{ borderWidth: 1, borderColor: "#e5e5e5" }}
-              >
-                <Text
-                  numberOfLines={1}
-                  className="text-xs uppercase tracking-widest"
-                  style={{ fontFamily: Pixelify.bold, color: METRICS.work.accent, maxWidth: 120 }}
-                >
-                  {chosenType ? goalTypeName(chosenType) : t("stats.metrics.study")}
-                </Text>
-                <Ionicons name={open ? "chevron-up" : "chevron-down"} size={12} color={METRICS.work.accent} />
-              </View>
-            )}
-          />
-        ) : null}
       </View>
 
       <MetricButtons
@@ -175,6 +152,9 @@ export function StepCalendar({
         onChange={setMetric}
         workLabel={chosenType && !isWorkType(timeType) ? goalTypeName(chosenType) : undefined}
         workIcon={chosenType && !isWorkType(timeType) ? chosenType.icon : undefined}
+        timeTypes={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
+        timeType={timeType}
+        onTimeTypeChange={onTimeTypeChange}
       />
 
       <TimeTargetContext.Provider value={timeTargetHours(timeType)}>
