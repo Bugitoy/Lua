@@ -3,6 +3,7 @@ import {
   getScheduledItems,
   markGoalCompleted,
   markGoalsReached,
+  setGoalXp,
 } from "@/lib/scheduleStore";
 import {
   updateGoalVisits,
@@ -10,6 +11,7 @@ import {
   VISIT_LEAVE_RADIUS_METERS,
 } from "@/lib/goalVisits";
 import { getStudySession, stopStudySession } from "@/lib/studySession";
+import { GOAL_ARRIVAL_XP } from "@/lib/walkingRules";
 import { measureGoalArrival, payGoalArrival } from "@/lib/xpLedger";
 
 export const GOAL_ARRIVAL_RADIUS_METERS = VISIT_ENTER_RADIUS_METERS;
@@ -63,6 +65,11 @@ function checkInAtNewGoals(point: LatLngPoint): void {
 export function tickOffGoal(id: string): boolean {
   const item = getScheduledItems().find((goal) => goal.id === id);
   if (!item || !markGoalCompleted(id)) return false;
-  if (item.arrivalId) void payGoalArrival(item.arrivalId);
+  if (item.arrivalId) {
+    const arrivalId = item.arrivalId;
+    void payGoalArrival(arrivalId).then((paid) => {
+      if (paid) setGoalXp(id, GOAL_ARRIVAL_XP);
+    });
+  }
   return true;
 }

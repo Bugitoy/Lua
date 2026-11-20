@@ -30,6 +30,8 @@ export type ScheduledItem = ScheduleItemData & {
   completed: boolean;
   /** When the goal was ticked off, for the day's history. */
   completedAtMs: number | null;
+  /** XP this goal paid when ticked off (only the first goal ticked at a place pays), or 0. */
+  xpEarned: number;
 };
 
 type StoreState = {
@@ -103,6 +105,7 @@ function sanitizeItem(raw: unknown): ScheduledItem | null {
     arrivalId: typeof r.arrivalId === "string" ? r.arrivalId : null,
     completed,
     completedAtMs,
+    xpEarned: typeof r.xpEarned === "number" && r.xpEarned > 0 ? r.xpEarned : 0,
   };
 }
 
@@ -145,6 +148,7 @@ function newItem(data: Omit<ScheduleItemData, "id">): ScheduledItem {
     arrivalId: null,
     completed: false,
     completedAtMs: null,
+    xpEarned: 0,
   };
 }
 
@@ -204,6 +208,15 @@ export function markGoalsReached(ids: Iterable<string>, arrivalId: string): stri
  * Ticks off a goal the user has reached today.
  * Returns `true` only on the first completion so callers can reward it once.
  */
+/** Records the XP a ticked-off goal paid, for the Schedule list. */
+export function setGoalXp(id: string, xp: number): void {
+  const item = state.items.get(id);
+  if (!item || item.xpEarned === xp) return;
+  const next = new Map(state.items);
+  next.set(id, { ...item, xpEarned: xp });
+  commit({ items: next });
+}
+
 export function markGoalCompleted(id: string): boolean {
   const item = state.items.get(id);
   if (!item || item.completed || item.reachedAtMs == null) return false;
@@ -251,6 +264,7 @@ export function toGoalRecord(item: ScheduledItem): GoalRecord {
     completedAtMs: item.completedAtMs,
     ...(item.note ? { note: item.note } : {}),
     ...(item.seriesId ? { repeating: true } : {}),
+    ...(item.xpEarned > 0 ? { xpEarned: item.xpEarned } : {}),
   };
 }
 

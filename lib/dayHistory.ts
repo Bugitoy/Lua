@@ -22,6 +22,8 @@ export type GoalRecord = {
   themeKey: ScheduleThemeKey;
   completed: boolean;
   completedAtMs: number | null;
+  /** XP the goal paid when ticked off, when it paid any. */
+  xpEarned?: number;
   note?: string;
   /** One day of a repeating goal. */
   repeating?: boolean;
@@ -90,6 +92,7 @@ function sanitize(raw: unknown): DayRecord | null {
             completedAtMs: typeof g.completedAtMs === "number" ? g.completedAtMs : null,
             ...(typeof g.note === "string" && g.note ? { note: g.note } : {}),
             ...(g.repeating === true ? { repeating: true } : {}),
+            ...(typeof g.xpEarned === "number" && g.xpEarned > 0 ? { xpEarned: g.xpEarned } : {}),
           }))
       : [],
     ...(r.sample === true ? { sample: true } : {}),
