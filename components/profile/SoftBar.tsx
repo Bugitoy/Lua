@@ -7,8 +7,8 @@ export const SOFT_BAR = {
   radius: 16,
   border: 2,
   borderColor: "#efefef",
-  /** Gap between the border and the fill, so the fill's ends show their rounding. */
-  inset: 3,
+  /** Gap between the border and the fill; none, so the fill meets the border. */
+  inset: 0,
   fill: "#bbf7d0",
   /** Text drawn on the bar. */
   ink: "#15803d",
@@ -24,13 +24,13 @@ type SoftBarProps = {
 };
 
 /**
- * A white bar with a soft grey border, filled light green from the left. The
- * fill sits a little inside the border with rounded ends, so it never looks
- * cut off.
+ * A white bar with a soft grey border, filled light green from the left
+ * right up to the border. The fill's end is rounded, so it never looks cut off.
  */
 export function SoftBar({ progress, height = SOFT_BAR.height, children, accessibilityLabel }: SoftBarProps) {
   const p = Math.min(1, Math.max(0, progress || 0));
-  const innerRadius = Math.max(4, SOFT_BAR.radius - SOFT_BAR.inset - 1);
+  // Matches the bar's inside corners, so the fill's rounded end curves like the bar.
+  const innerRadius = Math.max(4, SOFT_BAR.radius - SOFT_BAR.border - SOFT_BAR.inset);
   return (
     <View
       accessible={accessibilityLabel != null}
