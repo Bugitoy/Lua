@@ -89,7 +89,7 @@ export function ProfileSummaryCard({
             accessibilityLabel={t("a11y.profileAvatar")}
             accessibilityHint={t("a11y.customizeAvatarHint")}
           >
-            <MySpriteAvatar size={76} />
+            <MySpriteAvatar size={76} backdrop="transparent" />
           </Pressable>
 
           <View className="min-w-0 flex-1 items-end">
