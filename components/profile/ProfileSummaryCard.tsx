@@ -158,24 +158,23 @@ export function ProfileSummaryCard({
           ))}
         </View>
 
-        {/* Experience */}
-        <View className="mt-3.5">
-          <View className="mb-1 flex-row items-center justify-between">
-            <Text className="text-xs text-neutral-600" style={{ fontFamily: Pixelify.semibold }}>
-              {t("profile.experienceLevel")}
-            </Text>
-            <Text className="text-xs text-neutral-400" style={{ fontFamily: Pixelify.regular }}>
-              {t("achievements.xpAmount", { xp: xpLabel })}
-            </Text>
-          </View>
-          <View className="h-2.5 overflow-hidden rounded-full bg-neutral-200">
-            <LinearGradient
-              colors={[LUA_GREEN, "#84cc16"]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={{ height: "100%", width: `${xpProgress * 100}%`, borderRadius: 999 }}
-            />
-          </View>
+        {/* Experience: a bar the XP fills from the left, with the total written inside */}
+        <View
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
+          accessibilityValue={{ min: 0, max: 100, now: Math.round(xpProgress * 100) }}
+          className="mt-3 justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+          style={{ height: 40 }}
+        >
+          <View
+            className="absolute bottom-0 left-0 top-0"
+            style={{ width: `${Math.min(1, Math.max(0, xpProgress)) * 100}%`, backgroundColor: "#bbf7d0" }}
+          />
+          <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.semibold, fontSize: 13, color: "#262626" }}>
+            {t("profile.experience")}{" "}
+            <Text style={{ fontFamily: Pixelify.bold, color: "#171717" }}>{t("achievements.xpAmount", { xp: xpLabel })}</Text>
+          </Text>
         </View>
       </LinearGradient>
     </View>

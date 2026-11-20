@@ -296,7 +296,7 @@
   },
   "profile": {
     "title": "Profile",
-    "experienceLevel": "Experience Level",
+    "experience": "Experience",
     "summary": {
       "goalsToday": "Goals today",
       "steps": "steps",

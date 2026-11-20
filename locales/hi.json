@@ -296,7 +296,7 @@
   },
   "profile": {
     "title": "प्रोफ़ाइल",
-    "experienceLevel": "अनुभव स्तर",
+    "experience": "अनुभव",
     "summary": {
       "goalsToday": "आज के लक्ष्य",
       "steps": "कदम",

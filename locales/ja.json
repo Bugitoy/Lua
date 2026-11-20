@@ -295,7 +295,7 @@
   },
   "profile": {
     "title": "プロフィール",
-    "experienceLevel": "経験レベル",
+    "experience": "経験値",
     "summary": {
       "goalsToday": "今日の目標",
       "steps": "歩数",

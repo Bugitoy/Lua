@@ -295,7 +295,7 @@
   },
   "profile": {
     "title": "个人资料",
-    "experienceLevel": "经验等级",
+    "experience": "经验",
     "summary": {
       "goalsToday": "今日目标",
       "steps": "步数",

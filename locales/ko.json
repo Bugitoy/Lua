@@ -295,7 +295,7 @@
   },
   "profile": {
     "title": "프로필",
-    "experienceLevel": "경험 레벨",
+    "experience": "경험치",
     "summary": {
       "goalsToday": "오늘의 목표",
       "steps": "걸음",
