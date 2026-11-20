@@ -5,7 +5,7 @@ const MAP_ART = require("@/assets/images/map.png");
 /** The page grey the map fades into; the same neutral-100 the screens use. */
 const FADE_COLOR = "#f5f5f5";
 /** How much of the page grey covers the map: enough to keep text readable and soften the art's upscaling. */
-const FADE_OPACITY = 0.82;
+const FADE_OPACITY = 0.6;
 
 /**
  * A faded street map behind a whole screen, as a wallpaper. It's a still
