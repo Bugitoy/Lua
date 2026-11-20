@@ -10,6 +10,7 @@ import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { AddScheduleModal } from "@/components/schedule/AddScheduleModal";
 import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
 import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
+import { MapWallpaper } from "@/components/schedule/MapWallpaper";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
 import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
@@ -262,6 +263,8 @@ export default function ScheduleScreen() {
 
   return (
     <View className="flex-1 bg-neutral-100">
+      {/* Fixed behind the page: the content scrolls over it. */}
+      <MapWallpaper />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
