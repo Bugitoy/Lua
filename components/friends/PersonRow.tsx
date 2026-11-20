@@ -7,7 +7,6 @@ import { formatXp } from "@/components/achievements/theme";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { backdropFor } from "@/lib/avatarLook";
 import type { PublicProfile } from "@/lib/friends";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 
@@ -27,7 +26,7 @@ export function PersonRow({ person, right, onPress }: PersonRowProps) {
       disabled={!onPress}
       className="flex-row items-center gap-3 px-4 py-3 active:bg-neutral-50"
     >
-      <SpriteAvatar look={person.look} backdrop={backdropFor(person.id)} size={44} />
+      <SpriteAvatar look={person.look} backdrop="transparent" size={44} />
       <View className="min-w-0 flex-1">
         <Text
           className="text-neutral-900"
