@@ -43,7 +43,7 @@ export function TodaySummaryCard({
 
   return (
     <View
-      className="mb-4 rounded-3xl bg-white p-4"
+      className="mb-4 rounded-3xl bg-white p-3.5"
       style={{
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
@@ -61,11 +61,11 @@ export function TodaySummaryCard({
           >
             {t("profile.summary.goalsToday")}
           </Text>
-          <View className="mt-1 flex-row items-baseline">
-            <Text style={{ fontFamily: Pixelify.bold, fontSize: 28, lineHeight: 32, color: "#171717" }}>
+          <View className="mt-0.5 flex-row items-baseline">
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 22, lineHeight: 26, color: "#171717" }}>
               {goalsDone}
             </Text>
-            <Text style={{ fontFamily: Pixelify.semibold, fontSize: 16, color: "#737373" }}>
+            <Text style={{ fontFamily: Pixelify.semibold, fontSize: 14, color: "#737373" }}>
               {` / ${goalsTotal}`}
             </Text>
           </View>
@@ -73,11 +73,11 @@ export function TodaySummaryCard({
         <View
           accessible
           accessibilityLabel={t("profile.summary.streak", { count: goalStreak })}
-          className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5"
+          className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
           style={{ backgroundColor: streakOn ? STREAK_ORANGE : "#f5f5f5" }}
         >
-          <Ionicons name="flame" size={14} color={streakOn ? "#ffffff" : "#a3a3a3"} />
-          <Text style={{ fontFamily: Pixelify.bold, fontSize: 14, color: streakOn ? "#ffffff" : "#a3a3a3" }}>
+          <Ionicons name="flame" size={12} color={streakOn ? "#ffffff" : "#a3a3a3"} />
+          <Text style={{ fontFamily: Pixelify.bold, fontSize: 12, color: streakOn ? "#ffffff" : "#a3a3a3" }}>
             {goalStreak}
           </Text>
         </View>
@@ -86,7 +86,7 @@ export function TodaySummaryCard({
       <GoalSegments done={goalsDone} total={goalsTotal} />
 
       {/* Steps, distance, work time */}
-      <View className="mt-4 flex-row gap-2">
+      <View className="mt-3 flex-row gap-2">
         <Tile
           icon="walk"
           accent={LUA_GREEN}
@@ -115,10 +115,10 @@ export function TodaySummaryCard({
 
 /** One segment per goal, green once done; a single continuous bar when there are many goals. */
 function GoalSegments({ done, total }: { done: number; total: number }) {
-  const height = 6;
+  const height = 5;
   if (total > MAX_SEGMENTS) {
     return (
-      <View className="mt-3 overflow-hidden rounded-full" style={{ height, backgroundColor: TRACK_GREY }}>
+      <View className="mt-2.5 overflow-hidden rounded-full" style={{ height, backgroundColor: TRACK_GREY }}>
         <View
           className="h-full rounded-full"
           style={{ width: `${Math.min(100, (done / total) * 100)}%`, backgroundColor: LUA_GREEN }}
@@ -127,7 +127,7 @@ function GoalSegments({ done, total }: { done: number; total: number }) {
     );
   }
   return (
-    <View className="mt-3 flex-row" style={{ gap: 4 }}>
+    <View className="mt-2.5 flex-row" style={{ gap: 4 }}>
       {Array.from({ length: Math.max(1, total) }, (_, i) => (
         <View
           key={i}
@@ -153,11 +153,11 @@ function Tile({
   label: string;
 }) {
   return (
-    <View className="min-w-0 flex-1 rounded-2xl p-3" style={{ backgroundColor: background }}>
-      <Ionicons name={icon} size={16} color={accent} />
+    <View className="min-w-0 flex-1 rounded-2xl p-2.5" style={{ backgroundColor: background }}>
+      <Ionicons name={icon} size={14} color={accent} />
       <Text
-        className="mt-2"
-        style={{ fontFamily: Pixelify.bold, fontSize: 15, color: "#171717" }}
+        className="mt-1"
+        style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#171717" }}
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.7}
