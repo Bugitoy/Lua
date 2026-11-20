@@ -26,7 +26,10 @@ export function PersonRow({ person, right, onPress }: PersonRowProps) {
       disabled={!onPress}
       className="flex-row items-center gap-3 px-4 py-3 active:bg-neutral-50"
     >
-      <SpriteAvatar look={person.look} backdrop="transparent" size={44} />
+      {/* Raised a little so the figure lines up with the name and handle. */}
+      <View style={{ transform: [{ translateY: -4 }] }}>
+        <SpriteAvatar look={person.look} backdrop="transparent" size={44} />
+      </View>
       <View className="min-w-0 flex-1">
         <Text
           className="text-neutral-900"
