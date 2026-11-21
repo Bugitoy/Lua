@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import MapView, {
   AnimatedRegion,
   Circle,
@@ -14,21 +14,23 @@ import MapView, {
   type Region,
 } from "react-native-maps";
 
+import { useFriendPinBitmap } from "@/components/map/friendPinMarker";
+import { useUserWalkSpriteFrames } from "@/components/map/userSpriteMarker";
 import {
   LUA_GREEN,
   MAP_REGION_DELTA,
-  SPRITE_CHARACTER,
+  SPRITE_FRAMES,
 } from "@/constants/mapAssets";
 import { useIsOnScreen } from "@/hooks/useIsOnScreen";
 import type { LocationCoords } from "@/hooks/useLocation";
+import type { FriendArrivalPin } from "@/lib/arrivalPins";
+import { useMyLook } from "@/lib/avatarLook";
 import type { LatLngPoint } from "@/lib/geo";
 import { spriteMapCoordinate } from "@/lib/mapMarker";
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
 import type { ScheduledItem } from "@/lib/scheduleStore";
 
 const SPRITE_COLS = 4;
-const SPRITE_ROWS = 4;
-const SPRITE_FRAME_SIZE = 38;
 
 /**
  * Sprite movement is driven by `Animated.timing(coords)` between GPS fixes.
@@ -55,7 +57,8 @@ export type MapSelection =
   | { kind: "goal"; id: string }
   | { kind: "you" }
   | { kind: "destination" }
-  | { kind: "place"; id: string };
+  | { kind: "place"; id: string }
+  | { kind: "friendPin"; id: string };
 
 type GeoMapViewProps = {
   currentLocation: LocationCoords | null;
@@ -70,6 +73,7 @@ type GeoMapViewProps = {
   showStraightLine?: boolean;
   nearbyPlaces: NearbyPlace[];
   scheduledItems?: ScheduledItem[];
+  friendPins?: FriendArrivalPin[];
   onSetDestination?: (point: LatLngPoint) => void;
   /**
    * Tapping a pin or the sprite selects it; tapping empty map clears it
@@ -101,7 +105,7 @@ type UserSpriteMarkerProps = {
   coordinate: AnimatedRegion;
   heading: number | null;
   isStationary: boolean;
-  /** False while the map can't be seen; the walk cycle and native snapshots stop. */
+  /** False while the map can't be seen; the walk cycle stops. */
   animating: boolean;
   onPress?: () => void;
 };
@@ -110,6 +114,30 @@ type UserSpriteMarkerProps = {
  * Owns the walk-cycle timer so each frame re-renders only this marker rather
  * than every goal pin and circle on the map.
  */
+const FriendArrivalMarker = memo(function FriendArrivalMarker({
+  pin,
+  onPress,
+}: {
+  pin: FriendArrivalPin;
+  onPress?: () => void;
+}) {
+  const bitmap = useFriendPinBitmap(pin.look);
+
+  return (
+    <Marker
+      coordinate={{ latitude: pin.latitude, longitude: pin.longitude }}
+      anchor={{ x: 0.5, y: bitmap ? bitmap.anchorY : 0.55 }}
+      image={bitmap ? { uri: bitmap.uri } : SPRITE_FRAMES[0][0]}
+      tracksViewChanges={false}
+      zIndex={250}
+      onPress={onPress}
+    />
+  );
+});
+
+/** Maps 4-beat walk step (0=stand, 1=stepL, 2=stand, 3=stepR) to the 3 pre-mounted pose layers. */
+const STEP_TO_POSE = [0, 1, 0, 2] as const;
+
 const UserSpriteMarker = memo(function UserSpriteMarker({
   coordinate,
   heading,
@@ -117,7 +145,9 @@ const UserSpriteMarker = memo(function UserSpriteMarker({
   animating,
   onPress,
 }: UserSpriteMarkerProps) {
-  const [spriteFrame, setSpriteFrame] = useState(0);
+  const myLook = useMyLook();
+  const customSprites = useUserWalkSpriteFrames(myLook);
+  const [walkStep, setWalkStep] = useState(0);
   const [spriteRow, setSpriteRow] = useState(0);
 
   // Sprite row: only adopt a new row when heading is actually known, otherwise hold last.
@@ -128,45 +158,56 @@ const UserSpriteMarker = memo(function UserSpriteMarker({
     }
   }, [heading]);
 
-  // Walk cycle when moving, gentle idle bob when stationary.
+  // Walk cycle only runs while moving; standing still holds pose 0 with zero marker updates.
   useEffect(() => {
-    if (!animating) return;
-    const cadenceMs = isStationary ? 520 : 170;
-    const idleFrames = [0, 2] as const;
-
+    if (!animating || isStationary) {
+      setWalkStep(0);
+      return;
+    }
     const id = setInterval(() => {
-      setSpriteFrame((prev) => {
-        if (!isStationary) return (prev + 1) % SPRITE_COLS;
-        return prev === idleFrames[0] ? idleFrames[1] : idleFrames[0];
-      });
-    }, cadenceMs);
-
+      setWalkStep((prev) => (prev + 1) % SPRITE_COLS);
+    }, 170);
     return () => clearInterval(id);
   }, [isStationary, animating]);
 
+  const activePose = isStationary ? 0 : STEP_TO_POSE[walkStep];
+
+  if (!customSprites) {
+    return (
+      <MarkerAnimated
+        coordinate={coordinate as unknown as Region}
+        anchor={{ x: 0.5, y: 0.55 }}
+        image={SPRITE_FRAMES[spriteRow][walkStep]}
+        tracksViewChanges={false}
+        zIndex={999}
+        onPress={onPress}
+      />
+    );
+  }
+
+  // Mount the 3 pre-decoded poses for the current direction and flip GPU opacity
+  // (marker.setAlpha) instead of swapping `image` URIs every 170 ms — Android's
+  // MapMarker otherwise destroys its shared icon and re-decodes base64 via Fresco
+  // on every step, causing a visible flash.
+  const rowPoses = customSprites.poses[spriteRow];
   return (
-    <MarkerAnimated
-      coordinate={coordinate as unknown as Region}
-      anchor={{ x: 0.5, y: 0.55 }}
-      tracksViewChanges={animating}
-      zIndex={999}
-      onPress={onPress}
-    >
-      <View style={styles.userSpriteFrame}>
-        <Image
-          source={SPRITE_CHARACTER}
-          style={[
-            styles.userSpriteSheet,
-            {
-              transform: [
-                { translateX: -spriteFrame * SPRITE_FRAME_SIZE },
-                { translateY: -spriteRow * SPRITE_FRAME_SIZE },
-              ],
-            },
-          ]}
-        />
-      </View>
-    </MarkerAnimated>
+    <>
+      {rowPoses.map((poseImage, poseIdx) => {
+        const active = poseIdx === activePose;
+        return (
+          <MarkerAnimated
+            key={`user-pose-${poseIdx}`}
+            coordinate={coordinate as unknown as Region}
+            anchor={{ x: 0.5, y: customSprites.anchorY }}
+            image={poseImage}
+            opacity={active ? 1 : 0}
+            tracksViewChanges={false}
+            zIndex={active ? 999 : 998}
+            onPress={onPress}
+          />
+        );
+      })}
+    </>
   );
 });
 
@@ -177,6 +218,7 @@ function GeoMapViewImpl({
   showStraightLine = true,
   nearbyPlaces,
   scheduledItems = [],
+  friendPins = [],
   onSetDestination,
   onSelect,
   interactive = true,
@@ -436,6 +478,14 @@ function GeoMapViewImpl({
             pinColor="#f59e0b"
           />
         ))}
+
+        {friendPins.map((pin) => (
+          <FriendArrivalMarker
+            key={`friend-pin-${pin.id}`}
+            pin={pin}
+            onPress={select ? () => select({ kind: "friendPin", id: pin.id }) : undefined}
+          />
+        ))}
       </MapView>
 
       {interactive ? (
@@ -475,15 +525,6 @@ const styles = StyleSheet.create({
   centeringHintText: {
     color: "#ffffff",
     fontSize: 12,
-  },
-  userSpriteFrame: {
-    width: SPRITE_FRAME_SIZE,
-    height: SPRITE_FRAME_SIZE,
-    overflow: "hidden",
-  },
-  userSpriteSheet: {
-    width: SPRITE_FRAME_SIZE * SPRITE_COLS,
-    height: SPRITE_FRAME_SIZE * SPRITE_ROWS,
   },
   recenterButton: {
     position: "absolute",

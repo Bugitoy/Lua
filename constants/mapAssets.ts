@@ -11,6 +11,39 @@ export const MAP_SRC_H = MAP_SRC?.height ?? 1;
 export const SPRITE_CHARACTER = require("../assets/images/sprite-character.png");
 export const SPRITE_SHADOW = require("../assets/images/sprite-shadow.png");
 
+/**
+ * `SPRITE_CHARACTER` cut into one 38dp image per cell, as `[row][frame]`
+ * (rows: down, right, up, left). The live map shows these through the marker's
+ * `image` prop: a custom-view marker gets re-copied 25 times a second on
+ * Android, and each copy can blank the sprite for a moment.
+ */
+export const SPRITE_FRAMES = [
+  [
+    require("../assets/images/sprite-frames/walk-0-0.png"),
+    require("../assets/images/sprite-frames/walk-0-1.png"),
+    require("../assets/images/sprite-frames/walk-0-2.png"),
+    require("../assets/images/sprite-frames/walk-0-3.png"),
+  ],
+  [
+    require("../assets/images/sprite-frames/walk-1-0.png"),
+    require("../assets/images/sprite-frames/walk-1-1.png"),
+    require("../assets/images/sprite-frames/walk-1-2.png"),
+    require("../assets/images/sprite-frames/walk-1-3.png"),
+  ],
+  [
+    require("../assets/images/sprite-frames/walk-2-0.png"),
+    require("../assets/images/sprite-frames/walk-2-1.png"),
+    require("../assets/images/sprite-frames/walk-2-2.png"),
+    require("../assets/images/sprite-frames/walk-2-3.png"),
+  ],
+  [
+    require("../assets/images/sprite-frames/walk-3-0.png"),
+    require("../assets/images/sprite-frames/walk-3-1.png"),
+    require("../assets/images/sprite-frames/walk-3-2.png"),
+    require("../assets/images/sprite-frames/walk-3-3.png"),
+  ],
+] as const;
+
 export const LUA_GREEN = "#16a34a";
 
 /**
