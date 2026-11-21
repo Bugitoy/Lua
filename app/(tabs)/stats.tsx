@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FriendCompareModal, type FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { LeaderboardControls } from "@/components/leaderboard/LeaderboardControls";
 import { LeaderRow, MyLeaderRow } from "@/components/leaderboard/LeaderRow";
 import { formatXp } from "@/components/achievements/theme";
@@ -21,6 +22,7 @@ import { goalTypeName, isWorkType, useGoalTypes, WORK_TYPE_ID } from "@/lib/goal
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import {
   rankLeaderboard,
+  useFriendsLeaderboard,
   useLeaderValue,
   useMyLeaderEntry,
   type LeaderboardPeriod,
@@ -53,6 +55,7 @@ export default function StatsScreen() {
   const [shownWeekDay, setShownWeekDay] = useState<string | null>(todayRecord.day);
   const [leaderSort, setLeaderSort] = useState<LeaderboardSortKey>("goals");
   const [leaderPeriod, setLeaderPeriod] = useState<LeaderboardPeriod>("today");
+  const [selectedFriend, setSelectedFriend] = useState<FriendCompareTarget | null>(null);
   const leaderValue = useLeaderValue();
 
   // Which goal type's time the calendar's time metric, the weekly average and
@@ -109,8 +112,15 @@ export default function StatsScreen() {
   ];
 
   const me = useMyLeaderEntry(leaderPeriod);
-  const board = useMemo(() => rankLeaderboard(leaderPeriod, leaderSort, me), [leaderPeriod, leaderSort, me]);
+  const { status: boardStatus, friends: boardFriends, refresh: refreshBoard } = useFriendsLeaderboard(leaderPeriod);
+  const board = useMemo(() => rankLeaderboard(boardFriends, leaderSort, me), [boardFriends, leaderSort, me]);
   const preview = board.players.slice(0, LEADER_PREVIEW);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshBoard();
+    }, [refreshBoard]),
+  );
 
   return (
     <View className="flex-1 bg-neutral-100">
@@ -203,23 +213,115 @@ export default function StatsScreen() {
         <View className="overflow-hidden rounded-2xl bg-white" style={CARD_SHADOW}>
           {preview.map(({ entry, rank }) => (
             <View key={entry.id}>
-              <LeaderRow entry={entry} rank={rank} value={leaderValue(entry, leaderSort)} />
+              <LeaderRow
+                entry={entry}
+                rank={rank}
+                value={leaderValue(entry, leaderSort)}
+                onPress={() =>
+                  setSelectedFriend({
+                    id: entry.id,
+                    displayName: entry.name,
+                    username: entry.username,
+                    look: entry.look,
+                    streak: entry.streak,
+                    ...(leaderPeriod === "today"
+                      ? {
+                          todayGoalsDone: entry.goalsDone,
+                          todayGoalsTotal: entry.goalsTotal,
+                          todayDistanceMiles: entry.distanceMiles,
+                          todayWorkHours: entry.hoursStudied,
+                        }
+                      : {}),
+                  })
+                }
+              />
               <View className="mx-4 h-px bg-neutral-100" />
             </View>
           ))}
           <MyLeaderRow entry={me} rank={board.myRank} value={leaderValue(me, leaderSort)} />
-          <Pressable
-            onPress={() => router.push({ pathname: "/leaderboard", params: { period: leaderPeriod, sort: leaderSort } })}
-            accessibilityRole="button"
-            className="flex-row items-center justify-center gap-1 py-3.5 active:bg-neutral-50"
-          >
-            <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
-              {t("stats.leaderboard.seeFull")}
-            </Text>
-            <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
-          </Pressable>
+          {boardStatus === "signedOut" ? (
+            <>
+              <View className="mx-4 h-px bg-neutral-100" />
+              <View className="items-center px-5 py-4">
+                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                  {t("stats.leaderboard.signInPrompt")}
+                </Text>
+                <Pressable
+                  onPress={() => router.push("/sign-in")}
+                  accessibilityRole="button"
+                  className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
+                  style={{ backgroundColor: `${LUA_GREEN}15` }}
+                >
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                    {t("profile.rows.signIn")}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+                </Pressable>
+              </View>
+            </>
+          ) : boardStatus === "loading" && preview.length === 0 ? (
+            <>
+              <View className="mx-4 h-px bg-neutral-100" />
+              <ActivityIndicator className="my-4" color={LUA_GREEN} />
+            </>
+          ) : boardStatus === "error" && preview.length === 0 ? (
+            <>
+              <View className="mx-4 h-px bg-neutral-100" />
+              <View className="items-center px-5 py-4">
+                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                  {t("stats.leaderboard.loadError")}
+                </Text>
+                <Pressable
+                  onPress={() => void refreshBoard()}
+                  accessibilityRole="button"
+                  className="mt-2 py-1 active:opacity-70"
+                >
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                    {t("stats.leaderboard.retry")}
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          ) : preview.length === 0 ? (
+            <>
+              <View className="mx-4 h-px bg-neutral-100" />
+              <View className="items-center px-5 py-4">
+                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                  {t("stats.leaderboard.emptyFriends")}
+                </Text>
+                <Pressable
+                  onPress={() => router.push("/friends")}
+                  accessibilityRole="button"
+                  className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
+                  style={{ backgroundColor: `${LUA_GREEN}15` }}
+                >
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                    {t("stats.leaderboard.addFriends")}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <Pressable
+              onPress={() => router.push({ pathname: "/leaderboard", params: { period: leaderPeriod, sort: leaderSort } })}
+              accessibilityRole="button"
+              className="flex-row items-center justify-center gap-1 py-3.5 active:bg-neutral-50"
+            >
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                {t("stats.leaderboard.seeFull")}
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+            </Pressable>
+          )}
         </View>
       </ScrollView>
+
+      <FriendCompareModal
+        friend={selectedFriend}
+        onClose={() => setSelectedFriend(null)}
+        onFriendRemoved={() => void refreshBoard()}
+      />
     </View>
   );
 }

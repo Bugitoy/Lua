@@ -1,14 +1,20 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { randomAvatars } from "@/lib/avatarLook";
+import { useAccount } from "@/lib/account";
+import { parseLook, useMyLook, type AvatarLook } from "@/lib/avatarLook";
+import { weekStart } from "@/lib/calendarGrid";
+import { useDayHistory } from "@/lib/dayHistory";
+import { useFriends } from "@/lib/friends";
 import { formatHours } from "@/lib/formatters";
 import { useGameStatsSelector } from "@/lib/gameStats";
+import { supabase } from "@/lib/supabase";
 import { useTodayRecord } from "@/lib/todayRecord";
 
 /**
- * The leaderboard's players. There is no server yet, so these are 50 sample
- * players with made-up numbers; the player's own row uses their real figures.
+ * The friends leaderboard: ranks the signed-in user alongside their accepted
+ * friends using real synced `daily_stats` for today, this week (Mon–today),
+ * or this month (1st–today).
  */
 
 export type LeaderboardSortKey = "goals" | "distance" | "study";
@@ -20,7 +26,9 @@ export const LEADERBOARD_PERIODS: LeaderboardPeriod[] = ["today", "week", "month
 export type LeaderEntry = {
   id: string;
   name: string;
-  tagline: string;
+  /** Username without `@` for friends; empty for the local "You" row. */
+  username: string;
+  look: AvatarLook;
   goalsDone: number;
   goalsTotal: number;
   distanceMiles: number;
@@ -28,71 +36,113 @@ export type LeaderEntry = {
   streak: number;
 };
 
-/** How many players the full leaderboard lists. */
-export const LEADERBOARD_SIZE = 50;
+export type LeaderboardStatus = "signedOut" | "loading" | "ready" | "error";
 
-const NAMES = [
-  "Jordan Park", "Maya Chen", "Liam Torres", "Ava Johnson", "Noah Williams", "Sofia Nguyen", "Ethan Brown",
-  "Priya Patel", "Lucas Martin", "Chloe Kim", "Mateo Garcia", "Zara Ahmed", "Oliver Smith", "Amara Okafor",
-  "Kenji Sato", "Isabella Rossi", "Leo Schmidt", "Hana Lee", "Diego Ramirez", "Nora Jensen", "Samuel Adeyemi",
-  "Emma Dubois", "Ravi Kumar", "Lily Zhang", "Gabriel Silva", "Mia Fischer", "Arjun Mehta", "Grace Wilson",
-  "Yuki Tanaka", "Omar Haddad", "Ella Novak", "Daniel Cohen", "Aisha Bello", "Finn O'Brien", "Camila Lopez",
-  "Ryan Choi", "Freya Larsen", "Kofi Mensah", "Sara Bianchi", "Tom Becker", "Layla Hassan", "Max Weber",
-  "Ines Costa", "Jae Park", "Ruby Taylor", "Ali Rahman", "Clara Moreau", "Ben Murphy", "Ana Pereira", "Kai Nakamura",
-] as const;
+export type FriendsLeaderboardState = {
+  status: LeaderboardStatus;
+  friends: LeaderEntry[];
+  refresh: () => Promise<void>;
+};
 
-const TAGLINES = [
-  "Trail walker", "Streak chaser", "Goal grinder", "Daily mover", "Long-walk fan", "Consistency > hype",
-  "Weekend explorer", "Early riser", "Park regular", "Coffee-run walker", "Lunch-break stroller",
-  "Stair climber", "City wanderer", "Sunset walker", "Step counter", "Desk escapee",
-] as const;
+const MILES_PER_METER = 0.000621371;
+const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** The same "random" numbers every launch. */
-function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+/** Local YYYY-MM-DD bounds (inclusive) for a leaderboard period. */
+export function periodRange(period: LeaderboardPeriod, today: string): { since: string; through: string } {
+  if (period === "today") return { since: today, through: today };
+  if (period === "week") return { since: weekStart(today), through: today };
+  return { since: `${today.slice(0, 7)}-01`, through: today };
+}
+
+function toLeaderEntry(row: Record<string, unknown>): LeaderEntry {
+  const username = String(row.username ?? "");
+  const meters = typeof row.meters === "number" ? row.meters : 0;
+  const workHours = typeof row.work_hours === "number" ? row.work_hours : 0;
+  return {
+    id: String(row.id),
+    name: String(row.display_name || username),
+    username,
+    look: parseLook(row.look),
+    goalsDone: typeof row.goals_done === "number" ? row.goals_done : 0,
+    goalsTotal: typeof row.goals_total === "number" ? row.goals_total : 0,
+    distanceMiles: round1(meters * MILES_PER_METER),
+    hoursStudied: round1(workHours),
+    streak: typeof row.streak === "number" ? row.streak : 0,
   };
 }
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
+/** In-memory cache per `<userId>|<since>|<through>` so switching periods feels instant. */
+const boardCache = new Map<string, LeaderEntry[]>();
 
-const PLAYERS: LeaderEntry[] = NAMES.map((name, i) => {
-  const random = seeded(i + 1);
-  const goalsTotal = 8 + Math.floor(random() * 7);
-  return {
-    id: String(i + 1),
-    name,
-    tagline: TAGLINES[i % TAGLINES.length],
-    goalsTotal,
-    goalsDone: Math.round(goalsTotal * (0.35 + random() * 0.65)),
-    distanceMiles: round1(1.2 + random() * 8.5),
-    hoursStudied: round1(1 + random() * 6.5),
-    streak: Math.floor(random() * 30),
-  };
-});
+/** Loads the signed-in user's friends and their stats for `period` from Supabase. */
+export function useFriendsLeaderboard(period: LeaderboardPeriod): FriendsLeaderboardState {
+  const { status: accountStatus, userId } = useAccount();
+  const { connections } = useFriends();
+  const today = useTodayRecord().day;
+  const signedIn = accountStatus === "signedIn" && userId !== null && supabase !== null;
 
-export const LEADER_AVATARS = Object.fromEntries(
-  randomAvatars(PLAYERS.map((e) => `${e.id}:${e.name}`)).map((avatar, i) => [PLAYERS[i].id, avatar]),
-);
+  const { since, through } = useMemo(() => periodRange(period, today), [period, today]);
+  const cacheKey = signedIn ? `${userId}|${since}|${through}` : "";
 
-const PERIOD_DAYS: Record<LeaderboardPeriod, number> = { today: 1, week: 7, month: 30 };
+  // Changes whenever a friend is added or removed so the board reloads automatically.
+  const friendIdsKey = useMemo(
+    () =>
+      connections
+        .filter((c) => c.relation === "friend")
+        .map((c) => c.id)
+        .sort()
+        .join(","),
+    [connections],
+  );
 
-/** Each player's numbers for the period, nudged so each period ranks a little differently. */
-function playersFor(period: LeaderboardPeriod): LeaderEntry[] {
-  const scale = PERIOD_DAYS[period];
-  if (scale === 1) return PLAYERS;
-  return PLAYERS.map((e, i) => ({
-    ...e,
-    goalsTotal: e.goalsTotal * scale,
-    goalsDone: Math.min(Math.round(e.goalsDone * scale * (0.85 + Math.sin(i + scale) * 0.15)), e.goalsTotal * scale),
-    distanceMiles: round1(e.distanceMiles * scale * (0.85 + Math.cos(i + scale) * 0.15)),
-    hoursStudied: round1(e.hoursStudied * scale * (0.9 + Math.sin(i * 3 + scale) * 0.1)),
-  }));
+  const [state, setState] = useState<{ status: LeaderboardStatus; friends: LeaderEntry[] }>(() => {
+    if (!signedIn) return { status: "signedOut", friends: [] };
+    const cached = boardCache.get(cacheKey);
+    return cached ? { status: "ready", friends: cached } : { status: "loading", friends: [] };
+  });
+
+  const generationRef = useRef(0);
+
+  const load = useCallback(async () => {
+    const gen = ++generationRef.current;
+    if (!signedIn || !supabase) {
+      setState({ status: "signedOut", friends: [] });
+      return;
+    }
+
+    const cached = boardCache.get(cacheKey);
+    setState((prev) =>
+      cached
+        ? { status: "ready", friends: cached }
+        : prev.friends.length > 0 && prev.status === "ready"
+          ? prev
+          : { status: "loading", friends: [] },
+    );
+
+    const { data, error } = await supabase.rpc("friends_leaderboard", {
+      since_day: since,
+      through_day: through,
+    });
+    if (gen !== generationRef.current) return;
+
+    if (error || !Array.isArray(data)) {
+      setState((prev) => ({
+        status: prev.friends.length > 0 ? "ready" : "error",
+        friends: prev.friends,
+      }));
+      return;
+    }
+
+    const entries = (data as Record<string, unknown>[]).map(toLeaderEntry);
+    boardCache.set(cacheKey, entries);
+    setState({ status: "ready", friends: entries });
+  }, [signedIn, cacheKey, since, through]);
+
+  useEffect(() => {
+    void load();
+  }, [load, friendIdsKey]);
+
+  return { status: state.status, friends: state.friends, refresh: load };
 }
 
 function score(e: LeaderEntry, key: LeaderboardSortKey): number {
@@ -102,46 +152,73 @@ function score(e: LeaderEntry, key: LeaderboardSortKey): number {
 }
 
 export type RankedBoard = {
-  /** The other players, best first. */
+  /** The friends, best first. */
   players: { entry: LeaderEntry; rank: number }[];
   myRank: number;
 };
 
-/** Ranks the sample players and the player (`me`) together. */
+/** Ranks real friends and the player (`me`) together. */
 export function rankLeaderboard(
-  period: LeaderboardPeriod,
+  friends: readonly LeaderEntry[],
   key: LeaderboardSortKey,
   me: LeaderEntry,
 ): RankedBoard {
-  const ranked = [...playersFor(period), me].sort((a, b) => score(b, key) - score(a, key));
+  const ranked = [...friends, me].sort((a, b) => {
+    const diff = score(b, key) - score(a, key);
+    if (diff !== 0) return diff;
+    if (b.streak !== a.streak) return b.streak - a.streak;
+    return a.name.localeCompare(b.name);
+  });
   return {
     players: ranked.flatMap((entry, i) => (entry.id === me.id ? [] : [{ entry, rank: i + 1 }])),
     myRank: ranked.findIndex((e) => e.id === me.id) + 1,
   };
 }
 
-const MILES_PER_METER = 0.000621371;
-
-/** The player's own row: today's real figures, multiplied out for longer periods like the sample players. */
+/** The player's own row, summed from real local history + today's live record for `period`. */
 export function useMyLeaderEntry(period: LeaderboardPeriod): LeaderEntry {
   const { t } = useTranslation();
   const today = useTodayRecord();
+  const history = useDayHistory();
   const streak = useGameStatsSelector((s) => s.goalStreak);
+  const look = useMyLook();
   const name = t("common.you");
+
   return useMemo(() => {
-    const scale = PERIOD_DAYS[period];
-    const goalsDone = today.goals.filter((g) => g.completed).length;
+    const { since, through } = periodRange(period, today.day);
+    let goalsDone = 0;
+    let goalsTotal = 0;
+    let meters = 0;
+    let workHours = 0;
+
+    if (today.day >= since && today.day <= through) {
+      goalsDone += today.goals.filter((g) => g.completed).length;
+      goalsTotal += today.goals.length;
+      meters += today.meters;
+      workHours += today.workHours;
+    }
+
+    for (const record of Object.values(history)) {
+      if (record.sample || record.day === today.day) continue;
+      if (record.day < since || record.day > through) continue;
+      goalsDone += record.goals.filter((g) => g.completed).length;
+      goalsTotal += record.goals.length;
+      meters += record.meters;
+      workHours += record.workHours;
+    }
+
     return {
       id: "me",
       name,
-      tagline: "",
-      goalsDone: goalsDone * scale,
-      goalsTotal: today.goals.length * scale,
-      distanceMiles: round1(today.meters * MILES_PER_METER * scale),
-      hoursStudied: round1(today.workHours * scale),
+      username: "",
+      look,
+      goalsDone,
+      goalsTotal,
+      distanceMiles: round1(meters * MILES_PER_METER),
+      hoursStudied: round1(workHours),
       streak,
     };
-  }, [period, today, streak, name]);
+  }, [period, today, history, streak, look, name]);
 }
 
 /** Formats an entry's number for what the board is ranked by: "9/10", "5.8 mi" or "3h 30m". */

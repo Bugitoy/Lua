@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { LEADER_AVATARS, type LeaderEntry } from "@/lib/leaderboard";
+import type { LeaderEntry } from "@/lib/leaderboard";
 
 /** Gold, silver and bronze. */
 const MEDAL_COLORS = ["#f59e0b", "#9ca3af", "#c2410c"];
@@ -14,31 +14,49 @@ type LeaderRowProps = {
   entry: LeaderEntry;
   rank: number;
   value: string;
-  /** Shows the tagline under the name (the full leaderboard). */
-  showTagline?: boolean;
+  /** Shows username / streak under the name (the full leaderboard). */
+  showDetails?: boolean;
+  onPress?: () => void;
 };
 
-/** One player on the leaderboard: rank or medal, their Lua, name and number. */
-export function LeaderRow({ entry, rank, value, showTagline }: LeaderRowProps) {
-  const avatar = LEADER_AVATARS[entry.id];
+/** One friend on the leaderboard: rank or medal, their Lua, name and number. */
+export function LeaderRow({ entry, rank, value, showDetails, onPress }: LeaderRowProps) {
+  const { t } = useTranslation();
   return (
-    <View className="flex-row items-center gap-3 px-4 py-3">
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      className="flex-row items-center gap-3 px-4 py-3 active:bg-neutral-50"
+    >
       <RankBadge rank={rank} />
-      <SpriteAvatar look={avatar.look} backdrop={avatar.backdrop} size={40} />
+      <SpriteAvatar look={entry.look} size={40} />
       <View className="min-w-0 flex-1">
         <Text className="text-neutral-900" style={{ fontFamily: Pixelify.semibold, fontSize: 14 }} numberOfLines={1}>
           {entry.name}
         </Text>
-        {showTagline && entry.tagline ? (
-          <Text className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }} numberOfLines={1}>
-            {entry.tagline}
-          </Text>
+        {showDetails ? (
+          <View className="mt-0.5 flex-row items-center gap-2">
+            {entry.username ? (
+              <Text className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }} numberOfLines={1}>
+                @{entry.username}
+              </Text>
+            ) : null}
+            {entry.streak > 0 ? (
+              <View className="flex-row items-center gap-0.5">
+                <Ionicons name="flame" size={11} color="#f97316" />
+                <Text className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }}>
+                  {t("stats.leaderboard.streakDays", { count: entry.streak })}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         ) : null}
       </View>
       <Text className="text-neutral-900" style={{ fontFamily: Pixelify.bold, fontSize: 15 }}>
         {value}
       </Text>
-    </View>
+    </Pressable>
   );
 }
 
