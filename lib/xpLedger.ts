@@ -197,6 +197,14 @@ export async function payGoalArrival(arrivalId: string): Promise<boolean> {
   return true;
 }
 
+/** Awards bonus XP from social interactions (cheers at full health, challenges, co-op goals). */
+export async function awardSocialXp(amount: number): Promise<void> {
+  const bonus = Math.max(0, Math.round(amount));
+  if (bonus <= 0) return;
+  await startXpLedger();
+  commit({ totalXp: state.totalXp + bonus });
+}
+
 /**
  * Starts a new day's XP bookkeeping. Call after today's steps reset to 0, so
  * yesterday's steps aren't paid twice.

@@ -7,6 +7,7 @@ import { formatXp } from "@/components/achievements/theme";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { NEEDS_CHEER_THRESHOLD } from "@/lib/cheers";
 import type { PublicProfile } from "@/lib/friends";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 
@@ -15,11 +16,14 @@ type PersonRowProps = {
   /** Buttons or a label on the right. */
   right?: ReactNode;
   onPress?: () => void;
+  /** Highlights friends whose Lua is hurt and could use a cheer. */
+  showNeedsCheer?: boolean;
 };
 
 /** Someone else's Lua, name, @username, XP and streak. */
-export function PersonRow({ person, right, onPress }: PersonRowProps) {
+export function PersonRow({ person, right, onPress, showNeedsCheer }: PersonRowProps) {
   const { t } = useTranslation();
+  const needsCheer = showNeedsCheer && person.healthRatio < NEEDS_CHEER_THRESHOLD;
   return (
     <Pressable
       onPress={onPress}
@@ -31,13 +35,26 @@ export function PersonRow({ person, right, onPress }: PersonRowProps) {
         <SpriteAvatar look={person.look} backdrop="transparent" size={44} />
       </View>
       <View className="min-w-0 flex-1">
-        <Text
-          className="text-neutral-900"
-          style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
-          numberOfLines={1}
-        >
-          {person.displayName}
-        </Text>
+        <View className="flex-row items-center gap-1.5">
+          <Text
+            className="shrink text-neutral-900"
+            style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
+            numberOfLines={1}
+          >
+            {person.displayName}
+          </Text>
+          {needsCheer ? (
+            <View
+              className="flex-row items-center gap-0.5 rounded-full px-1.5 py-0.5"
+              style={{ backgroundColor: "#fff1f3" }}
+            >
+              <Ionicons name="heart" size={10} color="#c95b6e" />
+              <Text style={{ fontFamily: Pixelify.semibold, fontSize: 10, color: "#c95b6e" }}>
+                {t("friendCard.needsCheerShort")}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <View className="flex-row items-center gap-1.5">
           <Text
             className="shrink text-neutral-500"

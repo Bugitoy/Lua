@@ -17,6 +17,8 @@ import {
  * after scanning a code or opening a link.
  */
 
+export type PersonIdentity = Pick<PublicProfile, "id" | "displayName" | "username">;
+
 const REASONS: ReportReason[] = ["spam", "harassment", "inappropriate", "other"];
 
 function failed(t: TFunction, error: FriendsError) {
@@ -26,7 +28,7 @@ function failed(t: TFunction, error: FriendsError) {
   );
 }
 
-export function confirmBlock(t: TFunction, person: PublicProfile, onDone?: () => void) {
+export function confirmBlock(t: TFunction, person: PersonIdentity, onDone?: () => void) {
   showAppAlert({
     icon: "ban-outline",
     tone: "danger",
@@ -56,7 +58,7 @@ export function confirmBlock(t: TFunction, person: PublicProfile, onDone?: () =>
   });
 }
 
-export function startReport(t: TFunction, person: PublicProfile, onDone?: () => void) {
+export function startReport(t: TFunction, person: PersonIdentity, onDone?: () => void) {
   showAppAlert({
     icon: "flag-outline",
     tone: "danger",
@@ -90,7 +92,7 @@ export function startReport(t: TFunction, person: PublicProfile, onDone?: () => 
   });
 }
 
-function confirmRemove(t: TFunction, person: PublicProfile) {
+function confirmRemove(t: TFunction, person: PersonIdentity, onDone?: () => void) {
   showAppAlert({
     icon: "person-remove-outline",
     tone: "danger",
@@ -102,7 +104,8 @@ function confirmRemove(t: TFunction, person: PublicProfile) {
         tone: "danger",
         onPress: () => {
           void removeFriend(person.id).then((result) => {
-            if (!result.ok) failed(t, result.error);
+            if (!result.ok) return failed(t, result.error);
+            onDone?.();
           });
         },
       },
@@ -111,7 +114,11 @@ function confirmRemove(t: TFunction, person: PublicProfile) {
 }
 
 /** Remove (for friends), Report and Block, each confirmed in its own step. */
-export function openPersonMenu(t: TFunction, person: PublicProfile, options: { isFriend?: boolean; onDone?: () => void } = {}) {
+export function openPersonMenu(
+  t: TFunction,
+  person: PersonIdentity,
+  options: { isFriend?: boolean; onDone?: () => void } = {},
+) {
   showAppAlert({
     icon: "person-outline",
     tone: "primary",
@@ -119,7 +126,7 @@ export function openPersonMenu(t: TFunction, person: PublicProfile, options: { i
     message: `@${person.username}`,
     buttons: [
       ...(options.isFriend
-        ? [{ label: t("friends.remove"), tone: "neutral" as const, onPress: () => confirmRemove(t, person) }]
+        ? [{ label: t("friends.remove"), tone: "neutral" as const, onPress: () => confirmRemove(t, person, options.onDone) }]
         : []),
       { label: t("friends.report"), tone: "neutral", onPress: () => startReport(t, person, options.onDone) },
       { label: t("friends.block"), tone: "danger", onPress: () => confirmBlock(t, person, options.onDone) },

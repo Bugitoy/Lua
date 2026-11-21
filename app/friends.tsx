@@ -16,9 +16,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FriendCompareModal, type FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { FriendQr } from "@/components/friends/FriendQr";
 import { openPersonMenu } from "@/components/friends/personMenu";
 import { PersonRow, SmallButton, StatusPill } from "@/components/friends/PersonRow";
+import { ChallengesSection, SharedStreaksSection } from "@/components/friends/SocialCards";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useAccount } from "@/lib/account";
@@ -36,6 +38,7 @@ import {
   type FoundProfile,
   type FriendsError,
 } from "@/lib/friends";
+import { refreshSocial, useSocial } from "@/lib/social";
 
 /** Wait this long after typing stops before searching. */
 const SEARCH_DELAY_MS = 350;
@@ -82,6 +85,7 @@ export default function FriendsScreen() {
   const { t } = useTranslation();
   const account = useAccount();
   const { status, connections } = useFriends();
+  const { challenges, streaks, nudgedToday } = useSocial();
   const signedIn = account.status === "signedIn";
 
   const [query, setQuery] = useState("");
@@ -89,10 +93,12 @@ export default function FriendsScreen() {
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [refreshing, setRefreshing] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [selectedFriend, setSelectedFriend] = useState<FriendCompareTarget | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       void refreshFriends();
+      void refreshSocial();
     }, []),
   );
 
@@ -147,7 +153,7 @@ export default function FriendsScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refreshFriends();
+    await Promise.all([refreshFriends(), refreshSocial()]);
     setRefreshing(false);
   }, []);
 
@@ -383,6 +389,9 @@ export default function FriendsScreen() {
           </>
         ) : null}
 
+        <ChallengesSection challenges={challenges} onSelectFriend={setSelectedFriend} />
+        <SharedStreaksSection streaks={streaks} nudgedToday={nudgedToday} onSelectFriend={setSelectedFriend} />
+
         <SectionTitle>{t("friends.friendsTitle", { count: friends.length })}</SectionTitle>
         <Card>
           {status === "loading" && connections.length === 0 ? (
@@ -404,8 +413,19 @@ export default function FriendsScreen() {
                 {i > 0 ? <Divider /> : null}
                 <PersonRow
                   person={person}
-                  onPress={() => openPersonMenu(t, person, { isFriend: true })}
-                  right={<Ionicons name="ellipsis-horizontal" size={18} color="#a3a3a3" />}
+                  showNeedsCheer
+                  onPress={() => setSelectedFriend(person)}
+                  right={
+                    <Pressable
+                      onPress={() => openPersonMenu(t, person, { isFriend: true })}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("friends.reportOrBlock")}
+                      className="p-1 active:opacity-60"
+                    >
+                      <Ionicons name="ellipsis-horizontal" size={18} color="#a3a3a3" />
+                    </Pressable>
+                  }
                 />
               </View>
             ))
@@ -486,6 +506,10 @@ export default function FriendsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+      <FriendCompareModal
+        friend={selectedFriend}
+        onClose={() => setSelectedFriend(null)}
+      />
     </View>
   );
 }
