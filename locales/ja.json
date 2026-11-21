@@ -78,7 +78,8 @@
       "steps": "歩数",
       "miles": "マイル",
       "goals": "目標",
-      "findingRoute": "徒歩ルートを検索中…"
+      "findingRoute": "徒歩ルートを検索中…",
+      "work": "作業"
     },
     "timer": {
       "nearby": "近くに目標があります",
@@ -95,6 +96,13 @@
       "minutes": "{{count}} 分",
       "hoursMinutes": "{{hours}} 時間 {{minutes}} 分",
       "hours": "{{hours}} 時間"
+    },
+    "friendPin": {
+      "arrivedAt": "{{time}}に到着",
+      "compare": "Luaを比較",
+      "reactionsTitle": "リアクション",
+      "reactionsAll": "すべて",
+      "reactionsEmpty": "まだリアクションはありません"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "自宅の住所を使う",
       "repeat": "繰り返し",
       "addButton": "スケジュールに追加",
-      "saveButton": "変更を保存"
+      "saveButton": "変更を保存",
+      "privateLabel": "非公開の目標",
+      "privateHint": "フレンドのマップに表示しない"
     },
     "types": {
       "title": "目標の種類",
@@ -598,7 +608,11 @@
     "reportedMessage": "内容を確認します。{{name}}さんをブロックしますか?",
     "reportLimitTitle": "報告が多すぎます",
     "reportLimitMessage": "今日送れる報告の上限に達しました。明日もう一度お試しください。",
-    "reportOrBlock": "報告またはブロック"
+    "reportOrBlock": "報告またはブロック",
+    "mapArrivalsTitle": "マップ到着ピン",
+    "mapArrivalsLabel": "フレンドのマップに到着を共有",
+    "mapArrivalsSublabel": "今日到達した場所にLuaを表示します",
+    "mapArrivalsNote": "初期設定はオフです。非公開目標や自宅から250m以内は共有されません。"
   },
   "stats": {
     "calendar": {
@@ -664,7 +678,12 @@
       "youBadge": "あなた",
       "rank": "#{{rank}}",
       "seeFull": "ランキングをすべて見る",
-      "streakDays": "{{count}} 日連続"
+      "streakDays": "{{count}} 日連続",
+      "signInPrompt": "サインインしてフレンドと記録を比べましょう。",
+      "emptyFriends": "フレンドを追加してランキングで競いましょう。",
+      "addFriends": "フレンドを追加",
+      "loadError": "ランキングを読み込めませんでした。",
+      "retry": "再試行"
     },
     "time": {
       "typeTime": "{{type}}の時間",
@@ -969,7 +988,19 @@
     "trackingLabel": "画面オフでもトラッキング",
     "trackingSublabel": "Luaを閉じていても歩いた距離を数え、目標への到着を検知します",
     "trackingOnNote": "動作中は「{{notice}}」という通知が表示されます。Androidで画面オフ時にトラッキングするために必要です。",
-    "trackingOffNote": "距離と目標への到着はLuaを開いている間だけ記録され、目標のチェックインは送られません。"
+    "trackingOffNote": "距離と目標への到着はLuaを開いている間だけ記録され、目標のチェックインは送られません。",
+    "socialTitle": "フレンド・ソーシャル",
+    "friendRequestsLabel": "フレンド申請",
+    "friendRequestsSublabel": "誰かからフレンド申請が届いたとき",
+    "friendAcceptedLabel": "承認された申請",
+    "friendAcceptedSublabel": "申請や招待が承認されたとき",
+    "cheersLabel": "応援",
+    "cheersSublabel": "フレンドが応援してくれたとき",
+    "challengesLabel": "チャレンジ",
+    "challengesSublabel": "フレンドからチャレンジが届いたときや完了したとき",
+    "sharedStreaksLabel": "共有ストリーク",
+    "sharedStreaksSublabel": "共有ストリークが途切れそうなときの通知",
+    "socialNote": "サインイン済みのLuaアカウントが必要です。"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua が歩行を記録中",
@@ -992,5 +1023,79 @@
     "zoomInMap": "マップを拡大",
     "zoomOutMap": "マップを縮小",
     "clearSelectedLocation": "選択した場所を消去"
+  },
+  "push": {
+    "channelName": "フレンド・ソーシャル"
+  },
+  "friendCard": {
+    "levelShort": "Lv.{{level}}",
+    "levelAndLook": "Lv.{{level}} · {{look}}",
+    "needsCheer": "応援が必要",
+    "needsCheerShort": "回復",
+    "tapToCompare": "どちらかのLuaをタップして比較",
+    "hideStats": "記録を隠す",
+    "cheer": "応援する",
+    "cheerToHeal": "応援して回復",
+    "cheeredToday": "今日は応援済み",
+    "challenge": "チャレンジ",
+    "challengeSoonTitle": "週間チャレンジ",
+    "challengeSoonMessage": "距離や作業時間の1対1チャレンジは次のアップデートで登場します。",
+    "stats": {
+      "header": "記録",
+      "level": "レベル",
+      "xp": "合計XP",
+      "streak": "連続日数",
+      "health": "元気",
+      "goalsToday": "今日の目標",
+      "distanceToday": "今日の距離",
+      "studyToday": "今日の作業",
+      "stepsToday": "今日の歩数"
+    }
+  },
+  "cheers": {
+    "sentBadge": "応援しました！",
+    "receivedTitle": "応援が届きました！",
+    "receivedSomeone": "フレンド",
+    "receivedManySenders": "{{first}}ほか{{others}}人",
+    "receivedHealth": "{{name}}さんが応援してくれました！Luaの元気が+{{health}}%回復しました。",
+    "receivedXp": "{{name}}さんが応援してくれました！Luaが+{{xp}} XPを獲得しました。",
+    "receivedBoth": "{{name}}さんが応援してくれました！元気が+{{health}}%回復し、+{{xp}} XPを獲得しました。"
+  },
+  "challenges": {
+    "sectionTitle": "週間チャレンジ ({{count}})",
+    "metricDistance": "距離",
+    "metricStudy": "作業時間",
+    "pickPrompt": "7日間の対決を選択：",
+    "daysLeft": "残り{{count}}日",
+    "duelActive": "対決中",
+    "inviteSentShort": "招待済み",
+    "acceptDuel": "受ける",
+    "sentTitle": "チャレンジを送りました！",
+    "sentMessage": "{{name}}さんを7日間の{{metric}}チャレンジに招待しました。",
+    "claimXp": "+{{xp}} XPを受け取る",
+    "resultWon": "勝利",
+    "resultTied": "引き分け",
+    "resultDone": "終了",
+    "wonTitle": "チャレンジ勝利！",
+    "tiedTitle": "引き分け！",
+    "finishedTitle": "チャレンジ終了！",
+    "rewardClaimed": "+{{xp}} ボーナスXPを獲得しました。"
+  },
+  "sharedStreaks": {
+    "sectionTitle": "共有ストリーク ({{count}})",
+    "title": "共有ストリーク",
+    "activeLabel": "{{count}}日連続の共有ストリーク",
+    "startHint": "毎日一緒に達成・週1回保護",
+    "start": "開始",
+    "inviteSent": "承認待ち",
+    "inviteIncoming": "共有ストリークの招待",
+    "bothDoneToday": "今日は2人とも達成！",
+    "waitingOnFriend": "今日の{{name}}さんを待っています",
+    "waitingOnYou": "今日の目標を達成して継続しよう",
+    "nudge": "通知する",
+    "nudged": "送信済み",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "{{days}}日連続の共有ストリーク！",
+    "rewardClaimed": "{{name}}さんとマイルストーン達成！+{{xp}} ボーナスXP獲得！"
   }
 }

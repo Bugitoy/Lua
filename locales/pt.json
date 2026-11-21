@@ -78,7 +78,8 @@
       "steps": "Passos",
       "miles": "Milhas",
       "goals": "Metas",
-      "findingRoute": "Procurando rota a pé…"
+      "findingRoute": "Procurando rota a pé…",
+      "work": "Trabalho"
     },
     "timer": {
       "nearby": "Meta por perto",
@@ -95,6 +96,13 @@
       "minutes": "{{count}} min",
       "hoursMinutes": "{{hours}} h {{minutes}} min",
       "hours": "{{hours}} h"
+    },
+    "friendPin": {
+      "arrivedAt": "Chegou às {{time}}",
+      "compare": "Comparar Luas",
+      "reactionsTitle": "Reações",
+      "reactionsAll": "Todas",
+      "reactionsEmpty": "Nenhuma reação ainda"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "Usar endereço de casa",
       "repeat": "Repetir",
       "addButton": "Adicionar à agenda",
-      "saveButton": "Salvar alterações"
+      "saveButton": "Salvar alterações",
+      "privateLabel": "Meta privada",
+      "privateHint": "Manter esta meta fora do mapa dos amigos"
     },
     "types": {
       "title": "Tipos de meta",
@@ -600,7 +610,11 @@
     "reportedMessage": "Vamos analisar. Quer bloquear {{name}} também?",
     "reportLimitTitle": "São muitas denúncias",
     "reportLimitMessage": "Você enviou o máximo de denúncias permitido hoje. Tente de novo amanhã.",
-    "reportOrBlock": "Denunciar ou bloquear"
+    "reportOrBlock": "Denunciar ou bloquear",
+    "mapArrivalsTitle": "Chegadas no mapa",
+    "mapArrivalsLabel": "Compartilhar chegadas no mapa dos amigos",
+    "mapArrivalsSublabel": "Mostra sua Lua nos lugares que você alcançar hoje",
+    "mapArrivalsNote": "Desativado por padrão. Metas privadas ou a até 250 m da sua casa nunca são compartilhadas."
   },
   "stats": {
     "calendar": {
@@ -666,7 +680,12 @@
       "youBadge": "VOCÊ",
       "rank": "#{{rank}}",
       "seeFull": "Ver classificação completa",
-      "streakDays": "Sequência de {{count}} dias"
+      "streakDays": "Sequência de {{count}} dias",
+      "signInPrompt": "Entre para comparar suas estatísticas com amigos.",
+      "emptyFriends": "Adicione amigos para ver sua posição no placar.",
+      "addFriends": "Adicionar amigos",
+      "loadError": "Não foi possível carregar o placar.",
+      "retry": "Tentar novamente"
     },
     "time": {
       "typeTime": "Tempo de {{type}}",
@@ -971,7 +990,19 @@
     "trackingLabel": "Rastrear com a tela desligada",
     "trackingSublabel": "Conta sua caminhada e percebe quando você chega às metas com o Lua fechado",
     "trackingOnNote": "Enquanto está ativo, seu celular mostra o aviso \"{{notice}}\". O Android precisa dele para rastrear com a tela desligada.",
-    "trackingOffNote": "Sua distância e chegadas às metas só contam com o Lua aberto, e os check-ins de metas não podem ser enviados."
+    "trackingOffNote": "Sua distância e chegadas às metas só contam com o Lua aberto, e os check-ins de metas não podem ser enviados.",
+    "socialTitle": "Amigos e social",
+    "friendRequestsLabel": "Pedidos de amizade",
+    "friendRequestsSublabel": "Quando alguém envia um pedido de amizade",
+    "friendAcceptedLabel": "Pedidos aceitos",
+    "friendAcceptedSublabel": "Quando alguém aceita seu pedido ou convite",
+    "cheersLabel": "Incentivos",
+    "cheersSublabel": "Quando um amigo manda incentivo para você",
+    "challengesLabel": "Desafios",
+    "challengesSublabel": "Quando um amigo desafia você ou conclui um desafio",
+    "sharedStreaksLabel": "Sequências compartilhadas",
+    "sharedStreaksSublabel": "Avisos quando uma sequência compartilhada está prestes a acabar",
+    "socialNote": "Requer uma conta Lua conectada."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua está registrando sua caminhada",
@@ -994,5 +1025,79 @@
     "zoomInMap": "Aumentar zoom do mapa",
     "zoomOutMap": "Diminuir zoom do mapa",
     "clearSelectedLocation": "Limpar local selecionado"
+  },
+  "push": {
+    "channelName": "Amigos e social"
+  },
+  "friendCard": {
+    "levelShort": "Nv. {{level}}",
+    "levelAndLook": "Nv. {{level}} · {{look}}",
+    "needsCheer": "Precisa de incentivo",
+    "needsCheerShort": "Curar",
+    "tapToCompare": "Toque em uma Lua para comparar",
+    "hideStats": "Ocultar dados",
+    "cheer": "Incentivar",
+    "cheerToHeal": "Curar",
+    "cheeredToday": "Incentivado hoje",
+    "challenge": "Desafiar",
+    "challengeSoonTitle": "Desafios semanais",
+    "challengeSoonMessage": "Duelos semanais de distância e trabalho chegam na próxima atualização.",
+    "stats": {
+      "header": "Dados",
+      "level": "Nível",
+      "xp": "XP total",
+      "streak": "Sequência",
+      "health": "Saúde",
+      "goalsToday": "Metas hoje",
+      "distanceToday": "Distância hoje",
+      "studyToday": "Trabalho hoje",
+      "stepsToday": "Passos hoje"
+    }
+  },
+  "cheers": {
+    "sentBadge": "Incentivado!",
+    "receivedTitle": "Você recebeu um incentivo!",
+    "receivedSomeone": "Um amigo",
+    "receivedManySenders": "{{first}} e mais {{others}}",
+    "receivedHealth": "{{name}} incentivou você! Lua recuperou +{{health}}% de saúde.",
+    "receivedXp": "{{name}} incentivou você! Lua já está cheia e ganhou +{{xp}} XP.",
+    "receivedBoth": "{{name}} incentivou você! Lua recuperou +{{health}}% de saúde e ganhou +{{xp}} XP."
+  },
+  "challenges": {
+    "sectionTitle": "Desafios semanais ({{count}})",
+    "metricDistance": "Distância",
+    "metricStudy": "Horas de trabalho",
+    "pickPrompt": "Escolha um duelo de 7 dias:",
+    "daysLeft": "Faltam {{count}} d",
+    "duelActive": "Duelo ativo",
+    "inviteSentShort": "Convidado",
+    "acceptDuel": "Aceitar",
+    "sentTitle": "Desafio enviado!",
+    "sentMessage": "{{name}} foi convidado para um duelo de 7 dias ({{metric}}).",
+    "claimXp": "Resgatar +{{xp}} XP",
+    "resultWon": "Venceu",
+    "resultTied": "Empate",
+    "resultDone": "Concluído",
+    "wonTitle": "Você venceu o duelo!",
+    "tiedTitle": "Empate!",
+    "finishedTitle": "Duelo concluído!",
+    "rewardClaimed": "Você ganhou +{{xp}} XP bônus."
+  },
+  "sharedStreaks": {
+    "sectionTitle": "Sequências compartilhadas ({{count}})",
+    "title": "Sequência compartilhada",
+    "activeLabel": "Sequência compartilhada de {{count}} d",
+    "startHint": "Metas juntos · 1 proteção/sem.",
+    "start": "Iniciar",
+    "inviteSent": "Aguardando resposta",
+    "inviteIncoming": "Quer iniciar uma sequência compartilhada",
+    "bothDoneToday": "Ambos concluíram hoje!",
+    "waitingOnFriend": "Aguardando {{name}} hoje",
+    "waitingOnYou": "Conclua suas metas hoje para manter",
+    "nudge": "Avisar",
+    "nudged": "Avisado",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "Sequência compartilhada de {{days}} dias!",
+    "rewardClaimed": "Você e {{name}} atingiram um marco juntos — +{{xp}} XP bônus!"
   }
 }

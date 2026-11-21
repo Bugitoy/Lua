@@ -78,7 +78,8 @@
       "steps": "कदम",
       "miles": "मील",
       "goals": "लक्ष्य",
-      "findingRoute": "पैदल रास्ता ढूँढा जा रहा है…"
+      "findingRoute": "पैदल रास्ता ढूँढा जा रहा है…",
+      "work": "काम"
     },
     "timer": {
       "nearby": "लक्ष्य पास में",
@@ -95,6 +96,13 @@
       "minutes": "{{count}} मिनट",
       "hoursMinutes": "{{hours}} घंटे {{minutes}} मिनट",
       "hours": "{{hours}} घंटे"
+    },
+    "friendPin": {
+      "arrivedAt": "{{time}} पर पहुँचे",
+      "compare": "Lua की तुलना करें",
+      "reactionsTitle": "रिएक्शन",
+      "reactionsAll": "सभी",
+      "reactionsEmpty": "अभी कोई रिएक्शन नहीं"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "घर का पता इस्तेमाल करें",
       "repeat": "दोहराएँ",
       "addButton": "कार्यक्रम में जोड़ें",
-      "saveButton": "बदलाव सहेजें"
+      "saveButton": "बदलाव सहेजें",
+      "privateLabel": "प्राइवेट लक्ष्य",
+      "privateHint": "इसे दोस्तों के मैप पर न दिखाएँ"
     },
     "types": {
       "title": "लक्ष्य प्रकार",
@@ -600,7 +610,11 @@
     "reportedMessage": "हम इसकी जाँच करेंगे। क्या आप {{name}} को ब्लॉक भी करना चाहते हैं?",
     "reportLimitTitle": "बहुत सारी रिपोर्ट",
     "reportLimitMessage": "आपने आज की अधिकतम रिपोर्ट भेज दी हैं। कल फिर कोशिश करें।",
-    "reportOrBlock": "रिपोर्ट या ब्लॉक करें"
+    "reportOrBlock": "रिपोर्ट या ब्लॉक करें",
+    "mapArrivalsTitle": "मैप आगमन",
+    "mapArrivalsLabel": "दोस्तों के मैप पर लक्ष्य आगमन साझा करें",
+    "mapArrivalsSublabel": "आज पहुँचे स्थानों पर आपका Lua दिखाता है",
+    "mapArrivalsNote": "डिफ़ॉल्ट रूप से बंद। प्राइवेट लक्ष्य या घर से 250 मीटर के भीतर के स्थान कभी साझा नहीं होते।"
   },
   "stats": {
     "calendar": {
@@ -666,7 +680,12 @@
       "youBadge": "आप",
       "rank": "#{{rank}}",
       "seeFull": "पूरी लीडरबोर्ड देखें",
-      "streakDays": "{{count}} दिन की लय"
+      "streakDays": "{{count}} दिन की लय",
+      "signInPrompt": "दोस्तों के साथ अपने आँकड़े तुलना करने के लिए साइन इन करें।",
+      "emptyFriends": "लीडरबोर्ड पर अपनी रैंक देखने के लिए दोस्त जोड़ें।",
+      "addFriends": "दोस्त जोड़ें",
+      "loadError": "लीडरबोर्ड लोड नहीं हो सका।",
+      "retry": "फिर से कोशिश करें"
     },
     "time": {
       "typeTime": "{{type}} का समय",
@@ -971,7 +990,19 @@
     "trackingLabel": "स्क्रीन बंद होने पर ट्रैक करें",
     "trackingSublabel": "Lua बंद होने पर भी आपकी सैर गिनता है और लक्ष्य तक पहुँचना पहचानता है",
     "trackingOnNote": "चलते समय आपका फ़ोन \"{{notice}}\" सूचना दिखाता है। स्क्रीन बंद होने पर ट्रैक करने के लिए Android को इसकी ज़रूरत है।",
-    "trackingOffNote": "आपकी दूरी और लक्ष्य तक पहुँचना सिर्फ़ Lua खुला होने पर गिना जाएगा, और लक्ष्य चेक-इन नहीं भेजे जा सकेंगे।"
+    "trackingOffNote": "आपकी दूरी और लक्ष्य तक पहुँचना सिर्फ़ Lua खुला होने पर गिना जाएगा, और लक्ष्य चेक-इन नहीं भेजे जा सकेंगे।",
+    "socialTitle": "दोस्त और सोशल",
+    "friendRequestsLabel": "फ्रेंड रिक्वेस्ट",
+    "friendRequestsSublabel": "जब कोई आपको फ्रेंड रिक्वेस्ट भेजे",
+    "friendAcceptedLabel": "स्वीकृत रिक्वेस्ट",
+    "friendAcceptedSublabel": "जब कोई आपकी रिक्वेस्ट या इनवाइट स्वीकार करे",
+    "cheersLabel": "चीयर्स",
+    "cheersSublabel": "जब कोई दोस्त आपका हौसला बढ़ाए",
+    "challengesLabel": "चुनौतियाँ",
+    "challengesSublabel": "जब कोई दोस्त आपको चुनौती दे या पूरी करे",
+    "sharedStreaksLabel": "शेयर्ड स्ट्रीक",
+    "sharedStreaksSublabel": "जब शेयर्ड स्ट्रीक टूटने वाली हो तब चेतावनी",
+    "socialNote": "इसके लिए साइन-इन Lua अकाउंट आवश्यक है।"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua आपकी सैर ट्रैक कर रहा है",
@@ -994,5 +1025,79 @@
     "zoomInMap": "मानचित्र ज़ूम इन",
     "zoomOutMap": "मानचित्र ज़ूम आउट",
     "clearSelectedLocation": "चयनित स्थान हटाएँ"
+  },
+  "push": {
+    "channelName": "दोस्त और सोशल"
+  },
+  "friendCard": {
+    "levelShort": "Lv. {{level}}",
+    "levelAndLook": "Lv. {{level}} · {{look}}",
+    "needsCheer": "मदद चाहिए",
+    "needsCheerShort": "हील",
+    "tapToCompare": "आँकड़े तुलना करने के लिए किसी भी Lua पर टैप करें",
+    "hideStats": "आँकड़े छिपाएँ",
+    "cheer": "चीयर करें",
+    "cheerToHeal": "हील करें",
+    "cheeredToday": "आज चीयर किया",
+    "challenge": "चुनौती दें",
+    "challengeSoonTitle": "साप्ताहिक चुनौतियाँ",
+    "challengeSoonMessage": "दूरी और काम के 1-बनाम-1 मुकाबले अगले अपडेट में आ रहे हैं।",
+    "stats": {
+      "header": "आँकड़े",
+      "level": "लेवल",
+      "xp": "कुल XP",
+      "streak": "स्ट्रीक",
+      "health": "स्वास्थ्य",
+      "goalsToday": "आज के लक्ष्य",
+      "distanceToday": "आज की दूरी",
+      "studyToday": "आज का काम",
+      "stepsToday": "आज के कदम"
+    }
+  },
+  "cheers": {
+    "sentBadge": "चीयर भेजा!",
+    "receivedTitle": "आपको चीयर मिला!",
+    "receivedSomeone": "एक दोस्त",
+    "receivedManySenders": "{{first}} और {{others}} अन्य",
+    "receivedHealth": "{{name}} ने आपका हौसला बढ़ाया! Lua को +{{health}}% स्वास्थ्य मिला।",
+    "receivedXp": "{{name}} ने आपका हौसला बढ़ाया! Lua को +{{xp}} XP मिला।",
+    "receivedBoth": "{{name}} ने आपका हौसला बढ़ाया! Lua को +{{health}}% स्वास्थ्य और +{{xp}} XP मिला।"
+  },
+  "challenges": {
+    "sectionTitle": "साप्ताहिक चुनौतियाँ ({{count}})",
+    "metricDistance": "दूरी",
+    "metricStudy": "काम के घंटे",
+    "pickPrompt": "7-दिन की चुनौती चुनें:",
+    "daysLeft": "{{count}} दिन बाकी",
+    "duelActive": "मुकाबला जारी",
+    "inviteSentShort": "भेजा गया",
+    "acceptDuel": "स्वीकार करें",
+    "sentTitle": "चुनौती भेजी गई!",
+    "sentMessage": "{{name}} को 7-दिन के {{metric}} मुकाबले का न्योता भेजा गया।",
+    "claimXp": "+{{xp}} XP लें",
+    "resultWon": "जीते",
+    "resultTied": "बराबरी",
+    "resultDone": "पूरा हुआ",
+    "wonTitle": "आप मुकाबला जीत गए!",
+    "tiedTitle": "मुकाबला बराबरी पर रहा!",
+    "finishedTitle": "मुकाबला पूरा हुआ!",
+    "rewardClaimed": "आपको +{{xp}} बोनस XP मिले।"
+  },
+  "sharedStreaks": {
+    "sectionTitle": "शेयर्ड स्ट्रीक ({{count}})",
+    "title": "शेयर्ड स्ट्रीक",
+    "activeLabel": "{{count}}-दिन की शेयर्ड स्ट्रीक",
+    "startHint": "साथ लक्ष्य पूरे करें · 1 फ़्रीज़/सप्ताह",
+    "start": "शुरू करें",
+    "inviteSent": "स्वीकृति का इंतज़ार",
+    "inviteIncoming": "शेयर्ड स्ट्रीक शुरू करना चाहते हैं",
+    "bothDoneToday": "आज दोनों ने पूरा किया!",
+    "waitingOnFriend": "आज {{name}} का इंतज़ार है",
+    "waitingOnYou": "इसे बचाने के लिए आज अपने लक्ष्य पूरे करें",
+    "nudge": "याद दिलाएँ",
+    "nudged": "भेजा गया",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "{{days}}-दिन की शेयर्ड स्ट्रीक!",
+    "rewardClaimed": "आपने और {{name}} ने साथ में मुकाम हासिल किया — +{{xp}} बोनस XP!"
   }
 }

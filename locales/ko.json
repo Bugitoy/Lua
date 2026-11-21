@@ -78,7 +78,8 @@
       "steps": "걸음",
       "miles": "마일",
       "goals": "목표",
-      "findingRoute": "도보 경로를 찾는 중…"
+      "findingRoute": "도보 경로를 찾는 중…",
+      "work": "작업"
     },
     "timer": {
       "nearby": "근처에 목표가 있어요",
@@ -95,6 +96,13 @@
       "minutes": "{{count}}분",
       "hoursMinutes": "{{hours}}시간 {{minutes}}분",
       "hours": "{{hours}}시간"
+    },
+    "friendPin": {
+      "arrivedAt": "{{time}} 도착",
+      "compare": "Lua 비교",
+      "reactionsTitle": "반응",
+      "reactionsAll": "전체",
+      "reactionsEmpty": "아직 반응이 없어요"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "집 주소 사용",
       "repeat": "반복",
       "addButton": "일정에 추가",
-      "saveButton": "변경 사항 저장"
+      "saveButton": "변경 사항 저장",
+      "privateLabel": "비공개 목표",
+      "privateHint": "친구 지도에 표시하지 않기"
     },
     "types": {
       "title": "목표 유형",
@@ -598,7 +608,11 @@
     "reportedMessage": "확인해 볼게요. {{name}}님을 차단할까요?",
     "reportLimitTitle": "신고가 너무 많아요",
     "reportLimitMessage": "오늘 보낼 수 있는 신고 수를 모두 사용했어요. 내일 다시 시도하세요.",
-    "reportOrBlock": "신고 또는 차단"
+    "reportOrBlock": "신고 또는 차단",
+    "mapArrivalsTitle": "지도 도착 핀",
+    "mapArrivalsLabel": "친구 지도에 목표 도착 공유",
+    "mapArrivalsSublabel": "오늘 도착한 장소에 내 Lua를 표시해요",
+    "mapArrivalsNote": "기본값은 꺼짐입니다. 비공개 목표나 집 반경 250m 이내는 공유되지 않아요."
   },
   "stats": {
     "calendar": {
@@ -664,7 +678,12 @@
       "youBadge": "나",
       "rank": "#{{rank}}",
       "seeFull": "전체 순위 보기",
-      "streakDays": "{{count}}일 연속"
+      "streakDays": "{{count}}일 연속",
+      "signInPrompt": "로그인해서 친구들과 기록을 비교해 보세요.",
+      "emptyFriends": "친구를 추가하고 리더보드 순위를 확인해 보세요.",
+      "addFriends": "친구 추가",
+      "loadError": "리더보드를 불러오지 못했어요.",
+      "retry": "다시 시도"
     },
     "time": {
       "typeTime": "{{type}} 시간",
@@ -969,7 +988,19 @@
     "trackingLabel": "화면이 꺼져도 추적",
     "trackingSublabel": "Lua가 닫혀 있어도 걸은 거리를 세고 목표 도착을 알아차려요",
     "trackingOnNote": "추적 중에는 휴대폰에 \"{{notice}}\" 알림이 표시돼요. Android에서 화면이 꺼진 상태로 추적하려면 필요해요.",
-    "trackingOffNote": "거리와 목표 도착은 Lua가 열려 있을 때만 기록되고, 목표 체크인은 보낼 수 없어요."
+    "trackingOffNote": "거리와 목표 도착은 Lua가 열려 있을 때만 기록되고, 목표 체크인은 보낼 수 없어요.",
+    "socialTitle": "친구 및 소셜",
+    "friendRequestsLabel": "친구 요청",
+    "friendRequestsSublabel": "누군가 친구 요청을 보냈을 때",
+    "friendAcceptedLabel": "수락된 요청",
+    "friendAcceptedSublabel": "누군가 요청이나 초대를 수락했을 때",
+    "cheersLabel": "응원",
+    "cheersSublabel": "친구가 나를 응원했을 때",
+    "challengesLabel": "챌린지",
+    "challengesSublabel": "친구가 챌린지를 보내거나 완료했을 때",
+    "sharedStreaksLabel": "공유 스트릭",
+    "sharedStreaksSublabel": "공유 스트릭이 끊길 위기일 때 알림",
+    "socialNote": "로그인된 Lua 계정이 필요합니다."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua가 걷기를 기록하고 있습니다",
@@ -992,5 +1023,79 @@
     "zoomInMap": "지도 확대",
     "zoomOutMap": "지도 축소",
     "clearSelectedLocation": "선택한 위치 지우기"
+  },
+  "push": {
+    "channelName": "친구 및 소셜"
+  },
+  "friendCard": {
+    "levelShort": "Lv.{{level}}",
+    "levelAndLook": "Lv.{{level}} · {{look}}",
+    "needsCheer": "응원이 필요해요",
+    "needsCheerShort": "회복",
+    "tapToCompare": "Lua를 탭해서 기록을 비교해 보세요",
+    "hideStats": "기록 숨기기",
+    "cheer": "응원하기",
+    "cheerToHeal": "응원해서 회복",
+    "cheeredToday": "오늘 응원함",
+    "challenge": "챌린지",
+    "challengeSoonTitle": "주간 챌린지",
+    "challengeSoonMessage": "거리 및 작업 시간 1:1 대결은 다음 업데이트에서 추가돼요.",
+    "stats": {
+      "header": "기록",
+      "level": "레벨",
+      "xp": "총 XP",
+      "streak": "스트릭",
+      "health": "체력",
+      "goalsToday": "오늘 목표",
+      "distanceToday": "오늘 거리",
+      "studyToday": "오늘 작업",
+      "stepsToday": "오늘 걸음 수"
+    }
+  },
+  "cheers": {
+    "sentBadge": "응원 완료!",
+    "receivedTitle": "응원을 받았어요!",
+    "receivedSomeone": "친구",
+    "receivedManySenders": "{{first}} 외 {{others}}명",
+    "receivedHealth": "{{name}}님이 응원했어요! Lua 체력이 +{{health}}% 회복됐어요.",
+    "receivedXp": "{{name}}님이 응원했어요! Lua가 +{{xp}} XP를 얻었어요.",
+    "receivedBoth": "{{name}}님이 응원했어요! 체력 +{{health}}% 회복 및 +{{xp}} XP를 얻었어요."
+  },
+  "challenges": {
+    "sectionTitle": "주간 챌린지 ({{count}})",
+    "metricDistance": "거리",
+    "metricStudy": "작업 시간",
+    "pickPrompt": "7일 대결 종목을 선택하세요:",
+    "daysLeft": "{{count}}일 남음",
+    "duelActive": "대결 진행 중",
+    "inviteSentShort": "초대함",
+    "acceptDuel": "수락",
+    "sentTitle": "챌린지를 보냈어요!",
+    "sentMessage": "{{name}}님을 7일 {{metric}} 대결에 초대했어요.",
+    "claimXp": "+{{xp}} XP 받기",
+    "resultWon": "승리",
+    "resultTied": "무승부",
+    "resultDone": "완료",
+    "wonTitle": "대결에서 승리했어요!",
+    "tiedTitle": "무승부예요!",
+    "finishedTitle": "대결이 끝났어요!",
+    "rewardClaimed": "보너스 +{{xp}} XP를 받았어요."
+  },
+  "sharedStreaks": {
+    "sectionTitle": "공유 스트릭 ({{count}})",
+    "title": "공유 스트릭",
+    "activeLabel": "{{count}}일 공유 스트릭",
+    "startHint": "함께 목표 달성 · 주 1회 보호",
+    "start": "시작",
+    "inviteSent": "수락 대기 중",
+    "inviteIncoming": "공유 스트릭을 시작하고 싶어해요",
+    "bothDoneToday": "오늘 둘 다 완료했어요!",
+    "waitingOnFriend": "오늘 {{name}}님을 기다리는 중",
+    "waitingOnYou": "오늘 목표를 완료해서 이어가세요",
+    "nudge": "알림 보내기",
+    "nudged": "보냄",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "{{days}}일 공유 스트릭 달성!",
+    "rewardClaimed": "{{name}}님과 함께 마일스톤을 달성했어요 — 보너스 +{{xp}} XP!"
   }
 }

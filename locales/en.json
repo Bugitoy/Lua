@@ -78,7 +78,8 @@
       "steps": "Steps",
       "miles": "Miles",
       "goals": "Goals",
-      "findingRoute": "Finding walking route…"
+      "findingRoute": "Finding walking route…",
+      "work": "Work"
     },
     "timer": {
       "nearby": "Goal nearby",
@@ -95,6 +96,13 @@
       "minutes": "{{count}} min",
       "hoursMinutes": "{{hours}} hr {{minutes}} min",
       "hours": "{{hours}} hr"
+    },
+    "friendPin": {
+      "arrivedAt": "Arrived at {{time}}",
+      "compare": "Compare Luas",
+      "reactionsTitle": "Reactions",
+      "reactionsAll": "All",
+      "reactionsEmpty": "No reactions yet"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "Use home address",
       "repeat": "Repeat",
       "addButton": "Add to schedule",
-      "saveButton": "Save changes"
+      "saveButton": "Save changes",
+      "privateLabel": "Private goal",
+      "privateHint": "Keep this goal off friends' map"
     },
     "types": {
       "title": "Goal types",
@@ -600,7 +610,11 @@
     "reportedMessage": "We'll look into it. Do you also want to block {{name}}?",
     "reportLimitTitle": "That's a lot of reports",
     "reportLimitMessage": "You've sent the most reports allowed today. Try again tomorrow.",
-    "reportOrBlock": "Report or block"
+    "reportOrBlock": "Report or block",
+    "mapArrivalsTitle": "Map arrivals",
+    "mapArrivalsLabel": "Share goal arrivals on friends' map",
+    "mapArrivalsSublabel": "Shows your Lua at places you reach today",
+    "mapArrivalsNote": "Off by default. Goals marked private or within 250 m of your home are never shared."
   },
   "stats": {
     "calendar": {
@@ -666,7 +680,12 @@
       "youBadge": "YOU",
       "rank": "#{{rank}}",
       "seeFull": "See full leaderboard",
-      "streakDays": "{{count}}-day streak"
+      "streakDays": "{{count}}-day streak",
+      "signInPrompt": "Sign in to compare stats with friends.",
+      "emptyFriends": "Add friends to see how you stack up on the leaderboard.",
+      "addFriends": "Add friends",
+      "loadError": "Couldn't load the leaderboard.",
+      "retry": "Try again"
     },
     "time": {
       "typeTime": "{{type}} time",
@@ -971,7 +990,19 @@
     "trackingLabel": "Track with screen off",
     "trackingSublabel": "Counts your walk and notices when you reach goals while Lua is closed",
     "trackingOnNote": "While it runs, your phone shows a \"{{notice}}\" notice. Android needs it to track with the screen off.",
-    "trackingOffNote": "Your distance and goal arrivals only count while Lua is open, and goal check-ins can't be sent."
+    "trackingOffNote": "Your distance and goal arrivals only count while Lua is open, and goal check-ins can't be sent.",
+    "socialTitle": "Friends & Social",
+    "friendRequestsLabel": "Friend requests",
+    "friendRequestsSublabel": "When someone sends you a friend request",
+    "friendAcceptedLabel": "Accepted requests",
+    "friendAcceptedSublabel": "When someone accepts your request or invite",
+    "cheersLabel": "Cheers",
+    "cheersSublabel": "When a friend cheers you on",
+    "challengesLabel": "Challenges",
+    "challengesSublabel": "When a friend challenges you or finishes one",
+    "sharedStreaksLabel": "Shared streaks",
+    "sharedStreaksSublabel": "Warnings when a shared streak is about to break",
+    "socialNote": "Requires a signed-in Lua account."
   },
   "backgroundTracking": {
     "notificationTitle": "Lua is tracking your walk",
@@ -994,5 +1025,79 @@
     "zoomInMap": "Zoom in map",
     "zoomOutMap": "Zoom out map",
     "clearSelectedLocation": "Clear selected location"
+  },
+  "push": {
+    "channelName": "Friends & Social"
+  },
+  "friendCard": {
+    "levelShort": "Lv. {{level}}",
+    "levelAndLook": "Lv. {{level}} · {{look}}",
+    "needsCheer": "Needs a cheer",
+    "needsCheerShort": "Heal",
+    "tapToCompare": "Tap either Lua to compare stats",
+    "hideStats": "Hide stats",
+    "cheer": "Cheer",
+    "cheerToHeal": "Cheer to heal",
+    "cheeredToday": "Cheered today",
+    "challenge": "Challenge",
+    "challengeSoonTitle": "Weekly challenges",
+    "challengeSoonMessage": "1-on-1 distance and work duels are coming in the next update.",
+    "stats": {
+      "header": "Stats",
+      "level": "Level",
+      "xp": "Total XP",
+      "streak": "Streak",
+      "health": "Health",
+      "goalsToday": "Goals today",
+      "distanceToday": "Distance today",
+      "studyToday": "Work today",
+      "stepsToday": "Steps today"
+    }
+  },
+  "cheers": {
+    "sentBadge": "Cheered!",
+    "receivedTitle": "You got a cheer!",
+    "receivedSomeone": "A friend",
+    "receivedManySenders": "{{first}} and {{others}} more",
+    "receivedHealth": "{{name}} cheered you on! Lua healed +{{health}}% health.",
+    "receivedXp": "{{name}} cheered you on! Lua is at full health and gained +{{xp}} XP.",
+    "receivedBoth": "{{name}} cheered you on! Lua healed +{{health}}% health and gained +{{xp}} XP."
+  },
+  "challenges": {
+    "sectionTitle": "Weekly Challenges ({{count}})",
+    "metricDistance": "Distance",
+    "metricStudy": "Work hours",
+    "pickPrompt": "Pick a 7-day duel:",
+    "daysLeft": "{{count}}d left",
+    "duelActive": "Duel active",
+    "inviteSentShort": "Invited",
+    "acceptDuel": "Accept duel",
+    "sentTitle": "Challenge sent!",
+    "sentMessage": "{{name}} was invited to a 7-day {{metric}} duel.",
+    "claimXp": "Claim +{{xp}} XP",
+    "resultWon": "Won",
+    "resultTied": "Tied",
+    "resultDone": "Finished",
+    "wonTitle": "You won the duel!",
+    "tiedTitle": "It's a tie!",
+    "finishedTitle": "Duel complete!",
+    "rewardClaimed": "You earned +{{xp}} bonus XP."
+  },
+  "sharedStreaks": {
+    "sectionTitle": "Shared Streaks ({{count}})",
+    "title": "Shared streak",
+    "activeLabel": "{{count}}-day shared streak",
+    "startHint": "Finish goals together · 1 freeze/wk",
+    "start": "Start",
+    "inviteSent": "Waiting for them to accept",
+    "inviteIncoming": "Wants to start a shared streak",
+    "bothDoneToday": "Both finished today!",
+    "waitingOnFriend": "Waiting on {{name}} today",
+    "waitingOnYou": "Finish your goals today to keep it alive",
+    "nudge": "Nudge",
+    "nudged": "Nudged",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "{{days}}-day shared streak!",
+    "rewardClaimed": "You and {{name}} hit a milestone together — +{{xp}} bonus XP!"
   }
 }

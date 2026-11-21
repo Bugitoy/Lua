@@ -78,7 +78,8 @@
       "steps": "步数",
       "miles": "英里",
       "goals": "目标",
-      "findingRoute": "正在查找步行路线…"
+      "findingRoute": "正在查找步行路线…",
+      "work": "工作"
     },
     "timer": {
       "nearby": "附近有目标",
@@ -95,6 +96,13 @@
       "minutes": "{{count}} 分钟",
       "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
       "hours": "{{hours}} 小时"
+    },
+    "friendPin": {
+      "arrivedAt": "{{time}} 到达",
+      "compare": "对比 Lua",
+      "reactionsTitle": "互动回应",
+      "reactionsAll": "全部",
+      "reactionsEmpty": "还没有互动回应"
     }
   },
   "schedule": {
@@ -145,7 +153,9 @@
       "useHome": "使用家庭住址",
       "repeat": "重复",
       "addButton": "添加到日程",
-      "saveButton": "保存更改"
+      "saveButton": "保存更改",
+      "privateLabel": "私密目标",
+      "privateHint": "不在好友地图上显示此目标"
     },
     "types": {
       "title": "目标类型",
@@ -598,7 +608,11 @@
     "reportedMessage": "我们会进行核查。你也想屏蔽 {{name}} 吗?",
     "reportLimitTitle": "举报次数过多",
     "reportLimitMessage": "你今天的举报次数已达上限。请明天再试。",
-    "reportOrBlock": "举报或屏蔽"
+    "reportOrBlock": "举报或屏蔽",
+    "mapArrivalsTitle": "地图到达标记",
+    "mapArrivalsLabel": "在好友地图上分享目标到达",
+    "mapArrivalsSublabel": "在今天到达的地点显示你的 Lua",
+    "mapArrivalsNote": "默认关闭。设为私密的目标或距离家 250 米以内的地点绝不会分享。"
   },
   "stats": {
     "calendar": {
@@ -664,7 +678,12 @@
       "youBadge": "你",
       "rank": "#{{rank}}",
       "seeFull": "查看完整排行榜",
-      "streakDays": "连续 {{count}} 天"
+      "streakDays": "连续 {{count}} 天",
+      "signInPrompt": "登录以与好友比较数据。",
+      "emptyFriends": "添加好友，在排行榜上一较高下。",
+      "addFriends": "添加好友",
+      "loadError": "无法加载排行榜。",
+      "retry": "重试"
     },
     "time": {
       "typeTime": "{{type}}时间",
@@ -969,7 +988,19 @@
     "trackingLabel": "息屏时追踪",
     "trackingSublabel": "在 Lua 关闭时也记录步行距离并发现你到达目标",
     "trackingOnNote": "运行时,手机会显示“{{notice}}”通知。Android 需要它才能在息屏时追踪。",
-    "trackingOffNote": "距离和到达目标只会在 Lua 打开时记录,也无法发送目标签到。"
+    "trackingOffNote": "距离和到达目标只会在 Lua 打开时记录,也无法发送目标签到。",
+    "socialTitle": "好友与社交",
+    "friendRequestsLabel": "好友请求",
+    "friendRequestsSublabel": "有人向你发送好友请求时",
+    "friendAcceptedLabel": "已接受的请求",
+    "friendAcceptedSublabel": "有人接受你的请求或邀请时",
+    "cheersLabel": "加油打气",
+    "cheersSublabel": "好友为你加油时",
+    "challengesLabel": "挑战",
+    "challengesSublabel": "好友发起或完成挑战时",
+    "sharedStreaksLabel": "共同连胜",
+    "sharedStreaksSublabel": "共同连胜即将中断时的提醒",
+    "socialNote": "需要已登录的 Lua 账号。"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua 正在记录你的步行",
@@ -992,5 +1023,79 @@
     "zoomInMap": "放大地图",
     "zoomOutMap": "缩小地图",
     "clearSelectedLocation": "清除所选位置"
+  },
+  "push": {
+    "channelName": "好友与社交"
+  },
+  "friendCard": {
+    "levelShort": "Lv.{{level}}",
+    "levelAndLook": "Lv.{{level}} · {{look}}",
+    "needsCheer": "需要加油",
+    "needsCheerShort": "治疗",
+    "tapToCompare": "点击任意 Lua 对比数据",
+    "hideStats": "收起数据",
+    "cheer": "加油",
+    "cheerToHeal": "加油治疗",
+    "cheeredToday": "今天已加油",
+    "challenge": "挑战",
+    "challengeSoonTitle": "每周挑战",
+    "challengeSoonMessage": "1对1 距离与工作时长对决将在下次更新中上线。",
+    "stats": {
+      "header": "数据",
+      "level": "等级",
+      "xp": "总 XP",
+      "streak": "连胜",
+      "health": "健康",
+      "goalsToday": "今日目标",
+      "distanceToday": "今日距离",
+      "studyToday": "今日工作",
+      "stepsToday": "今日步数"
+    }
+  },
+  "cheers": {
+    "sentBadge": "已加油！",
+    "receivedTitle": "收到加油啦！",
+    "receivedSomeone": "一位好友",
+    "receivedManySenders": "{{first}}等{{others}}人",
+    "receivedHealth": "{{name}}为你加油！Lua 恢复了 +{{health}}% 健康。",
+    "receivedXp": "{{name}}为你加油！Lua 满血并获得 +{{xp}} XP。",
+    "receivedBoth": "{{name}}为你加油！Lua 恢复了 +{{health}}% 健康并获得 +{{xp}} XP。"
+  },
+  "challenges": {
+    "sectionTitle": "每周挑战 ({{count}})",
+    "metricDistance": "距离",
+    "metricStudy": "工作时长",
+    "pickPrompt": "选择 7 天对决项目：",
+    "daysLeft": "剩余 {{count}} 天",
+    "duelActive": "对决中",
+    "inviteSentShort": "已邀请",
+    "acceptDuel": "接受对决",
+    "sentTitle": "挑战已发送！",
+    "sentMessage": "已邀请 {{name}} 进行 7 天{{metric}}对决。",
+    "claimXp": "领取 +{{xp}} XP",
+    "resultWon": "获胜",
+    "resultTied": "平局",
+    "resultDone": "已结束",
+    "wonTitle": "你赢得了挑战！",
+    "tiedTitle": "平局！",
+    "finishedTitle": "挑战结束！",
+    "rewardClaimed": "你获得了 +{{xp}} 奖励 XP。"
+  },
+  "sharedStreaks": {
+    "sectionTitle": "共同连胜 ({{count}})",
+    "title": "共同连胜",
+    "activeLabel": "{{count}} 天共同连胜",
+    "startHint": "每日共同完成 · 每周1次保护",
+    "start": "开始",
+    "inviteSent": "等待对方接受",
+    "inviteIncoming": "想和你开启共同连胜",
+    "bothDoneToday": "今天双方都已完成！",
+    "waitingOnFriend": "今天在等 {{name}} 完成",
+    "waitingOnYou": "今天完成目标以保住连胜",
+    "nudge": "提醒",
+    "nudged": "已提醒",
+    "claimXp": "+{{xp}} XP",
+    "rewardTitle": "{{days}} 天共同连胜！",
+    "rewardClaimed": "你和 {{name}} 一起达成里程碑 — 获得 +{{xp}} 奖励 XP！"
   }
 }
