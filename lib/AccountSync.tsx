@@ -1,10 +1,16 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { AppState } from "react-native";
 
 import { useAccount } from "@/lib/account";
+import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook } from "@/lib/avatarLook";
+import { claimIncomingCheers } from "@/lib/cheers";
 import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory";
+import { refreshFriends } from "@/lib/friends";
 import { useGameStatsSelector } from "@/lib/gameStats";
+import i18n from "@/lib/i18n";
+import { startPushNotifications, usePushNotificationNavigation } from "@/lib/pushNotifications";
 import { useScheduleLoaded } from "@/lib/scheduleStore";
 import { supabase } from "@/lib/supabase";
 import { useTodayRecord } from "@/lib/todayRecord";
@@ -83,7 +89,7 @@ function makeSender<T>(send: (payload: T) => Promise<boolean>) {
   };
 }
 
-type ProfilePayload = { userId: string; xp: number; streak: number; look: object };
+type ProfilePayload = { userId: string; xp: number; streak: number; health_ratio: number; look: object };
 
 const queueProfile = makeSender<ProfilePayload>(async ({ userId, ...fields }) => {
   if (!supabase) return false;
@@ -97,6 +103,9 @@ const queueToday = makeSender<ReturnType<typeof statsRow>>(async (row) => {
   return !error;
 });
 
+/** Minimum interval between automatic cheer claim checks. */
+const CHEER_CHECK_COOLDOWN_MS = 15_000;
+
 export function AccountSync() {
   const { status, userId } = useAccount();
   const xpLoaded = useXpLoaded();
@@ -104,11 +113,72 @@ export function AccountSync() {
   const xp = useStatsXp();
   const look = useMyLook();
   const streak = useGameStatsSelector((s) => s.goalStreak);
+  const healthRatio = useGameStatsSelector((s) => s.healthRatio);
   const today = useTodayRecord();
+  const lastCheerCheckRef = useRef(0);
+
+  const onOpenFriendsFromPush = useCallback(() => {
+    void refreshFriends();
+  }, []);
+
+  useEffect(() => {
+    startPushNotifications();
+  }, []);
+
+  usePushNotificationNavigation(onOpenFriendsFromPush);
 
   // Nothing is sent until the phone's own data has loaded, so zeros never overwrite real numbers.
   const ready = status === "signedIn" && userId !== null && xpLoaded && scheduleLoaded;
   const activeUser = ready ? userId : null;
+
+  const checkIncomingCheers = useCallback(() => {
+    if (!activeUser) return;
+    const now = Date.now();
+    if (now - lastCheerCheckRef.current < CHEER_CHECK_COOLDOWN_MS) return;
+    lastCheerCheckRef.current = now;
+    void claimIncomingCheers().then((result) => {
+      if (!result || result.count === 0) return;
+      const who =
+        result.senderNames.length === 1
+          ? result.senderNames[0]
+          : result.senderNames.length > 1
+            ? i18n.t("cheers.receivedManySenders", {
+                first: result.senderNames[0],
+                others: result.senderNames.length - 1,
+              })
+            : i18n.t("cheers.receivedSomeone");
+      let message: string;
+      if (result.healthPercentGained > 0 && result.xpGained > 0) {
+        message = i18n.t("cheers.receivedBoth", {
+          name: who,
+          health: result.healthPercentGained,
+          xp: result.xpGained,
+        });
+      } else if (result.healthPercentGained > 0) {
+        message = i18n.t("cheers.receivedHealth", { name: who, health: result.healthPercentGained });
+      } else {
+        message = i18n.t("cheers.receivedXp", { name: who, xp: result.xpGained });
+      }
+      showAppNotice(
+        {
+          icon: "heart",
+          tone: "primary",
+          title: i18n.t("cheers.receivedTitle", { count: result.count }),
+          message,
+        },
+        i18n.t("common.ok"),
+      );
+    });
+  }, [activeUser]);
+
+  useEffect(() => {
+    if (!activeUser) return;
+    checkIncomingCheers();
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") checkIncomingCheers();
+    });
+    return () => sub.remove();
+  }, [activeUser, checkIncomingCheers]);
 
   useEffect(() => {
     if (!activeUser) return;
@@ -117,9 +187,16 @@ export function AccountSync() {
 
   useEffect(() => {
     if (!activeUser) return;
-    const payload = { userId: activeUser, xp: Math.max(0, Math.round(xp)), streak, look };
+    const clampedHealth = Math.round(Math.min(1, Math.max(0, healthRatio)) * 1000) / 1000;
+    const payload = {
+      userId: activeUser,
+      xp: Math.max(0, Math.round(xp)),
+      streak,
+      health_ratio: clampedHealth,
+      look,
+    };
     queueProfile(JSON.stringify(payload), payload);
-  }, [activeUser, xp, streak, look]);
+  }, [activeUser, xp, streak, healthRatio, look]);
 
   useEffect(() => {
     if (!activeUser) return;

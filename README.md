@@ -46,6 +46,16 @@ The app runs fully on the phone. Everything is saved locally with AsyncStorage. 
    - Put the site's host in `.env` as `EXPO_PUBLIC_INVITE_HOST` (for example `lua-friends.vercel.app`) and rebuild the app. Sharing a friend code then includes the link, and QR codes hold it.
    - Android only opens these links in Lua if the signing key's SHA-256 fingerprint is listed in [web/.well-known/assetlinks.json](web/.well-known/assetlinks.json). It has the debug key; add the release key (and Google Play's app signing key) before publishing.
 
+6. Push notifications (Firebase + Expo). Remote pushes (friend requests, accepted requests, cheers, challenges, and shared streak warnings) use Expo Push Tokens stored in `public.push_tokens` and delivered by [supabase/functions/send-push](supabase/functions/send-push/index.ts). To enable Android push:
+   - In Firebase Console, create a project (or reuse one), add an **Android app** with package name `com.anonymous.Lua`, and download `google-services.json` into the repo root (and run `npx expo prebuild --platform android`, or also copy it to `android/app/google-services.json`).
+   - In Firebase Console → **Project settings → Service accounts**, click **Generate new private key** to download the FCM v1 service account JSON.
+   - Link an Expo project (`npx eas init` or grab the project UUID from expo.dev), put it in `.env` as `EXPO_PUBLIC_EAS_PROJECT_ID`, and upload the Firebase service account JSON in Expo Dashboard (**Project → Credentials → Android → FCM V1 service account key**).
+   - Push the database migration and deploy the Edge Function:
+     - `npx supabase db push --remote`
+     - `npx supabase functions deploy send-push --no-verify-jwt`
+     - Optional Edge Function secrets: `EXPO_ACCESS_TOKEN` (if Expo push security is enabled) and `PUSH_WEBHOOK_SECRET` (for server/cron callers like shared-streak reminders).
+   - Rebuild the native Android app: `npx expo run:android`.
+
 ## Running
 
 Lua needs a development build. Maps, Skia, background location and the step counter use native code, so Expo Go isn't enough.

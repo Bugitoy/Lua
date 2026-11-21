@@ -19,12 +19,27 @@ const inviteIntentFilters = inviteHost
     ]
   : [];
 
+// Firebase Android push config: drop google-services.json in the repo root (or
+// point GOOGLE_SERVICES_JSON at it) before running `expo prebuild` / `expo run:android`.
+const googleServicesCandidate = (process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json").trim();
+const googleServicesFile = fs.existsSync(path.resolve(__dirname, googleServicesCandidate))
+  ? googleServicesCandidate
+  : undefined;
+
+// Expo / EAS project ID used by `Notifications.getExpoPushTokenAsync`.
+const easProjectId = (process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "").trim();
+
 /** @type {import('expo/config').ExpoConfig} */
 module.exports = {
   expo: {
     ...appJson.expo,
+    extra: {
+      ...(appJson.expo.extra ?? {}),
+      ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
+    },
     android: {
       ...appJson.expo.android,
+      ...(googleServicesFile ? { googleServicesFile } : {}),
       intentFilters: [...(appJson.expo.android.intentFilters ?? []), ...inviteIntentFilters],
       config: {
         googleMaps: {

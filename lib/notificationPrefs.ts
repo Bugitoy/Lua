@@ -17,7 +17,14 @@ import { useSyncExternalStore } from "react";
 export const NOTIFICATIONS_ENABLED_KEY = "notificationsEnabled";
 const PREFS_KEY = "notificationPrefs";
 
-export type NotificationKind = "checkIns" | "eveningReminder";
+export type NotificationKind =
+  | "checkIns"
+  | "eveningReminder"
+  | "friendRequests"
+  | "friendAccepted"
+  | "cheers"
+  | "challenges"
+  | "sharedStreaks";
 
 export type NotificationPrefs = Record<NotificationKind, boolean> & {
   screenOffTracking: boolean;
@@ -26,6 +33,11 @@ export type NotificationPrefs = Record<NotificationKind, boolean> & {
 const DEFAULT_PREFS: NotificationPrefs = {
   checkIns: true,
   eveningReminder: true,
+  friendRequests: true,
+  friendAccepted: true,
+  cheers: true,
+  challenges: true,
+  sharedStreaks: true,
   screenOffTracking: true,
 };
 
@@ -37,7 +49,16 @@ const listeners = new Set<() => void>();
 function sanitize(raw: unknown): NotificationPrefs {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const flag = (key: keyof NotificationPrefs) => (typeof r[key] === "boolean" ? (r[key] as boolean) : DEFAULT_PREFS[key]);
-  return { checkIns: flag("checkIns"), eveningReminder: flag("eveningReminder"), screenOffTracking: flag("screenOffTracking") };
+  return {
+    checkIns: flag("checkIns"),
+    eveningReminder: flag("eveningReminder"),
+    friendRequests: flag("friendRequests"),
+    friendAccepted: flag("friendAccepted"),
+    cheers: flag("cheers"),
+    challenges: flag("challenges"),
+    sharedStreaks: flag("sharedStreaks"),
+    screenOffTracking: flag("screenOffTracking"),
+  };
 }
 
 /** The saved settings, loaded once. Safe to call from background tasks before the app has started. */

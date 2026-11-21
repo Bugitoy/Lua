@@ -236,11 +236,15 @@ let startPromise: Promise<void> | null = null;
 export function startGoalNotifications(): Promise<void> {
   if (startPromise) return startPromise;
   startPromise = (async () => {
-    // Check-ins are only sent while Lua is off screen; the reminder shows either way.
+    // Local check-ins are suppressed while Lua is open (the user can tick goals
+    // off on the Schedule); the evening reminder and all remote/test pushes show.
     Notifications.setNotificationHandler({
       handleNotification: async (notification) => {
-        const show = (notification.request.content.data as { kind?: unknown } | null)?.kind === "nudge";
-        return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: false, shouldSetBadge: false };
+        const kind = (notification.request.content.data as { kind?: unknown } | null)?.kind;
+        const isCheckIn = kind === "checkIn";
+        const show = !isCheckIn;
+        const playSound = show && kind !== "nudge";
+        return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: playSound, shouldSetBadge: false };
       },
     });
     Notifications.addNotificationResponseReceivedListener((response) => {

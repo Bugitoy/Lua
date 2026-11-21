@@ -59,6 +59,15 @@ let started = false;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
+const beforeSignOutHooks = new Set<() => Promise<void>>();
+
+/** Registers cleanup (e.g. removing this phone's push token) to run before the session is cleared. */
+export function registerBeforeSignOut(hook: () => Promise<void>): () => void {
+  beforeSignOutHooks.add(hook);
+  return () => {
+    beforeSignOutHooks.delete(hook);
+  };
+}
 
 function set(next: Partial<AccountState>) {
   state = { ...state, ...next };
@@ -226,6 +235,7 @@ export async function signIn(email: string, password: string): Promise<AccountRe
 /** Signs out on this phone. Everything saved on the phone stays. */
 export async function signOut(): Promise<void> {
   if (!supabase) return;
+  await Promise.all([...beforeSignOutHooks].map((hook) => hook().catch(() => {})));
   // "local" signs out this phone only, and works offline.
   await supabase.auth.signOut({ scope: "local" }).catch(() => {});
   set(SIGNED_OUT);

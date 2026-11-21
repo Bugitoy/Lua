@@ -43,5 +43,8 @@ app-example
 /ios
 /android
 
+# Firebase Android push config (download per environment from Firebase Console)
+google-services.json
+
 # Supabase CLI cache (linked project, CLI version)
 supabase/.temp/

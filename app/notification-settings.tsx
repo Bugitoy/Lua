@@ -19,6 +19,7 @@ import {
   useNotificationPrefs,
   type NotificationPrefs,
 } from "@/lib/notificationPrefs";
+import { applyPushNotificationSettings } from "@/lib/pushNotifications";
 
 const CARD_SHADOW = {
   shadowColor: "#000",
@@ -138,6 +139,7 @@ export default function NotificationSettingsScreen() {
           await setNotificationChoice(false);
           await Notifications.cancelAllScheduledNotificationsAsync();
           applyNotificationSettings();
+          applyPushNotificationSettings();
         } catch {
           failed(t("notifications.errorDisabling"));
         }
@@ -174,6 +176,7 @@ export default function NotificationSettingsScreen() {
         setAllowed(true);
         await setNotificationChoice(true);
         applyNotificationSettings();
+        applyPushNotificationSettings();
       } catch {
         failed(t("notifications.errorEnabling"));
       }
@@ -186,6 +189,7 @@ export default function NotificationSettingsScreen() {
       try {
         await setNotificationPref(key, value);
         applyNotificationSettings();
+        applyPushNotificationSettings();
       } catch {
         failed(t(value ? "notifications.errorEnabling" : "notifications.errorDisabling"));
       }
@@ -250,6 +254,55 @@ export default function NotificationSettingsScreen() {
           />
         </Card>
         <Note>{t("notificationSettings.goalsNote")}</Note>
+
+        <SectionTitle>{t("notificationSettings.socialTitle")}</SectionTitle>
+        <Card>
+          <ToggleRow
+            icon="person-add-outline"
+            label={t("notificationSettings.friendRequestsLabel")}
+            sublabel={t("notificationSettings.friendRequestsSublabel")}
+            value={prefs.friendRequests}
+            onChange={(v) => void onToggle("friendRequests", v)}
+            disabled={kindsDisabled}
+          />
+          <Divider />
+          <ToggleRow
+            icon="people-outline"
+            label={t("notificationSettings.friendAcceptedLabel")}
+            sublabel={t("notificationSettings.friendAcceptedSublabel")}
+            value={prefs.friendAccepted}
+            onChange={(v) => void onToggle("friendAccepted", v)}
+            disabled={kindsDisabled}
+          />
+          <Divider />
+          <ToggleRow
+            icon="sparkles-outline"
+            label={t("notificationSettings.cheersLabel")}
+            sublabel={t("notificationSettings.cheersSublabel")}
+            value={prefs.cheers}
+            onChange={(v) => void onToggle("cheers", v)}
+            disabled={kindsDisabled}
+          />
+          <Divider />
+          <ToggleRow
+            icon="trophy-outline"
+            label={t("notificationSettings.challengesLabel")}
+            sublabel={t("notificationSettings.challengesSublabel")}
+            value={prefs.challenges}
+            onChange={(v) => void onToggle("challenges", v)}
+            disabled={kindsDisabled}
+          />
+          <Divider />
+          <ToggleRow
+            icon="flame-outline"
+            label={t("notificationSettings.sharedStreaksLabel")}
+            sublabel={t("notificationSettings.sharedStreaksSublabel")}
+            value={prefs.sharedStreaks}
+            onChange={(v) => void onToggle("sharedStreaks", v)}
+            disabled={kindsDisabled}
+          />
+        </Card>
+        <Note>{t("notificationSettings.socialNote")}</Note>
 
         <SectionTitle>{t("notificationSettings.trackingTitle")}</SectionTitle>
         <Card>
