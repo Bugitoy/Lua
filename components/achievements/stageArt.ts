@@ -76,8 +76,10 @@ export function makeStageModel(
   skin: PaletteSkinId,
   costume: CostumeId | null,
   dpr: number,
+  pixelScale?: number,
 ): StageModel {
-  const P = Math.max(4, Math.floor(height / 30));
+  // Size art pixels from the column width so trimming headroom above Lua doesn't shrink the sprite.
+  const P = pixelScale ?? Math.max(4, Math.floor((width * 0.92) / 30));
   const s = Math.max(1, Math.round(P * dpr));
   const art = costume ? COSTUME_ART[costume] : null;
   // A costume's palette recolours Lua too (the robot); otherwise the palette skin does.
@@ -113,7 +115,7 @@ export function makeStageModel(
     H: height,
     P,
     dpr,
-    groundY: height * 0.88,
+    groundY: height * 0.91,
     head: makeLayer(HEAD, s, pal, palKey),
     body: makeLayer(BODY, s, pal, palKey),
     handL: makeLayer(HAND_L, s, pal, palKey),

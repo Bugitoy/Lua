@@ -36,6 +36,9 @@ import {
 } from "@/constants/luaSprites";
 import type { Equipped } from "@/lib/achievementsStore";
 
+/** Stage height as a fraction of its width, keeping the avatar snug beneath the XP bar. */
+export const STAGE_HEIGHT_RATIO = 0.75;
+
 const TOAST_MS = 2600;
 /** The prototype's frame-to-frame cap on elapsed time, in seconds. */
 const MAX_FRAME_STEP_S = 0.05;
@@ -88,7 +91,7 @@ function LuaAvatarStageImpl({
   accessibilityLabel,
   accessibilityHint,
 }: LuaAvatarStageProps) {
-  const height = Math.round(width * 0.92);
+  const height = Math.round(width * STAGE_HEIGHT_RATIO);
   const dpr = PixelRatio.get();
   const model = useMemo(
     () => makeStageModel(width, height, skin, costume, dpr),

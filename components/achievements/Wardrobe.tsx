@@ -1,5 +1,6 @@
+import { Ionicons } from "@expo/vector-icons";
 import type { SkImage } from "@shopify/react-native-skia";
-import { memo, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
@@ -26,6 +27,8 @@ const COLUMNS = 3;
 const GAP = 10;
 const CARD_PADDING = 14;
 const LOCKED_ICON_OPACITY = 0.45;
+
+type WardrobeTab = "wardrobe" | "skins";
 
 type WardrobeProps = {
   width: number;
@@ -60,6 +63,11 @@ function WardrobeImpl({
 }: WardrobeProps) {
   const { t } = useTranslation();
   const locale = getAppLocale();
+  const [openTab, setOpenTab] = useState<WardrobeTab | null>(null);
+  const toggleTab = (tab: WardrobeTab) => {
+    setOpenTab((current) => (current === tab ? null : tab));
+  };
+
   const tileWidth = Math.floor((width - 2 * CARD_PADDING - (COLUMNS - 1) * GAP) / COLUMNS);
   const iconWidth = Math.min(52, Math.round(tileWidth * 0.48));
   const itemBoxWidth = tileWidth - 12;
@@ -68,153 +76,190 @@ function WardrobeImpl({
   const ownedCostumesInOrder = COSTUMES.map((c) => c.id).filter((id) => ownedCostumes.includes(id));
 
   return (
-    <View className="mb-4 pb-3.5 pt-4" style={[CARD_STYLE, { paddingHorizontal: CARD_PADDING }]}>
-      <SectionHeader
-        title={t("achievements.wardrobe.title")}
-        hint={t("achievements.wardrobe.hint")}
-      />
-
-      <View className="flex-row flex-wrap" style={{ gap: GAP }}>
-        {ITEMS.map((item) => {
-          const owned = item.unlockXp <= unlockedXp;
-          const wearing = owned && equipped[item.slot] === item.id;
-          const underCostume = wearing && costume !== null;
-          const name = t(`achievements.items.${item.id}`);
-          const xpText = formatXp(item.unlockXp, locale);
-          const status = !owned
-            ? t("achievements.wardrobe.locked", { xp: xpText })
-            : underCostume
-              ? t("achievements.wardrobe.underCostume")
-              : wearing
-                ? t("achievements.wardrobe.wearing")
-                : t("achievements.wardrobe.tapToWear");
-          const a11yLabel = !owned
-            ? t("achievements.a11y.itemLocked", { item: name, xp: xpText })
-            : underCostume
-              ? t("achievements.a11y.itemUnderCostume", { item: name })
-              : wearing
-                ? t("achievements.a11y.itemWearing", { item: name })
-                : t("achievements.a11y.itemOwned", { item: name });
-
-          return (
-            <Tile
-              key={item.id}
-              width={tileWidth}
-              active={wearing && !underCostume}
-              onPress={() => onPressItem(item.id)}
-              accessibilityLabel={a11yLabel}
-              selected={wearing && !underCostume}
-            >
-              <FittedIcon
-                image={owned ? icons : iconsLocked}
-                cell={ICON_CELLS[item.id]}
-                bounds={ICON_BOUNDS[item.id]}
-                boxWidth={itemBoxWidth}
-                boxHeight={itemBoxHeight}
-                maxUnit={itemBoxWidth / 12}
-                opacity={owned ? 1 : LOCKED_ICON_OPACITY}
-              />
-              <TileLabel name={name} status={status} active={wearing && !underCostume} />
-            </Tile>
-          );
-        })}
+    <View
+      className={openTab ? "mb-4 pb-3.5 pt-3" : "mb-4 py-3"}
+      style={[CARD_STYLE, { paddingHorizontal: CARD_PADDING }]}
+    >
+      <View
+        className="flex-row items-center rounded-xl bg-white p-1"
+        style={{ borderWidth: 1.5, borderColor: ACH.border }}
+      >
+        <TabButton
+          label={t("achievements.wardrobe.title")}
+          open={openTab === "wardrobe"}
+          onPress={() => toggleTab("wardrobe")}
+        />
+        <View className="mx-1 h-5 w-px" style={{ backgroundColor: ACH.border }} />
+        <TabButton
+          label={t("achievements.wardrobe.skinsTitle")}
+          open={openTab === "skins"}
+          onPress={() => toggleTab("skins")}
+        />
       </View>
 
-      <SectionHeader
-        title={t("achievements.wardrobe.skinsTitle")}
-        hint={t("achievements.wardrobe.skinsHint")}
-        className="mb-3 mt-5"
-      />
+      {openTab === "wardrobe" ? (
+        <View className="mt-3">
+          <Text
+            className="mb-2.5 text-center text-xs"
+            style={{ fontFamily: Pixelify.medium, color: ACH.textSecondary }}
+          >
+            {t("achievements.wardrobe.hint")}
+          </Text>
+          <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+            {ITEMS.map((item) => {
+              const owned = item.unlockXp <= unlockedXp;
+              const wearing = owned && equipped[item.slot] === item.id;
+              const underCostume = wearing && costume !== null;
+              const name = t(`achievements.items.${item.id}`);
+              const xpText = formatXp(item.unlockXp, locale);
+              const status = !owned
+                ? t("achievements.wardrobe.locked", { xp: xpText })
+                : underCostume
+                  ? t("achievements.wardrobe.underCostume")
+                  : wearing
+                    ? t("achievements.wardrobe.wearing")
+                    : t("achievements.wardrobe.tapToWear");
+              const a11yLabel = !owned
+                ? t("achievements.a11y.itemLocked", { item: name, xp: xpText })
+                : underCostume
+                  ? t("achievements.a11y.itemUnderCostume", { item: name })
+                  : wearing
+                    ? t("achievements.a11y.itemWearing", { item: name })
+                    : t("achievements.a11y.itemOwned", { item: name });
 
-      <View className="flex-row flex-wrap" style={{ gap: GAP }}>
-        {PALETTE_SKINS.map((palette) => {
-          const owned = palette.unlockXp <= unlockedXp;
-          const using = owned && costume === null && skin === palette.id;
-          const name = t(`achievements.skins.${palette.id}`);
-          const xpText = formatXp(palette.unlockXp, locale);
-          const status = !owned
-            ? t("achievements.wardrobe.locked", { xp: xpText })
-            : using
-              ? t("achievements.wardrobe.using")
-              : t("achievements.wardrobe.tapToUse");
-          const a11yLabel = !owned
-            ? t("achievements.a11y.skinLocked", { skin: name, xp: xpText })
-            : using
-              ? t("achievements.a11y.skinUsing", { skin: name })
-              : t("achievements.a11y.skinOwned", { skin: name });
-          const cells = SKIN_ICON_CELLS[palette.id];
+              return (
+                <Tile
+                  key={item.id}
+                  width={tileWidth}
+                  active={wearing && !underCostume}
+                  onPress={() => onPressItem(item.id)}
+                  accessibilityLabel={a11yLabel}
+                  selected={wearing && !underCostume}
+                >
+                  <FittedIcon
+                    image={owned ? icons : iconsLocked}
+                    cell={ICON_CELLS[item.id]}
+                    bounds={ICON_BOUNDS[item.id]}
+                    boxWidth={itemBoxWidth}
+                    boxHeight={itemBoxHeight}
+                    maxUnit={itemBoxWidth / 12}
+                    opacity={owned ? 1 : LOCKED_ICON_OPACITY}
+                  />
+                  <TileLabel name={name} status={status} active={wearing && !underCostume} />
+                </Tile>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
 
-          return (
-            <Tile
-              key={palette.id}
-              width={tileWidth}
-              active={using}
-              onPress={() => onPressSkin(palette.id)}
-              accessibilityLabel={a11yLabel}
-              selected={using}
-            >
-              <SpriteIcon
-                image={skinIcons}
-                cell={owned ? cells.unlocked : cells.locked}
-                width={iconWidth}
-                crop={SKIN_ICON_CROP}
-              />
-              <TileLabel name={name} status={status} active={using} />
-            </Tile>
-          );
-        })}
+      {openTab === "skins" ? (
+        <View className="mt-3">
+          <Text
+            className="mb-2.5 text-center text-xs"
+            style={{ fontFamily: Pixelify.medium, color: ACH.textSecondary }}
+          >
+            {t("achievements.wardrobe.skinsHint")}
+          </Text>
+          <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+            {PALETTE_SKINS.map((palette) => {
+              const owned = palette.unlockXp <= unlockedXp;
+              const using = owned && costume === null && skin === palette.id;
+              const name = t(`achievements.skins.${palette.id}`);
+              const xpText = formatXp(palette.unlockXp, locale);
+              const status = !owned
+                ? t("achievements.wardrobe.locked", { xp: xpText })
+                : using
+                  ? t("achievements.wardrobe.using")
+                  : t("achievements.wardrobe.tapToUse");
+              const a11yLabel = !owned
+                ? t("achievements.a11y.skinLocked", { skin: name, xp: xpText })
+                : using
+                  ? t("achievements.a11y.skinUsing", { skin: name })
+                  : t("achievements.a11y.skinOwned", { skin: name });
+              const cells = SKIN_ICON_CELLS[palette.id];
 
-        {ownedCostumesInOrder.map((id) => {
-          const using = costume === id;
-          const name = t(`achievements.costumes.${id}`);
-          const status = using
-            ? t("achievements.wardrobe.using")
-            : t("achievements.wardrobe.tapToUse");
-          const a11yLabel = using
-            ? t("achievements.a11y.costumeUsing", { name })
-            : t("achievements.a11y.costumeOwned", { name });
+              return (
+                <Tile
+                  key={palette.id}
+                  width={tileWidth}
+                  active={using}
+                  onPress={() => onPressSkin(palette.id)}
+                  accessibilityLabel={a11yLabel}
+                  selected={using}
+                >
+                  <SpriteIcon
+                    image={skinIcons}
+                    cell={owned ? cells.unlocked : cells.locked}
+                    width={iconWidth}
+                    crop={SKIN_ICON_CROP}
+                  />
+                  <TileLabel name={name} status={status} active={using} />
+                </Tile>
+              );
+            })}
 
-          return (
-            <Tile
-              key={id}
-              width={tileWidth}
-              active={using}
-              onPress={() => onPressCostume(id)}
-              accessibilityLabel={a11yLabel}
-              selected={using}
-            >
-              <SpriteStill image={costumeStills} cell={COSTUME_CELLS[id]} size={iconWidth + 8} />
-              <TileLabel name={name} status={status} active={using} />
-            </Tile>
-          );
-        })}
-      </View>
+            {ownedCostumesInOrder.map((id) => {
+              const using = costume === id;
+              const name = t(`achievements.costumes.${id}`);
+              const status = using
+                ? t("achievements.wardrobe.using")
+                : t("achievements.wardrobe.tapToUse");
+              const a11yLabel = using
+                ? t("achievements.a11y.costumeUsing", { name })
+                : t("achievements.a11y.costumeOwned", { name });
+
+              return (
+                <Tile
+                  key={id}
+                  width={tileWidth}
+                  active={using}
+                  onPress={() => onPressCostume(id)}
+                  accessibilityLabel={a11yLabel}
+                  selected={using}
+                >
+                  <SpriteStill image={costumeStills} cell={COSTUME_CELLS[id]} size={iconWidth + 8} />
+                  <TileLabel name={name} status={status} active={using} />
+                </Tile>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-function SectionHeader({
-  title,
-  hint,
-  className = "mb-3",
+function TabButton({
+  label,
+  open,
+  onPress,
 }: {
-  title: string;
-  hint: string;
-  className?: string;
+  label: string;
+  open: boolean;
+  onPress: () => void;
 }) {
   return (
-    <View className={`flex-row items-center justify-between gap-2 ${className}`}>
-      <Text className="text-base" style={{ fontFamily: Pixelify.bold, color: ACH.text }}>
-        {title}
-      </Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open, selected: open }}
+      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 active:opacity-80"
+      style={{ backgroundColor: open ? ACH.greenTile : "transparent" }}
+    >
       <Text
-        className="shrink text-right text-xs"
-        style={{ fontFamily: Pixelify.medium, color: ACH.textSecondary }}
+        className="text-[15px]"
+        style={{ fontFamily: Pixelify.bold, color: open ? ACH.green : ACH.text }}
         numberOfLines={1}
       >
-        {hint}
+        {label}
       </Text>
-    </View>
+      <Ionicons
+        name={open ? "chevron-up" : "chevron-down"}
+        size={15}
+        color={open ? ACH.green : ACH.textSecondary}
+      />
+    </Pressable>
   );
 }
 

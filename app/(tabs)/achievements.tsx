@@ -17,7 +17,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CostumeShopSheet } from "@/components/achievements/CostumeShopSheet";
 import { DevXpControls } from "@/components/achievements/DevXpControls";
-import { LuaAvatarStage, type LuaAvatarHandle } from "@/components/achievements/LuaAvatarStage";
+import {
+  LuaAvatarStage,
+  STAGE_HEIGHT_RATIO,
+  type LuaAvatarHandle,
+} from "@/components/achievements/LuaAvatarStage";
 import { ShopButton } from "@/components/achievements/ShopButton";
 import { useAchievementSheets } from "@/components/achievements/spriteSheets";
 import { ACH, formatXp, thousandsSeparator } from "@/components/achievements/theme";
@@ -295,24 +299,22 @@ export default function AchievementsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={{ width: columnWidth }}>
-          <View className="mb-4 h-[38px] justify-center">
+          <View className="mb-4 flex-row items-center justify-between gap-3">
             <Text
-              className="text-center text-lg"
-              style={{ fontFamily: Pixelify.semibold, color: ACH.text }}
+              className="min-w-0 flex-1 text-3xl"
+              style={{ fontFamily: Pixelify.bold, color: ACH.text }}
             >
               {t("achievements.title")}
             </Text>
-            <View className="absolute right-0 top-0">
-              <ShopButton
-                showNew={!shopOpened}
-                reduceMotion={reduceMotion}
-                onPress={openShop}
-                label={t("achievements.shop.button")}
-                newLabel={t("achievements.shop.new")}
-                accessibilityLabel={t("achievements.a11y.shop")}
-                accessibilityHint={t("achievements.a11y.shopHint")}
-              />
-            </View>
+            <ShopButton
+              showNew={!shopOpened}
+              reduceMotion={reduceMotion}
+              onPress={openShop}
+              label={t("achievements.shop.button")}
+              newLabel={t("achievements.shop.new")}
+              accessibilityLabel={t("achievements.a11y.shop")}
+              accessibilityHint={t("achievements.a11y.shopHint")}
+            />
           </View>
 
           <XpBar
@@ -341,7 +343,7 @@ export default function AchievementsScreen() {
               accessibilityHint={t("achievements.a11y.avatarHint")}
             />
           ) : (
-            <View style={{ height: Math.round(columnWidth * 0.92) }} />
+            <View style={{ height: Math.round(columnWidth * STAGE_HEIGHT_RATIO) }} />
           )}
 
           <Text

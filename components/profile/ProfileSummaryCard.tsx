@@ -64,8 +64,8 @@ export function ProfileSummaryCard({
       }}
     >
       <LinearGradient colors={["#d1fae5", "#ffffff"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.6 }} style={{ padding: 16 }}>
-        {/* Goals today · Lua · streak */}
-        <View className="flex-row items-start">
+        {/* Goals today · streak */}
+        <View className="flex-row items-start justify-between">
           <View className="min-w-0 flex-1">
             <Text
               className="uppercase"
@@ -82,16 +82,6 @@ export function ProfileSummaryCard({
             </View>
           </View>
 
-          <Pressable
-            onPress={onOpenWardrobe}
-            className="active:opacity-80"
-            accessibilityRole="button"
-            accessibilityLabel={t("a11y.profileAvatar")}
-            accessibilityHint={t("a11y.customizeAvatarHint")}
-          >
-            <MySpriteAvatar size={76} backdrop="transparent" />
-          </Pressable>
-
           <View className="min-w-0 flex-1 items-end">
             <View
               accessible
@@ -107,10 +97,23 @@ export function ProfileSummaryCard({
           </View>
         </View>
 
+        {/* Lua avatar, centered lower below goals today and streak */}
+        <View className="-mt-4 items-center">
+          <Pressable
+            onPress={onOpenWardrobe}
+            className="active:opacity-80"
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.profileAvatar")}
+            accessibilityHint={t("a11y.customizeAvatarHint")}
+          >
+            <MySpriteAvatar size={144} backdrop="transparent" />
+          </Pressable>
+        </View>
+
         {/* Name and handle */}
         <Text
           numberOfLines={1}
-          className="mt-2 text-center text-neutral-900"
+          className="mt-1 text-center text-neutral-900"
           style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
         >
           {displayName}
