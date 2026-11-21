@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
@@ -8,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { healthPercentFor, HealthStatusSprite } from "@/components/health/HealthStatusSprite";
 import { damageStage } from "@/components/health/luaDamage/luaDamageCore";
+import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { formatHours } from "@/lib/formatters";
@@ -85,32 +85,19 @@ export default function HealthStatusScreen() {
           {t("health.title")}
         </Text>
 
-        <View className="px-1">
-          <View className="h-8 overflow-hidden rounded-full bg-neutral-200">
-            <View className="absolute bottom-2 left-3 top-2 z-10 justify-center">
-              <Text
-                className="text-sm text-neutral-800"
-                style={{ fontFamily: Pixelify.bold }}
-              >
-                {healthPercent}
-              </Text>
-            </View>
-            {healthRatio > 0 ? (
-              <LinearGradient
-                colors={[LUA_GREEN, "#eab308"]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={{
-                  height: "100%",
-                  width: `${healthRatio * 100}%`,
-                  borderRadius: 999,
-                }}
-              />
-            ) : null}
-          </View>
+        <View className="z-10 px-1">
+          <SoftBar
+            progress={healthRatio}
+            height={32}
+            accessibilityLabel={`${t("health.title")} ${healthPercent}%`}
+          >
+            <Text className="px-3" style={{ fontFamily: Pixelify.bold, fontSize: 12, color: SOFT_BAR.ink }}>
+              {`${healthPercent}%`}
+            </Text>
+          </SoftBar>
         </View>
 
-        <View className="mb-2 items-center">
+        <View className="-mt-4 mb-1 items-center">
           <HealthStatusSprite healthRatio={healthRatio} />
         </View>
 

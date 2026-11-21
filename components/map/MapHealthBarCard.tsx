@@ -1,3 +1,5 @@
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
@@ -75,23 +77,33 @@ export function MapHealthBarCard({
             elevation: 6,
           }}
         >
-          <Text
-            className="text-left text-sm text-neutral-800"
-            style={{ fontFamily: Pixelify.bold }}
+          <Pressable
+            onPress={() => {
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              router.push("/health-status");
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
+            className="active:opacity-80"
           >
-            {t("map.healthBar.title")}
-          </Text>
-          <View className="mt-1.5">
-            <SoftBar
-              progress={healthRatio}
-              height={32}
-              accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
+            <Text
+              className="text-left text-sm text-neutral-800"
+              style={{ fontFamily: Pixelify.bold }}
             >
-              <Text className="px-3" style={{ fontFamily: Pixelify.bold, fontSize: 12, color: SOFT_BAR.ink }}>
-                {`${Math.round(healthRatio * 100)}%`}
-              </Text>
-            </SoftBar>
-          </View>
+              {t("map.healthBar.title")}
+            </Text>
+            <View className="mt-1.5">
+              <SoftBar
+                progress={healthRatio}
+                height={32}
+                accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
+              >
+                <Text className="px-3" style={{ fontFamily: Pixelify.bold, fontSize: 12, color: SOFT_BAR.ink }}>
+                  {`${Math.round(healthRatio * 100)}%`}
+                </Text>
+              </SoftBar>
+            </View>
+          </Pressable>
 
           {shouldShowStudyRow ? (
             <View className="mt-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2">

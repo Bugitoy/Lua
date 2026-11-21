@@ -1,10 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { Fragment } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import type { PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
+import { PixelReactionIcon } from "@/components/map/PixelReactionIcon";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import type { MyArrivalPin, PinReaction } from "@/lib/arrivalPins";
+
+const REACTION_CHIPS: {
+  key: PinReaction;
+  bg: string;
+  border: string;
+  text: string;
+}[] = [
+  { key: "heart", bg: "#fff1f3", border: "#f5c2cb", text: "#c95b6e" },
+  { key: "fire", bg: "#fff7ed", border: "#fdba74", text: "#c2590c" },
+  { key: "clap", bg: "#f0fdf4", border: "#86efac", text: "#15803d" },
+];
 
 /**
  * - `pending`: today, not reached yet.
@@ -31,6 +46,10 @@ export type GoalRowData = {
   onLongPress?: () => void;
   /** Ticks off a `reached` goal, from its circle or its "Tick off" label. */
   onTickOff?: () => void;
+  /** Friend arrival reactions received on this goal today. */
+  arrivalPin?: MyArrivalPin;
+  /** Opens the reactors sheet when a reaction badge is tapped or held. */
+  onShowReactors?: (target: PinReactorsModalTarget) => void;
 };
 
 const INK = "#171717";
@@ -166,6 +185,39 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
           >
             {goal.note}
           </Text>
+        </View>
+      ) : null}
+
+      {goal.arrivalPin &&
+      goal.arrivalPin.counts.heart + goal.arrivalPin.counts.fire + goal.arrivalPin.counts.clap > 0 ? (
+        <View className="mt-2 flex-row flex-wrap items-center gap-1.5" style={{ marginLeft: 38 }}>
+          {REACTION_CHIPS.map(({ key, bg, border, text }) => {
+            const count = goal.arrivalPin!.counts[key];
+            if (count <= 0) return null;
+            const openList = () => {
+              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              goal.onShowReactors?.({
+                placeName: goal.arrivalPin!.placeName,
+                reactors: goal.arrivalPin!.reactors,
+              });
+            };
+            return (
+              <Pressable
+                key={key}
+                onPress={openList}
+                onLongPress={openList}
+                delayLongPress={320}
+                accessibilityRole="button"
+                className="flex-row items-center gap-1 rounded-xl px-2.5 py-1 active:opacity-80"
+                style={{ backgroundColor: bg, borderWidth: 1, borderColor: border }}
+              >
+                <PixelReactionIcon kind={key} size={15} active />
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: text }}>
+                  {count}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </Pressable>

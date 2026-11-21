@@ -7,6 +7,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Switch,
   Text,
   TextInput,
   View,
@@ -157,6 +158,7 @@ export function AddScheduleModal({
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
   /** "Set your home address" is open; `saveAfter` adds the goal once the home is saved. */
   const [homePrompt, setHomePrompt] = useState<{ saveAfter: boolean } | null>(null);
+  const [isPrivate, setIsPrivate] = useState(false);
 
   const { profile } = useProfile();
   const homeLabel = t("schedule.search.home");
@@ -191,8 +193,10 @@ export function AddScheduleModal({
         setSearchQuery(fields.location);
         setRepeat(choiceFromRule(editing.repeat));
         setUntil(editing.until);
+        setIsPrivate(fields.isPrivate === true);
       } else {
         setDay(defaultDay);
+        setIsPrivate(false);
       }
     }
     wasVisible.current = visible;
@@ -261,6 +265,7 @@ export function AddScheduleModal({
     setScopePrompt(null);
     setMapPickerOpen(false);
     setHomePrompt(null);
+    setIsPrivate(false);
   }, [defaultDay]);
 
   const openMapPicker = useCallback(() => {
@@ -332,11 +337,12 @@ export function AddScheduleModal({
         icon: getGoalType(theme)?.icon ?? UNTYPED_ICON,
         gradientColors: preset.gradientColors,
         glowColor: preset.glowColor,
+        ...(isPrivate ? { isPrivate: true } : {}),
       },
     }, scope);
     reset();
     onClose();
-  }, [fallbackTime, goalDay, note, onClose, onSave, reset, savedRule, savedUntil, t, theme, time, title]);
+  }, [fallbackTime, goalDay, isPrivate, note, onClose, onSave, reset, savedRule, savedUntil, t, theme, time, title]);
 
   /**
    * One day of a repeating goal asks which days change. A new repeat rule or
@@ -657,6 +663,27 @@ export function AddScheduleModal({
                   setUntilPickerOpen(true);
                 }}
               />
+
+              <View className="mt-4 flex-row items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
+                <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+                  <Ionicons name="lock-closed-outline" size={16} color="#525252" />
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-xs text-neutral-900" style={{ fontFamily: Pixelify.semibold }}>
+                      {t("schedule.addModal.privateLabel")}
+                    </Text>
+                    <Text className="text-[11px] text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                      {t("schedule.addModal.privateHint")}
+                    </Text>
+                  </View>
+                </View>
+                <Switch
+                  value={isPrivate}
+                  onValueChange={setIsPrivate}
+                  trackColor={{ true: LUA_GREEN, false: "#d4d4d4" }}
+                  thumbColor="#fff"
+                  accessibilityLabel={t("schedule.addModal.privateLabel")}
+                />
+              </View>
 
               <Pressable
                 onPress={handleSave}

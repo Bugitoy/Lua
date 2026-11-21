@@ -1,3 +1,4 @@
+import { publishGoalArrival } from "@/lib/arrivalPins";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import {
   getScheduledItems,
@@ -58,7 +59,13 @@ function checkInAtNewGoals(point: LatLngPoint): void {
     arrived.map((item) => item.id),
     arrivalId,
   );
-  if (reached.length > 0) void measureGoalArrival(arrived[0], arrivalId);
+  if (reached.length > 0) {
+    void measureGoalArrival(arrived[0], arrivalId);
+    const reachedSet = new Set(reached);
+    for (const goal of arrived) {
+      if (reachedSet.has(goal.id)) void publishGoalArrival(goal);
+    }
+  }
 }
 
 /** Ticks off a goal the user has reached today, paying its visit's XP on the first tick. */

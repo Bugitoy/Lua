@@ -29,6 +29,8 @@ export type ScheduleItemData = {
   glowColor: string;
   /** The repeating plan (in `goalPlans`) this goal is one day of. */
   seriesId?: string;
+  /** When true, reaching this goal is never shared on friends' maps. */
+  isPrivate?: boolean;
 };
 
 /** Everything a goal holds apart from where it lives: what the New goal sheet fills in. */

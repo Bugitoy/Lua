@@ -6,6 +6,7 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PinReactorsModal, type PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { AddScheduleModal } from "@/components/schedule/AddScheduleModal";
 import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
@@ -15,6 +16,7 @@ import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useLocation } from "@/hooks/useLocation";
+import { findMyPinForGoal, useMyArrivalPins } from "@/lib/arrivalPins";
 import { dayKey, startOfDay } from "@/lib/dayKey";
 import { useDayHistory } from "@/lib/dayHistory";
 import { tickOffGoal } from "@/lib/goalCheckIn";
@@ -103,6 +105,8 @@ export default function ScheduleScreen() {
   // A rough position while this tab is showing, to rank the new goal sheet's place search.
   const isFocused = useIsFocused();
   const { location } = useLocation({ enabled: isFocused });
+  const { pins: myArrivalPins } = useMyArrivalPins(isFocused);
+  const [reactorsTarget, setReactorsTarget] = useState<PinReactorsModalTarget | null>(null);
 
   /** Stable reference — inline `{ lat, lng }` changes every parent render and was resetting search debounce every second (live clock). */
   const lat = location?.latitude;
@@ -367,6 +371,11 @@ export default function ScheduleScreen() {
           <GoalList
             goals={shownCards.map((card): GoalRowData => {
               const { target } = card;
+              const arrivalPin =
+                target?.kind === "today" &&
+                (card.status === "reached" || card.status === "complete")
+                  ? findMyPinForGoal(myArrivalPins, target.item)
+                  : undefined;
               return {
                 key: card.key,
                 time: card.time,
@@ -376,6 +385,8 @@ export default function ScheduleScreen() {
                 repeating: card.repeating,
                 status: card.status,
                 xpEarned: card.xpEarned,
+                arrivalPin,
+                onShowReactors: setReactorsTarget,
                 onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
                 onLongPress: target ? () => confirmRemove(target, card.title) : undefined,
                 onTickOff:
@@ -458,6 +469,8 @@ export default function ScheduleScreen() {
           />
         ) : null}
       </Modal>
+
+      <PinReactorsModal target={reactorsTarget} onClose={() => setReactorsTarget(null)} />
     </View>
   );
 }

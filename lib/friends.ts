@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 
 import { getAccount, subscribeAccount } from "@/lib/account";
 import { parseLook, type AvatarLook } from "@/lib/avatarLook";
+import { notifyFriendAccepted, notifyFriendRequest } from "@/lib/pushNotifications";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -20,6 +21,8 @@ export type PublicProfile = {
   look: AvatarLook;
   xp: number;
   streak: number;
+  healthRatio: number;
+  challengeWins: number;
 };
 
 /** friend: both agreed. incoming: they asked you. outgoing: you asked them. */
@@ -77,6 +80,7 @@ function subscribe(listener: Listener): () => void {
 
 function toProfile(row: Record<string, unknown>): PublicProfile {
   const username = String(row.username ?? "");
+  const rawHealth = typeof row.health_ratio === "number" ? row.health_ratio : 1;
   return {
     id: String(row.id),
     username,
@@ -84,6 +88,8 @@ function toProfile(row: Record<string, unknown>): PublicProfile {
     look: parseLook(row.look),
     xp: typeof row.xp === "number" ? row.xp : 0,
     streak: typeof row.streak === "number" ? row.streak : 0,
+    healthRatio: Math.min(1, Math.max(0, rawHealth)),
+    challengeWins: typeof row.challenge_wins === "number" ? row.challenge_wins : 0,
   };
 }
 
@@ -250,17 +256,23 @@ async function request(fn: string, args: Record<string, unknown>): Promise<Resul
 }
 
 /** Asks someone found by username search. Never makes a friendship by itself; they have to accept. */
-export function sendFriendRequest(personId: string) {
-  return request("send_friend_request", { target: personId });
+export async function sendFriendRequest(personId: string) {
+  const result = await request("send_friend_request", { target: personId });
+  if (result.ok && result.data === "requested") void notifyFriendRequest({ recipientId: personId });
+  return result;
 }
 
 /** Asks whoever owns a friend code (from a link, QR or typed code); their search setting doesn't apply. */
-export function sendFriendRequestByCode(code: string) {
-  return request("send_friend_request_by_code", { code });
+export async function sendFriendRequestByCode(code: string) {
+  const result = await request("send_friend_request_by_code", { code });
+  if (result.ok && result.data === "requested") void notifyFriendRequest({ friendCode: code });
+  return result;
 }
 
-export function respondToRequest(personId: string, accept: boolean) {
-  return call<boolean>("respond_friend_request", { requester_id: personId, accept });
+export async function respondToRequest(personId: string, accept: boolean) {
+  const result = await call<boolean>("respond_friend_request", { requester_id: personId, accept });
+  if (accept && result.ok && result.data === true) void notifyFriendAccepted(personId);
+  return result;
 }
 
 /** Unfriends someone, or cancels a request the user sent them. */
@@ -307,4 +319,28 @@ export async function setRequestsFrom(value: RequestsFrom): Promise<Result<Reque
     .upsert({ user_id: userId, requests_from: value }, { onConflict: "user_id" });
   if (error) return { ok: false, error: errorOf(error) };
   return { ok: true, data: value };
+}
+
+/** Whether the user shares non-private, non-home goal arrivals on friends' maps (on by default; opt-out). */
+export async function getShareArrivals(): Promise<Result<boolean>> {
+  if (!supabase || !userId) return { ok: false, error: "notSignedIn" };
+  const { data, error } = await supabase
+    .from("friend_settings")
+    .select("share_arrivals")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) return { ok: false, error: errorOf(error) };
+  return { ok: true, data: data?.share_arrivals !== false };
+}
+
+export async function setShareArrivals(enabled: boolean, today: string): Promise<Result<boolean>> {
+  if (!supabase || !userId) return { ok: false, error: "notSignedIn" };
+  const { error } = await supabase
+    .from("friend_settings")
+    .upsert({ user_id: userId, share_arrivals: enabled }, { onConflict: "user_id" });
+  if (error) return { ok: false, error: errorOf(error) };
+  if (!enabled) {
+    await supabase.rpc("clear_today_arrival_pins", { p_day: today }).then(() => {}, () => {});
+  }
+  return { ok: true, data: enabled };
 }

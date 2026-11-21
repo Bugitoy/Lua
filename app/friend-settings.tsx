@@ -3,19 +3,22 @@ import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PersonRow, SmallButton } from "@/components/friends/PersonRow";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { showAppNotice } from "@/lib/appAlert";
+import { dayKey } from "@/lib/dayKey";
 import {
   REQUESTS_FROM,
   friendErrorKey,
   getRequestsFrom,
+  getShareArrivals,
   listBlocked,
   setRequestsFrom,
+  setShareArrivals,
   unblockUser,
   type FriendsError,
   type PublicProfile,
@@ -36,6 +39,8 @@ export default function FriendSettingsScreen() {
   const { t } = useTranslation();
   const [requestsFrom, setChoice] = useState<RequestsFrom | null>(null);
   const [saving, setSaving] = useState<RequestsFrom | null>(null);
+  const [shareArrivals, setShareArrivalsState] = useState<boolean | null>(null);
+  const [savingShare, setSavingShare] = useState(false);
   const [blocked, setBlocked] = useState<PublicProfile[] | null>(null);
   const [unblocking, setUnblocking] = useState<string | null>(null);
 
@@ -53,6 +58,9 @@ export default function FriendSettingsScreen() {
       let active = true;
       void getRequestsFrom().then((result) => {
         if (active && result.ok) setChoice(result.data);
+      });
+      void getShareArrivals().then((result) => {
+        if (active && result.ok) setShareArrivalsState(result.data);
       });
       void listBlocked().then((result) => {
         if (active) setBlocked(result.ok ? result.data : []);
@@ -73,6 +81,22 @@ export default function FriendSettingsScreen() {
       else failed(result.error);
     },
     [failed, requestsFrom, saving],
+  );
+
+  const toggleShareArrivals = useCallback(
+    async (value: boolean) => {
+      if (savingShare) return;
+      setSavingShare(true);
+      const prev = shareArrivals;
+      setShareArrivalsState(value);
+      const result = await setShareArrivals(value, dayKey());
+      setSavingShare(false);
+      if (!result.ok) {
+        setShareArrivalsState(prev);
+        failed(result.error);
+      }
+    },
+    [failed, savingShare, shareArrivals],
   );
 
   const unblock = useCallback(
@@ -154,6 +178,40 @@ export default function FriendSettingsScreen() {
         </View>
         <Text className="mb-5 ml-1 text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
           {t("friends.requestsFromNote")}
+        </Text>
+
+        <Text
+          className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
+          style={{ fontFamily: Pixelify.semibold }}
+        >
+          {t("friends.mapArrivalsTitle")}
+        </Text>
+        <View className="mb-1 overflow-hidden rounded-2xl bg-white" style={CARD_SHADOW}>
+          {shareArrivals === null ? (
+            <ActivityIndicator className="my-5" color={LUA_GREEN} />
+          ) : (
+            <View className="flex-row items-center gap-3 px-4 py-3.5">
+              <View className="min-w-0 flex-1">
+                <Text className="text-sm text-neutral-900" style={{ fontFamily: Pixelify.semibold }}>
+                  {t("friends.mapArrivalsLabel")}
+                </Text>
+                <Text className="text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                  {t("friends.mapArrivalsSublabel")}
+                </Text>
+              </View>
+              <Switch
+                value={shareArrivals}
+                onValueChange={(v) => void toggleShareArrivals(v)}
+                disabled={savingShare}
+                trackColor={{ true: LUA_GREEN, false: "#d4d4d4" }}
+                thumbColor="#fff"
+                accessibilityLabel={t("friends.mapArrivalsLabel")}
+              />
+            </View>
+          )}
+        </View>
+        <Text className="mb-5 ml-1 text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+          {t("friends.mapArrivalsNote")}
         </Text>
 
         <Text
