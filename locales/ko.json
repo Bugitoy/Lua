@@ -88,7 +88,9 @@
       "untypedHint": "시간을 남기려면 이 목표에 유형을 지정하세요.",
       "start": "타이머 시작",
       "stop": "타이머 정지",
-      "running": "타이머 작동 중"
+      "running": "타이머 작동 중",
+      "runningWork": "작업 타이머 · 15 XP/시간",
+      "dailyCapReached": "일일 3시간 타이머 XP 한도 도달"
     },
     "eta": {
       "lessThanOneMin": "< 1분",
@@ -381,7 +383,7 @@
           },
           {
             "q": "XP를 얻고 레벨을 올리려면 어떻게 하나요?",
-            "a": "경험치(XP)는 걸어서 얻습니다. XP 합계는 절대 줄지 않습니다. XP를 얻는 방법은 세 가지입니다.\n\n걸음 수: 100걸음마다 +1 XP\n\n하루 걸음 목표: 하루에 6,000걸음을 달성하면 +100 XP\n\n목표: 걸어서 도착해 체크한 목표마다 +50 XP. 마지막으로 XP를 받은 목표 이후 최소 200걸음(또는 150미터)을 걸어야 XP가 지급되며, 같은 장소의 목표는 한 번만 XP를 줍니다.\n\n작업 시간은 계속 기록되지만 XP는 주지 않습니다."
+            "a": "경험치(XP)는 걸어서 얻습니다. XP 합계는 절대 줄지 않습니다. XP를 얻는 방법은 세 가지입니다.\n\n걸음 수: 100걸음마다 +1 XP\n\n하루 걸음 목표: 하루에 6,000걸음을 달성하면 +100 XP\n\n목표: 걸어서 도착해 체크한 목표마다 +50 XP. 마지막으로 XP를 받은 목표 이후 최소 200걸음(또는 150미터)을 걸어야 XP가 지급되며, 같은 장소의 목표는 한 번만 XP를 줍니다.\n\n작업 타이머: 혼자 10분당 2.5 XP(시간당 15 XP), 50m 내 친구와 함께면 10분당 3.5 XP(시간당 21 XP). 하루 최대 3시간까지(혼자 45 XP, 협동 최대 63 XP)."
           }
         ]
       },
@@ -545,9 +547,9 @@
     "qrHint": "친구가 이 코드를 스캔하면 나를 추가할 수 있어요.",
     "shareCode": "코드 공유",
     "noResults": "찾을 수 없어요. 철자를 확인하거나 친구 코드로 시도해 보세요.",
-    "requestsTitle": "요청 ({{count}})",
-    "friendsTitle": "친구 ({{count}})",
-    "sentTitle": "보낸 요청 ({{count}})",
+    "requestsTitle": "요청 · {{count}}",
+    "friendsTitle": "친구 · {{count}}",
+    "sentTitle": "보낸 요청 · {{count}}",
     "empty": "아직 친구가 없어요. 사용자 이름을 검색하거나 친구 코드를 공유해 보세요.",
     "loadError": "친구 목록을 불러오지 못했어요. 아래로 당겨 다시 시도하세요.",
     "add": "추가",
@@ -612,7 +614,7 @@
     "mapArrivalsTitle": "지도 도착 핀",
     "mapArrivalsLabel": "친구 지도에 목표 도착 공유",
     "mapArrivalsSublabel": "오늘 도착한 장소에 내 Lua를 표시해요",
-    "mapArrivalsNote": "기본값은 꺼짐입니다. 비공개 목표나 집 반경 250m 이내는 공유되지 않아요."
+    "mapArrivalsNote": "기본값은 꺼짐입니다. 비공개 목표나 집 반경 75m 이내는 공유되지 않아요."
   },
   "stats": {
     "calendar": {
@@ -625,7 +627,7 @@
       "next": "다음",
       "fewer": "적음",
       "more": "많음",
-      "title": "캘린더 ·",
+      "title": "캘린더",
       "bestStreak": "최고 연속 {{count}}일"
     },
     "day": {
@@ -674,7 +676,7 @@
       "weekTitle": "주간 평균"
     },
     "leaderboard": {
-      "title": "리더보드 ·",
+      "title": "리더보드",
       "youBadge": "나",
       "rank": "#{{rank}}",
       "seeFull": "전체 순위 보기",
@@ -1000,7 +1002,9 @@
     "challengesSublabel": "친구가 챌린지를 보내거나 완료했을 때",
     "sharedStreaksLabel": "공유 스트릭",
     "sharedStreaksSublabel": "공유 스트릭이 끊길 위기일 때 알림",
-    "socialNote": "로그인된 Lua 계정이 필요합니다."
+    "socialNote": "로그인된 Lua 계정이 필요합니다.",
+    "coopGoalsLabel": "협동 목표 및 보너스",
+    "coopGoalsSublabel": "협동 목표 초대 및 함께 걷기 XP 보너스"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua가 걷기를 기록하고 있습니다",
@@ -1062,7 +1066,7 @@
     "receivedBoth": "{{name}}님이 응원했어요! 체력 +{{health}}% 회복 및 +{{xp}} XP를 얻었어요."
   },
   "challenges": {
-    "sectionTitle": "주간 챌린지 ({{count}})",
+    "sectionTitle": "주간 챌린지 · {{count}}",
     "metricDistance": "거리",
     "metricStudy": "작업 시간",
     "pickPrompt": "7일 대결 종목을 선택하세요:",
@@ -1082,7 +1086,7 @@
     "rewardClaimed": "보너스 +{{xp}} XP를 받았어요."
   },
   "sharedStreaks": {
-    "sectionTitle": "공유 스트릭 ({{count}})",
+    "sectionTitle": "공유 스트릭 · {{count}}",
     "title": "공유 스트릭",
     "activeLabel": "{{count}}일 공유 스트릭",
     "startHint": "함께 목표 달성 · 주 1회 보호",
@@ -1097,5 +1101,63 @@
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}일 공유 스트릭 달성!",
     "rewardClaimed": "{{name}}님과 함께 마일스톤을 달성했어요 — 보너스 +{{xp}} XP!"
+  },
+  "coop": {
+    "badgeWith": "협동 · {{name}}",
+    "invite": {
+      "buttonShort": "초대",
+      "addModalLabel": "친구 초대",
+      "addModalHint": "협동 +50 XP · 5분 내 +35 XP",
+      "unavailableHint": "비공개나 집이 아닌 장소를 선택하면 초대할 수 있어요",
+      "selectedFriends": "{{names}} 초대 중",
+      "sentTitle": "협동 초대를 보냈어요!",
+      "sentMessage_one": "{{place}} 협동 목표 초대를 보냈어요.",
+      "sentMessage_other": "{{place}} 협동 목표 초대를 {{count}}명에게 보냈어요.",
+      "limitTitle": "초대 한도 도달",
+      "limitMessage": "오늘 보낼 수 있는 협동 초대를 모두 사용했어요. 내일 다시 시도하세요.",
+      "alreadyTitle": "이미 초대함",
+      "alreadyMessage": "이 친구는 이미 해당 목표에 초대했어요."
+    },
+    "picker": {
+      "title": "목표에 초대",
+      "subtitle": "함께 도착 +{{coopXp}} XP (5분 내 도착 시 +{{walkXp}} XP 추가)",
+      "signInPrompt": "협동 목표에 친구를 초대하려면 로그인하세요.",
+      "noFriends": "먼저 친구를 추가해서 목표에 초대해 보세요.",
+      "sendButton_one": "초대 보내기",
+      "sendButton_other": "{{count}}명에게 초대 보내기",
+      "doneWithCount_one": "완료 (1명)",
+      "doneWithCount_other": "완료 ({{count}}명)"
+    },
+    "invites": {
+      "sectionTitle": "협동 목표 · {{count}}",
+      "incomingTitle": "협동 초대 · {{count}}",
+      "fromMeta": "{{name}}님의 초대 - {{when}}",
+      "sentMeta": "{{name}}님 초대 - {{when}}",
+      "join": "참여",
+      "joinedBadge": "참여 중",
+      "bonusHint": "함께 도착 +{{coopXp}} XP · 5분 내 +{{walkXp}} XP",
+      "joinedTitle": "일정에 추가되었어요",
+      "joinedMessage": "{{place}}의 \"{{title}}\" 목표가 일정에 추가되었어요. 함께 도착하고 +{{coopXp}} XP (5분 내 +{{walkXp}} XP)를 받으세요!",
+      "bonusCoop": "함께 도착 +{{coopXp}} XP",
+      "bonusWalk": "5분 내 +{{walkXp}} XP"
+    },
+    "banner": {
+      "coopGoalTitle": "협동 목표 보너스!",
+      "walkTogetherTitle": "함께 걷기 보너스!",
+      "bothTitle": "함께 도착했어요!",
+      "studyTitle": "협동 세션 보너스!",
+      "arrivalSubtitle": "{{name}}님과 함께 {{place}}에 도착했어요.",
+      "studySubtitle": "{{name}}님과 {{place}}에서 함께 집중했어요.",
+      "coopChip": "협동 +{{xp}} XP",
+      "walkChip": "5분 내 +{{xp}} XP"
+    },
+    "session": {
+      "boostBadge": "+15% 협동 XP",
+      "studyingWith": "{{name}}님과 집중 중",
+      "studyingWithMany": "{{name}}님 외 {{count}}명과 집중 중",
+      "nearbyOne": "{{name}}님이 여기에 있어요",
+      "nearbyMany": "{{name}}님 외 {{count}}명이 여기에 있어요",
+      "runningBoost": "협동 작업 타이머 · 21 XP/시간"
+    }
   }
 }

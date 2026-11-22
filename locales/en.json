@@ -88,7 +88,9 @@
       "untypedHint": "Give this goal a type to keep its time.",
       "start": "Start timer",
       "stop": "Stop timer",
-      "running": "Timer running"
+      "running": "Timer running",
+      "runningWork": "Work timer · 15 XP/hr",
+      "dailyCapReached": "Daily 3h timer XP cap reached"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -383,7 +385,7 @@
           },
           {
             "q": "How do I earn XP and level up?",
-            "a": "You earn Experience Points (XP) by walking. Your XP total never goes down. You can earn XP in three ways:\n\nSteps: +1 XP for every 100 steps\n\nDaily Step Goal: +100 XP when you reach 6,000 steps in a day\n\nGoals: +50 XP for each goal you walk to and tick off. A goal only pays if you walked at least 200 steps (or 150 meters) since the last goal that paid, and goals at the same spot pay once.\n\nWork time is still tracked, but it doesn't earn XP."
+            "a": "You earn Experience Points (XP) by walking. Your XP total never goes down. You can earn XP in three ways:\n\nSteps: +1 XP for every 100 steps\n\nDaily Step Goal: +100 XP when you reach 6,000 steps in a day\n\nGoals: +50 XP for each goal you walk to and tick off. A goal only pays if you walked at least 200 steps (or 150 meters) since the last goal that paid, and goals at the same spot pay once.\n\nWork Timer: 2.5 XP per 10 min solo (15 XP/hr) or 3.5 XP per 10 min with a friend within 50 m (21 XP/hr), capped at 3 hours/day (45 XP solo, up to 63 XP co-op)."
           }
         ]
       },
@@ -547,9 +549,9 @@
     "qrHint": "Friends can scan this to add you.",
     "shareCode": "Share code",
     "noResults": "No one found. Check the spelling, or try their friend code.",
-    "requestsTitle": "Requests ({{count}})",
-    "friendsTitle": "Friends ({{count}})",
-    "sentTitle": "Sent ({{count}})",
+    "requestsTitle": "Requests · {{count}}",
+    "friendsTitle": "Friends · {{count}}",
+    "sentTitle": "Sent · {{count}}",
     "empty": "No friends yet. Search for a username, or share your friend code.",
     "loadError": "Couldn't load your friends. Pull down to try again.",
     "add": "Add",
@@ -614,7 +616,7 @@
     "mapArrivalsTitle": "Map arrivals",
     "mapArrivalsLabel": "Share goal arrivals on friends' map",
     "mapArrivalsSublabel": "Shows your Lua at places you reach today",
-    "mapArrivalsNote": "Off by default. Goals marked private or within 250 m of your home are never shared."
+    "mapArrivalsNote": "Off by default. Goals marked private or within 75 m of your home are never shared."
   },
   "stats": {
     "calendar": {
@@ -627,7 +629,7 @@
       "next": "Next",
       "fewer": "Less",
       "more": "More",
-      "title": "Calendar ·",
+      "title": "Calendar",
       "bestStreak": "Best streak {{count}}d"
     },
     "day": {
@@ -676,7 +678,7 @@
       "weekTitle": "Weekly average"
     },
     "leaderboard": {
-      "title": "Leaderboard ·",
+      "title": "Leaderboard",
       "youBadge": "YOU",
       "rank": "#{{rank}}",
       "seeFull": "See full leaderboard",
@@ -1002,7 +1004,9 @@
     "challengesSublabel": "When a friend challenges you or finishes one",
     "sharedStreaksLabel": "Shared streaks",
     "sharedStreaksSublabel": "Warnings when a shared streak is about to break",
-    "socialNote": "Requires a signed-in Lua account."
+    "socialNote": "Requires a signed-in Lua account.",
+    "coopGoalsLabel": "Co-op goals & bonuses",
+    "coopGoalsSublabel": "Co-op goal invites and walk-together XP bonuses"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua is tracking your walk",
@@ -1064,7 +1068,7 @@
     "receivedBoth": "{{name}} cheered you on! Lua healed +{{health}}% health and gained +{{xp}} XP."
   },
   "challenges": {
-    "sectionTitle": "Weekly Challenges ({{count}})",
+    "sectionTitle": "Weekly Challenges · {{count}}",
     "metricDistance": "Distance",
     "metricStudy": "Work hours",
     "pickPrompt": "Pick a 7-day duel:",
@@ -1084,7 +1088,7 @@
     "rewardClaimed": "You earned +{{xp}} bonus XP."
   },
   "sharedStreaks": {
-    "sectionTitle": "Shared Streaks ({{count}})",
+    "sectionTitle": "Shared Streaks · {{count}}",
     "title": "Shared streak",
     "activeLabel": "{{count}}-day shared streak",
     "startHint": "Finish goals together · 1 freeze/wk",
@@ -1099,5 +1103,63 @@
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}-day shared streak!",
     "rewardClaimed": "You and {{name}} hit a milestone together — +{{xp}} bonus XP!"
+  },
+  "coop": {
+    "badgeWith": "Co-op · {{name}}",
+    "invite": {
+      "buttonShort": "Invite",
+      "addModalLabel": "Invite friends",
+      "addModalHint": "Co-op +50 XP · Within 5m +35 XP",
+      "unavailableHint": "Pick a non-private place away from Home to invite friends",
+      "selectedFriends": "Inviting {{names}}",
+      "sentTitle": "Co-op invite sent!",
+      "sentMessage_one": "Sent a co-op goal invite for {{place}}.",
+      "sentMessage_other": "Sent {{count}} co-op goal invites for {{place}}.",
+      "limitTitle": "Invite limit reached",
+      "limitMessage": "You've sent the most co-op invites allowed today. Try again tomorrow.",
+      "alreadyTitle": "Already invited",
+      "alreadyMessage": "You already invited this friend to that goal."
+    },
+    "picker": {
+      "title": "Invite to goal",
+      "subtitle": "Earn +{{coopXp}} XP together (+{{walkXp}} XP if you arrive within 5 min)",
+      "signInPrompt": "Sign in to invite friends to co-op goals.",
+      "noFriends": "Add friends first to invite them to your goals.",
+      "sendButton_one": "Send invite",
+      "sendButton_other": "Send {{count}} invites",
+      "doneWithCount_one": "Done (1 friend)",
+      "doneWithCount_other": "Done ({{count}} friends)"
+    },
+    "invites": {
+      "sectionTitle": "Co-op Goals · {{count}}",
+      "incomingTitle": "Co-op Invites · {{count}}",
+      "fromMeta": "From {{name}} - {{when}}",
+      "sentMeta": "Invited {{name}} - {{when}}",
+      "join": "Join",
+      "joinedBadge": "Joined",
+      "bonusHint": "Reach together for +{{coopXp}} XP · within 5m +{{walkXp}} XP",
+      "joinedTitle": "Added to your Schedule",
+      "joinedMessage": "\"{{title}}\" at {{place}} is on your Schedule. Arrive together for +{{coopXp}} XP (+{{walkXp}} XP within 5 min)!",
+      "bonusCoop": "Reach together for +{{coopXp}} XP",
+      "bonusWalk": "Within 5m +{{walkXp}} XP"
+    },
+    "banner": {
+      "coopGoalTitle": "Co-op Goal Bonus!",
+      "walkTogetherTitle": "Walk-Together Bonus!",
+      "bothTitle": "Walked Together!",
+      "studyTitle": "Co-op Session Bonus!",
+      "arrivalSubtitle": "You and {{name}} reached {{place}} together.",
+      "studySubtitle": "You and {{name}} focused together at {{place}}.",
+      "coopChip": "Co-op +{{xp}} XP",
+      "walkChip": "Within 5m +{{xp}} XP"
+    },
+    "session": {
+      "boostBadge": "+15% Co-op XP",
+      "studyingWith": "Focusing with {{name}}",
+      "studyingWithMany": "Focusing with {{name}} +{{count}}",
+      "nearbyOne": "{{name}} is checked in here",
+      "nearbyMany": "{{name}} +{{count}} checked in here",
+      "runningBoost": "Co-op Work timer · 21 XP/hr"
+    }
   }
 }

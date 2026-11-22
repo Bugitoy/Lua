@@ -88,7 +88,9 @@
       "untypedHint": "给这个目标设置类型，才能保留它的时间。",
       "start": "开始计时",
       "stop": "停止计时",
-      "running": "计时中"
+      "running": "计时中",
+      "runningWork": "工作计时 · 15 XP/小时",
+      "dailyCapReached": "已达每日 3 小时计时 XP 上限"
     },
     "eta": {
       "lessThanOneMin": "< 1 分钟",
@@ -381,7 +383,7 @@
           },
           {
             "q": "怎样获得 XP 并升级？",
-            "a": "你通过走路获得经验值（XP）。你的 XP 总数永远不会减少。获得 XP 的方式有三种：\n\n步数：每走 100 步 +1 XP\n\n每日步数目标：一天内达到 6,000 步时 +100 XP\n\n目标：每走到一个目标并勾选完成 +50 XP。只有在上一个获得 XP 的目标之后又走了至少 200 步（或 150 米），目标才会给 XP；同一地点的目标只给一次 XP。\n\n工作时长仍会记录，但不会获得 XP。"
+            "a": "你通过走路获得经验值（XP）。你的 XP 总数永远不会减少。获得 XP 的方式有三种：\n\n步数：每走 100 步 +1 XP\n\n每日步数目标：一天内达到 6,000 步时 +100 XP\n\n目标：每走到一个目标并勾选完成 +50 XP。只有在上一个获得 XP 的目标之后又走了至少 200 步（或 150 米），目标才会给 XP；同一地点的目标只给一次 XP。\n\n工作计时：独自每10分钟 2.5 XP（15 XP/小时），与50米内好友一起每10分钟 3.5 XP（21 XP/小时），每日上限3小时（独自 45 XP，协作最高 63 XP）。"
           }
         ]
       },
@@ -545,9 +547,9 @@
     "qrHint": "好友扫描此码即可添加你。",
     "shareCode": "分享好友码",
     "noResults": "没有找到。请检查拼写,或试试对方的好友码。",
-    "requestsTitle": "请求({{count}})",
-    "friendsTitle": "好友({{count}})",
-    "sentTitle": "已发送({{count}})",
+    "requestsTitle": "请求 · {{count}}",
+    "friendsTitle": "好友 · {{count}}",
+    "sentTitle": "已发送 · {{count}}",
     "empty": "还没有好友。搜索用户名,或分享你的好友码。",
     "loadError": "无法加载好友列表。下拉重试。",
     "add": "添加",
@@ -612,7 +614,7 @@
     "mapArrivalsTitle": "地图到达标记",
     "mapArrivalsLabel": "在好友地图上分享目标到达",
     "mapArrivalsSublabel": "在今天到达的地点显示你的 Lua",
-    "mapArrivalsNote": "默认关闭。设为私密的目标或距离家 250 米以内的地点绝不会分享。"
+    "mapArrivalsNote": "默认关闭。设为私密的目标或距离家 75 米以内的地点绝不会分享。"
   },
   "stats": {
     "calendar": {
@@ -625,7 +627,7 @@
       "next": "下一个",
       "fewer": "少",
       "more": "多",
-      "title": "日历 ·",
+      "title": "日历",
       "bestStreak": "最长连续 {{count}} 天"
     },
     "day": {
@@ -674,7 +676,7 @@
       "weekTitle": "每周平均"
     },
     "leaderboard": {
-      "title": "排行榜 ·",
+      "title": "排行榜",
       "youBadge": "你",
       "rank": "#{{rank}}",
       "seeFull": "查看完整排行榜",
@@ -1000,7 +1002,9 @@
     "challengesSublabel": "好友发起或完成挑战时",
     "sharedStreaksLabel": "共同连胜",
     "sharedStreaksSublabel": "共同连胜即将中断时的提醒",
-    "socialNote": "需要已登录的 Lua 账号。"
+    "socialNote": "需要已登录的 Lua 账号。",
+    "coopGoalsLabel": "协作目标与奖励",
+    "coopGoalsSublabel": "协作目标邀请与同行 XP 奖励"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua 正在记录你的步行",
@@ -1062,7 +1066,7 @@
     "receivedBoth": "{{name}}为你加油！Lua 恢复了 +{{health}}% 健康并获得 +{{xp}} XP。"
   },
   "challenges": {
-    "sectionTitle": "每周挑战 ({{count}})",
+    "sectionTitle": "每周挑战 · {{count}}",
     "metricDistance": "距离",
     "metricStudy": "工作时长",
     "pickPrompt": "选择 7 天对决项目：",
@@ -1082,7 +1086,7 @@
     "rewardClaimed": "你获得了 +{{xp}} 奖励 XP。"
   },
   "sharedStreaks": {
-    "sectionTitle": "共同连胜 ({{count}})",
+    "sectionTitle": "共同连胜 · {{count}}",
     "title": "共同连胜",
     "activeLabel": "{{count}} 天共同连胜",
     "startHint": "每日共同完成 · 每周1次保护",
@@ -1097,5 +1101,63 @@
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}} 天共同连胜！",
     "rewardClaimed": "你和 {{name}} 一起达成里程碑 — 获得 +{{xp}} 奖励 XP！"
+  },
+  "coop": {
+    "badgeWith": "协作 · {{name}}",
+    "invite": {
+      "buttonShort": "邀请",
+      "addModalLabel": "邀请好友",
+      "addModalHint": "协作 +50 XP · 5分钟内 +35 XP",
+      "unavailableHint": "选择远离家的非私密地点即可邀请好友",
+      "selectedFriends": "将邀请 {{names}}",
+      "sentTitle": "协作邀请已发送！",
+      "sentMessage_one": "已发送前往{{place}}的协作目标邀请。",
+      "sentMessage_other": "已发送 {{count}} 份前往{{place}}的协作目标邀请。",
+      "limitTitle": "今日邀请已达上限",
+      "limitMessage": "今天发送的协作邀请已达上限，请明天再试。",
+      "alreadyTitle": "已邀请过",
+      "alreadyMessage": "你已经邀请过这位好友参加该目标了。"
+    },
+    "picker": {
+      "title": "邀请加入目标",
+      "subtitle": "同日到达 +{{coopXp}} XP（5分钟内同到再 +{{walkXp}} XP）",
+      "signInPrompt": "登录后即可邀请好友加入协作目标。",
+      "noFriends": "先添加好友，再邀请他们一起完成目标吧。",
+      "sendButton_one": "发送邀请",
+      "sendButton_other": "发送 {{count}} 份邀请",
+      "doneWithCount_one": "完成（1位好友）",
+      "doneWithCount_other": "完成（{{count}}位好友）"
+    },
+    "invites": {
+      "sectionTitle": "协作目标 · {{count}}",
+      "incomingTitle": "协作邀请 · {{count}}",
+      "fromMeta": "来自 {{name}} - {{when}}",
+      "sentMeta": "已邀请 {{name}} - {{when}}",
+      "join": "加入",
+      "joinedBadge": "已加入",
+      "bonusHint": "同日到达 +{{coopXp}} XP · 5分钟内 +{{walkXp}} XP",
+      "joinedTitle": "已添加到日程",
+      "joinedMessage": "「{{title}}」（{{place}}）已加入日程。一起到达可获得 +{{coopXp}} XP（5分钟内再 +{{walkXp}} XP）！",
+      "bonusCoop": "同日到达 +{{coopXp}} XP",
+      "bonusWalk": "5分钟内 +{{walkXp}} XP"
+    },
+    "banner": {
+      "coopGoalTitle": "协作目标奖励！",
+      "walkTogetherTitle": "同行奖励！",
+      "bothTitle": "结伴同行成功！",
+      "studyTitle": "协作专注奖励！",
+      "arrivalSubtitle": "你和{{name}}一起到达了{{place}}。",
+      "studySubtitle": "你和{{name}}在{{place}}一起专注学习。",
+      "coopChip": "协作 +{{xp}} XP",
+      "walkChip": "5分钟内 +{{xp}} XP"
+    },
+    "session": {
+      "boostBadge": "+15% 协作 XP",
+      "studyingWith": "正在与{{name}}一起专注",
+      "studyingWithMany": "正在与{{name}}等{{count}}位好友专注",
+      "nearbyOne": "{{name}}也在这里签到",
+      "nearbyMany": "{{name}}等{{count}}位好友也在这里",
+      "runningBoost": "协作工作计时 · 21 XP/小时"
+    }
   }
 }

@@ -88,7 +88,9 @@
       "untypedHint": "Donnez un type à cet objectif pour garder son temps.",
       "start": "Lancer le minuteur",
       "stop": "Arrêter le minuteur",
-      "running": "Minuteur en cours"
+      "running": "Minuteur en cours",
+      "runningWork": "Chrono travail · 15 XP/h",
+      "dailyCapReached": "Limite quotidienne de 3 h atteinte"
     },
     "eta": {
       "lessThanOneMin": "< 1 min",
@@ -383,7 +385,7 @@
           },
           {
             "q": "Comment gagner de l'XP et monter de niveau ?",
-            "a": "Vous gagnez des points d'expérience (XP) en marchant. Votre total d'XP ne baisse jamais. Il y a trois façons de gagner de l'XP :\n\nPas : +1 XP tous les 100 pas\n\nObjectif de pas quotidien : +100 XP quand vous atteignez 6 000 pas dans la journée\n\nObjectifs : +50 XP pour chaque objectif rejoint à pied puis coché. Un objectif ne rapporte que si vous avez marché au moins 200 pas (ou 150 mètres) depuis le dernier objectif récompensé, et les objectifs au même endroit ne rapportent qu'une fois.\n\nLe temps de travail est toujours suivi, mais il ne rapporte pas d'XP."
+            "a": "Vous gagnez des points d'expérience (XP) en marchant. Votre total d'XP ne baisse jamais. Il y a trois façons de gagner de l'XP :\n\nPas : +1 XP tous les 100 pas\n\nObjectif de pas quotidien : +100 XP quand vous atteignez 6 000 pas dans la journée\n\nObjectifs : +50 XP pour chaque objectif rejoint à pied puis coché. Un objectif ne rapporte que si vous avez marché au moins 200 pas (ou 150 mètres) depuis le dernier objectif récompensé, et les objectifs au même endroit ne rapportent qu'une fois.\n\nChrono travail : 2,5 XP toutes les 10 min en solo (15 XP/h) ou 3,5 XP toutes les 10 min avec un ami à moins de 50 m (21 XP/h), limité à 3 h/jour (45 XP solo, jusqu'à 63 XP en coop)."
           }
         ]
       },
@@ -547,9 +549,9 @@
     "qrHint": "Tes amis peuvent le scanner pour t'ajouter.",
     "shareCode": "Partager le code",
     "noResults": "Personne trouvé. Vérifie l'orthographe ou essaie son code ami.",
-    "requestsTitle": "Demandes ({{count}})",
-    "friendsTitle": "Amis ({{count}})",
-    "sentTitle": "Envoyées ({{count}})",
+    "requestsTitle": "Demandes · {{count}}",
+    "friendsTitle": "Amis · {{count}}",
+    "sentTitle": "Envoyées · {{count}}",
     "empty": "Pas encore d'amis. Cherche un nom d'utilisateur ou partage ton code ami.",
     "loadError": "Impossible de charger tes amis. Tire vers le bas pour réessayer.",
     "add": "Ajouter",
@@ -614,7 +616,7 @@
     "mapArrivalsTitle": "Arrivées sur la carte",
     "mapArrivalsLabel": "Partager tes arrivées sur la carte des amis",
     "mapArrivalsSublabel": "Affiche ta Lua aux lieux atteints aujourd'hui",
-    "mapArrivalsNote": "Désactivé par défaut. Les objectifs privés ou à moins de 250 m de chez toi ne sont jamais partagés."
+    "mapArrivalsNote": "Désactivé par défaut. Les objectifs privés ou à moins de 75 m de chez toi ne sont jamais partagés."
   },
   "stats": {
     "calendar": {
@@ -627,7 +629,7 @@
       "next": "Suivant",
       "fewer": "Moins",
       "more": "Plus",
-      "title": "Calendrier ·",
+      "title": "Calendrier",
       "bestStreak": "Meilleure série {{count}} j"
     },
     "day": {
@@ -676,7 +678,7 @@
       "weekTitle": "Moyenne de la semaine"
     },
     "leaderboard": {
-      "title": "Classement ·",
+      "title": "Classement",
       "youBadge": "VOUS",
       "rank": "#{{rank}}",
       "seeFull": "Voir tout le classement",
@@ -1002,7 +1004,9 @@
     "challengesSublabel": "Quand un ami te lance un défi ou en termine un",
     "sharedStreaksLabel": "Séries partagées",
     "sharedStreaksSublabel": "Alertes quand une série partagée risque de se briser",
-    "socialNote": "Nécessite un compte Lua connecté."
+    "socialNote": "Nécessite un compte Lua connecté.",
+    "coopGoalsLabel": "Objectifs coop et bonus",
+    "coopGoalsSublabel": "Invitations d'objectifs et bonus XP de marche ensemble"
   },
   "backgroundTracking": {
     "notificationTitle": "Lua suit votre marche",
@@ -1064,7 +1068,7 @@
     "receivedBoth": "{{name}} t'encourage ! Lua récupère +{{health}} % de santé et gagne +{{xp}} XP."
   },
   "challenges": {
-    "sectionTitle": "Défis hebdomadaires ({{count}})",
+    "sectionTitle": "Défis hebdomadaires · {{count}}",
     "metricDistance": "Distance",
     "metricStudy": "Heures de travail",
     "pickPrompt": "Choisis un duel de 7 jours :",
@@ -1084,7 +1088,7 @@
     "rewardClaimed": "Tu as gagné +{{xp}} XP bonus."
   },
   "sharedStreaks": {
-    "sectionTitle": "Séries partagées ({{count}})",
+    "sectionTitle": "Séries partagées · {{count}}",
     "title": "Série partagée",
     "activeLabel": "Série partagée de {{count}} j",
     "startHint": "Objectifs ensemble · 1 gel/sem.",
@@ -1099,5 +1103,63 @@
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "Série partagée de {{days}} jours !",
     "rewardClaimed": "Toi et {{name}} avez franchi un cap ensemble — +{{xp}} XP bonus !"
+  },
+  "coop": {
+    "badgeWith": "Coop · {{name}}",
+    "invite": {
+      "buttonShort": "Inviter",
+      "addModalLabel": "Inviter des amis",
+      "addModalHint": "Coop +50 XP · Sous 5 min +35 XP",
+      "unavailableHint": "Choisis un lieu non privé loin de chez toi pour inviter",
+      "selectedFriends": "Invitation : {{names}}",
+      "sentTitle": "Invitation coop envoyée !",
+      "sentMessage_one": "Invitation coop envoyée pour {{place}}.",
+      "sentMessage_other": "{{count}} invitations coop envoyées pour {{place}}.",
+      "limitTitle": "Limite d'invitations atteinte",
+      "limitMessage": "Tu as atteint le maximum d'invitations coop pour aujourd'hui. Réessaie demain.",
+      "alreadyTitle": "Déjà invité",
+      "alreadyMessage": "Tu as déjà invité cet ami à cet objectif."
+    },
+    "picker": {
+      "title": "Inviter à l'objectif",
+      "subtitle": "Gagnez +{{coopXp}} XP ensemble (+{{walkXp}} XP en arrivant à 5 min d'intervalle)",
+      "signInPrompt": "Connecte-toi pour inviter des amis à des objectifs coop.",
+      "noFriends": "Ajoute d'abord des amis pour les inviter à tes objectifs.",
+      "sendButton_one": "Envoyer l'invitation",
+      "sendButton_other": "Envoyer {{count}} invitations",
+      "doneWithCount_one": "Terminé (1 ami)",
+      "doneWithCount_other": "Terminé ({{count}} amis)"
+    },
+    "invites": {
+      "sectionTitle": "Objectifs Coop · {{count}}",
+      "incomingTitle": "Invitations Coop · {{count}}",
+      "fromMeta": "De {{name}} - {{when}}",
+      "sentMeta": "{{name}} invité - {{when}}",
+      "join": "Rejoindre",
+      "joinedBadge": "Rejoint",
+      "bonusHint": "Ensemble +{{coopXp}} XP · à 5 min près +{{walkXp}} XP",
+      "joinedTitle": "Ajouté à ton planning",
+      "joinedMessage": "« {{title}} » à {{place}} est dans ton planning. Arrivez ensemble pour +{{coopXp}} XP (+{{walkXp}} XP à 5 min près) !",
+      "bonusCoop": "Ensemble +{{coopXp}} XP",
+      "bonusWalk": "À 5 min près +{{walkXp}} XP"
+    },
+    "banner": {
+      "coopGoalTitle": "Bonus d'objectif coop !",
+      "walkTogetherTitle": "Bonus marche ensemble !",
+      "bothTitle": "Marche ensemble !",
+      "studyTitle": "Bonus session coop !",
+      "arrivalSubtitle": "Toi et {{name}} avez atteint {{place}} ensemble.",
+      "studySubtitle": "Toi et {{name}} avez travaillé ensemble à {{place}}.",
+      "coopChip": "Coop +{{xp}} XP",
+      "walkChip": "Sous 5 min +{{xp}} XP"
+    },
+    "session": {
+      "boostBadge": "+15% XP Coop",
+      "studyingWith": "Session avec {{name}}",
+      "studyingWithMany": "Session avec {{name}} +{{count}}",
+      "nearbyOne": "{{name}} est ici aussi",
+      "nearbyMany": "{{name}} +{{count}} sont ici",
+      "runningBoost": "Chrono travail coop · 21 XP/h"
+    }
   }
 }
