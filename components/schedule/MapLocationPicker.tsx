@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -11,6 +12,7 @@ import {
 import MapView, { type MapPressEvent, type Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useMapPinBitmap } from "@/components/map/mapPinMarker";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN, MAP_REGION_DELTA } from "@/constants/mapAssets";
 import { reverseGeocode, type NearbyPlace } from "@/lib/nearbyPlacesProvider";
@@ -44,6 +46,7 @@ export function MapLocationPicker({
 }: MapLocationPickerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const pickerPin = useMapPinBitmap("destination", false);
   const mapRef = useRef<MapView | null>(null);
 
   const initialRegion = useMemo<Region>(
@@ -171,8 +174,29 @@ export function MapLocationPicker({
       />
 
       {/* Fixed pin — its tip marks the map centre. */}
-      <View pointerEvents="none" style={styles.pinWrap}>
-        <Ionicons name="location" size={PIN_SIZE} color={LUA_GREEN} />
+      <View
+        pointerEvents="none"
+        style={
+          pickerPin
+            ? {
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                marginLeft: -pickerPin.widthDp / 2,
+                marginTop: -pickerPin.heightDp * pickerPin.anchorY,
+              }
+            : styles.pinWrap
+        }
+      >
+        {pickerPin ? (
+          <Image
+            source={pickerPin.image}
+            fadeDuration={0}
+            style={{ width: pickerPin.widthDp, height: pickerPin.heightDp }}
+          />
+        ) : (
+          <Ionicons name="location" size={PIN_SIZE} color={LUA_GREEN} />
+        )}
       </View>
 
       <View

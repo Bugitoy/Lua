@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import MapView, {
@@ -15,6 +15,7 @@ import MapView, {
 } from "react-native-maps";
 
 import { useFriendPinBitmap } from "@/components/map/friendPinMarker";
+import { useMapPinBitmaps } from "@/components/map/mapPinMarker";
 import { useUserWalkSpriteFrames } from "@/components/map/userSpriteMarker";
 import {
   LUA_GREEN,
@@ -224,6 +225,7 @@ function GeoMapViewImpl({
   interactive = true,
 }: GeoMapViewProps) {
   const { t } = useTranslation();
+  const mapPins = useMapPinBitmaps();
   const mapRef = useRef<MapView | null>(null);
   const hasCenteredOnUserRef = useRef(false);
   /** Wall-clock ms of the previous GPS fix, used to size the next marker tween. */
@@ -356,6 +358,10 @@ function GeoMapViewImpl({
   /** Tapping a marker selects it; null while the map is a static preview. */
   const select = interactive && onSelect ? onSelect : null;
 
+  const handleSelectYou = useCallback(() => {
+    select?.({ kind: "you" });
+  }, [select]);
+
   const handleMapPress = (event: MapPressEvent) => {
     // iOS also reports marker taps here; those are handled by the marker.
     if (event.nativeEvent.action === "marker-press") return;
@@ -427,18 +433,24 @@ function GeoMapViewImpl({
           />
         ))}
 
-        {scheduledItems.map((item) => (
-          <Marker
-            key={`pin-${item.id}`}
-            coordinate={{
-              latitude: item.latitude,
-              longitude: item.longitude,
-            }}
-            onPress={select ? () => select({ kind: "goal", id: item.id }) : undefined}
-            pinColor={item.completed ? LUA_GREEN : GOAL_PENDING_PIN}
-            zIndex={100}
-          />
-        ))}
+        {scheduledItems.map((item) => {
+          const pin = item.completed ? mapPins.goalCompleted : mapPins.goalPending;
+          return (
+            <Marker
+              key={`pin-${item.id}`}
+              coordinate={{
+                latitude: item.latitude,
+                longitude: item.longitude,
+              }}
+              onPress={select ? () => select({ kind: "goal", id: item.id }) : undefined}
+              image={pin?.image}
+              anchor={pin ? { x: 0.5, y: pin.anchorY } : undefined}
+              pinColor={pin ? undefined : item.completed ? LUA_GREEN : GOAL_PENDING_PIN}
+              tracksViewChanges={false}
+              zIndex={100}
+            />
+          );
+        })}
 
         {currentLocation && animatedCoordinateRef.current ? (
           <UserSpriteMarker
@@ -446,7 +458,7 @@ function GeoMapViewImpl({
             heading={currentLocation.heading}
             isStationary={isStationary}
             animating={onScreen && isFocused}
-            onPress={select ? () => select({ kind: "you" }) : undefined}
+            onPress={select ? handleSelectYou : undefined}
           />
         ) : null}
 
@@ -454,7 +466,11 @@ function GeoMapViewImpl({
           <Marker
             coordinate={destination}
             onPress={select ? () => select({ kind: "destination" }) : undefined}
-            pinColor={LUA_GREEN}
+            image={mapPins.destination?.image}
+            anchor={mapPins.destination ? { x: 0.5, y: mapPins.destination.anchorY } : undefined}
+            pinColor={mapPins.destination ? undefined : LUA_GREEN}
+            tracksViewChanges={false}
+            zIndex={150}
           />
         ) : null}
 
@@ -475,7 +491,10 @@ function GeoMapViewImpl({
               longitude: place.longitude,
             }}
             onPress={select ? () => select({ kind: "place", id: place.id }) : undefined}
-            pinColor="#f59e0b"
+            image={mapPins.place?.image}
+            anchor={mapPins.place ? { x: 0.5, y: mapPins.place.anchorY } : undefined}
+            pinColor={mapPins.place ? undefined : "#f59e0b"}
+            tracksViewChanges={false}
           />
         ))}
 
