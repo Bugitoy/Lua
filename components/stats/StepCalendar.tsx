@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import { Image, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { renderMiniMonthBitmap, type MiniMonthCell } from "@/components/schedule/miniMonthBitmap";
 import { BarChart, type ChartBar } from "@/components/stats/BarChart";
 import {
   METRICS,
@@ -18,11 +19,11 @@ import { DropdownMenu } from "@/components/stats/DropdownMenu";
 import { MetricButtons } from "@/components/stats/MetricButtons";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { addDays, daysIn, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
+import { addDays, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
 import { startOfDay } from "@/lib/dayKey";
 import { isStreakDay, type DayHistory, type DayRecord } from "@/lib/dayHistory";
 import { goalTypeName, isWorkType, useGoalTypes } from "@/lib/goalTypes";
-import { formatAppDate, getAppLocale } from "@/lib/i18n/formatLocale";
+import { formatAppDate, getAppLocale, getWeekdayLabels } from "@/lib/i18n/formatLocale";
 
 const VIEWS: CalendarView[] = ["week", "month", "year"];
 
@@ -368,10 +369,10 @@ function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWi
   const ring = selected ? SELECTED_RING : isToday ? TODAY_RING : null;
   return (
     <Pressable
-      onPress={() => onSelectDay?.(day)}
+      onPress={onSelectDay ? () => onSelectDay(day) : undefined}
       disabled={future || !onSelectDay}
-      accessibilityLabel={formatAppDate(startOfDay(day), { weekday: "long", month: "long", day: "numeric" })}
-      accessibilityState={{ selected }}
+      accessibilityLabel={onSelectDay ? formatAppDate(startOfDay(day), { weekday: "long", month: "long", day: "numeric" }) : undefined}
+      accessibilityState={onSelectDay ? { selected } : undefined}
       style={{
         width: size,
         height: size,
@@ -392,18 +393,17 @@ function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWi
 function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDay, width }: GridProps & { weeks: Week[] }) {
   const target = useContext(TimeTargetContext);
   const size = Math.floor((width - GAP * 6) / 7);
-  // Any week works for weekday names; use the first real day shown.
-  const firstWeek = weekDays(weeks.flat().find((d): d is string => d != null)!);
+  const weekdays = getWeekdayLabels("narrow");
 
   return (
     <View style={{ gap: GAP }}>
       <View style={{ flexDirection: "row", gap: GAP }}>
-        {firstWeek.map((day) => (
+        {weekdays.map((label, i) => (
           <Text
-            key={day}
+            key={i}
             style={{ width: size, textAlign: "center", fontFamily: Pixelify.medium, fontSize: 11, color: "#a3a3a3" }}
           >
-            {formatAppDate(startOfDay(day), { weekday: "narrow" })}
+            {label}
           </Text>
         ))}
       </View>
@@ -416,7 +416,7 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDa
             const color = future ? "#a3a3a3" : metricShade(metric, record, target) >= 3 ? "#ffffff" : "#404040";
             return (
               <DayCell
-                key={day}
+                key={i}
                 day={day}
                 metric={metric}
                 todayKey={todayKey}
@@ -427,7 +427,7 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDa
                 ringWidth={2}
                 onSelectDay={onSelectDay}
               >
-                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color }}>{startOfDay(day).getDate()}</Text>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color }}>{Number(day.slice(8, 10))}</Text>
               </DayCell>
             );
           })}
@@ -452,21 +452,47 @@ function YearGrid({
   const { accent } = METRICS[metric];
   const tileW = (width - YEAR_COL_GAP * (YEAR_COLS - 1)) / YEAR_COLS;
   const pad = 3;
-  // Not rounded down, so the squares use all of the tile's width.
-  const cell = (tileW - pad * 2 - YEAR_CELL_GAP * 6) / 7;
+  const gridW = tileW - pad * 2;
+  const cell = (gridW - YEAR_CELL_GAP * 6) / 7;
   const todayMonth = todayKey.slice(0, 7);
+  const shades = METRICS[metric].shades;
 
   const months = Array.from({ length: 12 }, (_, m) => {
     const first = `${year}-${String(m + 1).padStart(2, "0")}-01`;
     const weeks = monthWeeks(first);
-    const days = daysIn(weeks).filter((d) => d <= todayKey);
-    const active = days.filter((d) => metricShade(metric, recordFor(d), target) > 0).length;
-    return { m, first, weeks, elapsed: days.length, active };
+    let elapsed = 0;
+    let active = 0;
+    const rows: (MiniMonthCell | null)[][] = weeks.map((week) =>
+      week.map((day) => {
+        if (!day) return null;
+        const future = day > todayKey;
+        const record = future ? undefined : recordFor(day);
+        const shadeIdx = future ? 0 : metricShade(metric, record, target);
+        if (!future) {
+          elapsed++;
+          if (shadeIdx > 0) active++;
+        }
+        return {
+          fill: future ? null : shades[shadeIdx],
+          ring: day === selectedDay ? SELECTED_RING : day === todayKey ? TODAY_RING : null,
+          dashed: future,
+        };
+      }),
+    );
+    const bitmap = renderMiniMonthBitmap({
+      rows,
+      widthDp: gridW,
+      cellDp: cell,
+      gapDp: YEAR_CELL_GAP,
+      radiusDp: 3,
+      ringWidthDp: 1.5,
+    });
+    return { m, first, bitmap, elapsed, active };
   });
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: YEAR_COL_GAP, rowGap: 10 }}>
-      {months.map(({ m, first, weeks, elapsed, active }) => {
+      {months.map(({ m, first, bitmap, elapsed, active }) => {
         const isNow = first.slice(0, 7) === todayMonth;
         const future = first > todayKey;
         return (
@@ -493,30 +519,13 @@ function YearGrid({
                 </Text>
               )}
             </View>
-            {/* The whole month is one button; its squares don't take taps. */}
-            <View style={{ gap: YEAR_CELL_GAP }} pointerEvents="none">
-              {weeks.map((week, w) => (
-                <View key={w} style={{ flexDirection: "row", gap: YEAR_CELL_GAP }}>
-                  {week.map((day, i) =>
-                    day ? (
-                      <DayCell
-                        key={day}
-                        day={day}
-                        metric={metric}
-                        todayKey={todayKey}
-                        selected={day === selectedDay}
-                        record={recordFor(day)}
-                        size={cell}
-                        radius={3}
-                        ringWidth={1.5}
-                      />
-                    ) : (
-                      <View key={i} style={{ width: cell, height: cell }} />
-                    ),
-                  )}
-                </View>
-              ))}
-            </View>
+            {bitmap ? (
+              <Image
+                source={{ uri: bitmap.uri }}
+                fadeDuration={0}
+                style={{ width: bitmap.widthDp, height: bitmap.heightDp }}
+              />
+            ) : null}
           </Pressable>
         );
       })}

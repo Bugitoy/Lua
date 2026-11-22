@@ -32,12 +32,24 @@ export function weekDays(day: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }
 
+const monthWeeksCache = new Map<string, Week[]>();
+
 /** Weeks covering the month containing `day`, padded with null outside the month. */
 export function monthWeeks(day: string): Week[] {
+  const monthKey = day.slice(0, 7);
+  const cached = monthWeeksCache.get(monthKey);
+  if (cached) return cached;
+
   const start = startOfDay(day);
   const first = new Date(start.getFullYear(), start.getMonth(), 1);
   const last = new Date(start.getFullYear(), start.getMonth() + 1, 0);
-  return weeksBetween(first, last);
+  const weeks = weeksBetween(first, last);
+  if (monthWeeksCache.size >= 120) {
+    const oldest = monthWeeksCache.keys().next().value;
+    if (oldest !== undefined) monthWeeksCache.delete(oldest);
+  }
+  monthWeeksCache.set(monthKey, weeks);
+  return weeks;
 }
 
 function weeksBetween(first: Date, last: Date): Week[] {

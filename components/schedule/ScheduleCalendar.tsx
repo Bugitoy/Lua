@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
-import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Image, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { renderMiniMonthBitmap, type MiniMonthCell } from "@/components/schedule/miniMonthBitmap";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { daysIn, monthWeeks, shiftPeriod, weekDays, type Week } from "@/lib/calendarGrid";
+import { monthWeeks, shiftPeriod, type Week } from "@/lib/calendarGrid";
 import { startOfDay } from "@/lib/dayKey";
-import { formatAppDate } from "@/lib/i18n/formatLocale";
+import { formatAppDate, getWeekdayLabels } from "@/lib/i18n/formatLocale";
 
 /** A day shows one line per goal, up to this many. */
 const MAX_LINES = 4;
@@ -46,7 +47,7 @@ type ScheduleCalendarProps = {
  * goals it has; tapping one of them opens that month again. Today is
  * outlined; the chosen day is filled green.
  */
-export function ScheduleCalendar({
+export const ScheduleCalendar = memo(function ScheduleCalendar({
   selectedDay,
   today,
   onSelectDay,
@@ -54,7 +55,7 @@ export function ScheduleCalendar({
   minDay,
   monthOnly = false,
 }: ScheduleCalendarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [view, setView] = useState<"month" | "year">("month");
   const [anchor, setAnchor] = useState(selectedDay);
   const [width, setWidth] = useState(0);
@@ -66,36 +67,57 @@ export function ScheduleCalendar({
   }, [selectedDay]);
 
   const showYear = !monthOnly && view === "year";
-  const step = (dir: 1 | -1) => setAnchor(shiftPeriod(anchor, showYear ? "year" : "month", dir));
+  const stepBack = useCallback(
+    () => setAnchor((prev) => shiftPeriod(prev, showYear ? "year" : "month", -1)),
+    [showYear],
+  );
+  const stepForward = useCallback(
+    () => setAnchor((prev) => shiftPeriod(prev, showYear ? "year" : "month", 1)),
+    [showYear],
+  );
   // The date picker can't go back to a month that is all before `minDay`.
   const canGoBack = !minDay || `${anchor.slice(0, 8)}01` > minDay;
 
-  const toggleView = () => {
+  const toggleView = useCallback(() => {
     // The year view opens on the year of the month on screen, and back.
     setView((v) => (v === "month" ? "year" : "month"));
-  };
+  }, []);
 
-  const openMonth = (firstOfMonth: string) => {
+  const openMonth = useCallback((firstOfMonth: string) => {
     setAnchor(firstOfMonth);
     setView("month");
-  };
+  }, []);
 
-  const title = showYear
-    ? String(startOfDay(anchor).getFullYear())
-    : formatAppDate(startOfDay(anchor), { month: "long", year: "numeric" });
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const nextW = e.nativeEvent.layout.width;
+    setWidth((prev) => (prev === nextW ? prev : nextW));
+  }, []);
+
+  const monthKey = anchor.slice(0, 7);
+  const weeks = useMemo(() => monthWeeks(`${monthKey}-01`), [monthKey]);
+  const weekdays = getWeekdayLabels("short");
+  const title = useMemo(
+    () =>
+      showYear
+        ? anchor.slice(0, 4)
+        : formatAppDate(startOfDay(`${monthKey}-01`), { month: "long", year: "numeric" }),
+    // Recompute if the active language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [showYear, monthKey, i18n.language],
+  );
 
   return (
     <View
       className={monthOnly ? "rounded-xl border border-neutral-200 bg-white p-3" : "rounded-3xl bg-white px-4 pb-3 pt-3"}
       style={monthOnly ? undefined : CARD_SHADOW}
-      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={onLayout}
     >
       <View className={`${monthOnly ? "mb-3" : "mb-2"} flex-row items-center justify-between`}>
         <ArrowButton
           icon="chevron-back"
           label={t("schedule.calendar.previous")}
           enabled={showYear || canGoBack}
-          onPress={() => step(-1)}
+          onPress={stepBack}
         />
         {monthOnly ? (
           <Text className="text-neutral-900" style={{ fontFamily: Pixelify.bold, fontSize: 15 }}>
@@ -116,13 +138,13 @@ export function ScheduleCalendar({
             <Ionicons name={showYear ? "chevron-up" : "chevron-down"} size={14} color="#262626" />
           </Pressable>
         )}
-        <ArrowButton icon="chevron-forward" label={t("schedule.calendar.next")} enabled onPress={() => step(1)} />
+        <ArrowButton icon="chevron-forward" label={t("schedule.calendar.next")} enabled onPress={stepForward} />
       </View>
 
       {showYear ? (
         width > 0 ? (
           <YearGrid
-            anchor={anchor}
+            year={Number(anchor.slice(0, 4))}
             today={today}
             selectedDay={selectedDay}
             countFor={countFor}
@@ -133,8 +155,9 @@ export function ScheduleCalendar({
         ) : null
       ) : (
         <MonthGrid
-          weeks={monthWeeks(anchor)}
-          anchor={anchor}
+          weeks={weeks}
+          weekdays={weekdays}
+          monthTitle={title}
           today={today}
           selectedDay={selectedDay}
           countFor={countFor}
@@ -145,13 +168,14 @@ export function ScheduleCalendar({
       )}
     </View>
   );
-}
+});
 
 // ─── Month ────────────────────────────────────────────────────────────────────
 
-function MonthGrid({
+const MonthGrid = memo(function MonthGrid({
   weeks,
-  anchor,
+  weekdays,
+  monthTitle,
   today,
   selectedDay,
   countFor,
@@ -160,7 +184,8 @@ function MonthGrid({
   onSelectDay,
 }: {
   weeks: Week[];
-  anchor: string;
+  weekdays: readonly string[];
+  monthTitle: string;
   today: string;
   selectedDay: string;
   countFor?: (day: string) => number;
@@ -171,26 +196,30 @@ function MonthGrid({
   return (
     <>
       <View className="mb-1.5 flex-row">
-        {weekDays(anchor).map((day) => (
+        {weekdays.map((label, i) => (
           <Text
-            key={day}
+            key={i}
             className="flex-1 text-center text-neutral-400"
             style={{ fontFamily: Pixelify.medium, fontSize: 11 }}
           >
-            {formatAppDate(startOfDay(day), { weekday: "short" })}
+            {label}
           </Text>
         ))}
       </View>
 
+      {/* Fixed positional keys (w, i) let React reuse native day views in place on month switch. */}
       <View style={{ gap: 2 }}>
         {weeks.map((week, w) => (
           <View key={w} className="flex-row">
             {week.map((day, i) =>
               day ? (
                 <DayCell
-                  key={day}
+                  key={i}
                   day={day}
-                  today={today}
+                  dayNum={Number(day.slice(8, 10))}
+                  monthTitle={monthTitle}
+                  isToday={day === today}
+                  past={day < today}
                   selected={day === selectedDay}
                   count={countFor?.(day) ?? 0}
                   disabled={minDay != null && day < minDay}
@@ -206,11 +235,14 @@ function MonthGrid({
       </View>
     </>
   );
-}
+});
 
-function DayCell({
+const DayCell = memo(function DayCell({
   day,
-  today,
+  dayNum,
+  monthTitle,
+  isToday,
+  past,
   selected,
   count,
   disabled,
@@ -218,21 +250,20 @@ function DayCell({
   onPress,
 }: {
   day: string;
-  today: string;
+  dayNum: number;
+  monthTitle: string;
+  isToday: boolean;
+  past: boolean;
   selected: boolean;
   count: number;
   disabled: boolean;
   compact: boolean;
   onPress: (day: string) => void;
 }) {
-  const { t } = useTranslation();
-  const isToday = day === today;
-  const past = day < today;
-  const date = startOfDay(day);
   const textColor = selected ? "#ffffff" : disabled ? "#d4d4d4" : past ? "#8a8a8a" : "#171717";
   const lineColor = selected ? "#ffffff" : LUA_GREEN;
   const lines = Math.min(count, MAX_LINES);
-  const dateLabel = formatAppDate(date, { weekday: "long", month: "long", day: "numeric" });
+  const a11yLabel = count > 0 ? `${monthTitle} ${dayNum}, ${count}` : `${monthTitle} ${dayNum}`;
 
   return (
     <View className="flex-1 items-center">
@@ -240,7 +271,7 @@ function DayCell({
         onPress={() => onPress(day)}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={count > 0 ? t("schedule.calendar.dayGoals", { date: dateLabel, count }) : dateLabel}
+        accessibilityLabel={a11yLabel}
         accessibilityState={{ selected, disabled }}
         className="items-center justify-center active:opacity-70"
         style={{
@@ -254,104 +285,119 @@ function DayCell({
         }}
       >
         <Text style={{ fontFamily: Pixelify.bold, fontSize: compact ? 14 : 15, color: textColor }}>
-          {date.getDate()}
+          {dayNum}
         </Text>
         <View className={`${compact ? "mt-1.5" : "mt-1"} flex-row`} style={{ height: 2.5, gap: 2 }}>
-          {Array.from({ length: lines }, (_, i) => (
-            <View key={i} style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} />
-          ))}
+          {lines >= 1 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+          {lines >= 2 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+          {lines >= 3 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+          {lines >= 4 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
         </View>
       </Pressable>
     </View>
   );
-}
+});
 
 // ─── Year ─────────────────────────────────────────────────────────────────────
 
-/** Twelve small months, three to a row; each square is a day, shaded by its goals. */
-function YearGrid({
-  anchor,
+/** Twelve small months, three to a row; each month grid is rendered as one cached bitmap. */
+const YearGrid = memo(function YearGrid({
+  year,
   today,
   selectedDay,
   countFor,
   width,
   onOpenMonth,
 }: {
-  anchor: string;
+  year: number;
   today: string;
   selectedDay: string;
   countFor?: (day: string) => number;
   width: number;
   onOpenMonth: (firstOfMonth: string) => void;
 }) {
-  const year = startOfDay(anchor).getFullYear();
+  const { i18n } = useTranslation();
   const tileW = (width - YEAR_COL_GAP * (YEAR_COLS - 1)) / YEAR_COLS;
   const cell = (tileW - YEAR_CELL_GAP * 6) / 7;
   const todayMonth = today.slice(0, 7);
 
-  const months = Array.from({ length: 12 }, (_, m) => {
-    const first = `${year}-${String(m + 1).padStart(2, "0")}-01`;
-    const weeks = monthWeeks(first);
-    const counts = new Map(daysIn(weeks).map((d) => [d, countFor?.(d) ?? 0]));
-    let total = 0;
-    for (const n of counts.values()) total += n;
-    return { m, first, weeks, counts, total };
-  });
+  const months = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, m) => {
+        const first = `${year}-${String(m + 1).padStart(2, "0")}-01`;
+        const date = startOfDay(first);
+        const weeks = monthWeeks(first);
+        let total = 0;
+        const rows: (MiniMonthCell | null)[][] = weeks.map((week) =>
+          week.map((day) => {
+            if (!day) return null;
+            const n = countFor?.(day) ?? 0;
+            total += n;
+            const selected = day === selectedDay;
+            const shade = YEAR_SHADES[Math.min(n, YEAR_SHADES.length - 1)];
+            return {
+              fill: selected ? YEAR_SELECTED : shade,
+              ring: day === today ? YEAR_TODAY_RING : null,
+            };
+          }),
+        );
+        const bitmap = renderMiniMonthBitmap({
+          rows,
+          widthDp: tileW,
+          cellDp: cell,
+          gapDp: YEAR_CELL_GAP,
+          radiusDp: 2.5,
+          ringWidthDp: 1.5,
+        });
+        return {
+          m,
+          first,
+          shortName: formatAppDate(date, { month: "short" }),
+          longName: formatAppDate(date, { month: "long", year: "numeric" }),
+          bitmap,
+          total,
+        };
+      }),
+    // Recompute month names if locale changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [year, today, selectedDay, countFor, tileW, cell, i18n.language],
+  );
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: YEAR_COL_GAP, rowGap: 14 }}>
-      {months.map(({ m, first, weeks, counts, total }) => {
+      {months.map(({ m, first, shortName, longName, bitmap, total }) => {
         const isNow = first.slice(0, 7) === todayMonth;
-        const monthName = formatAppDate(startOfDay(first), { month: "long", year: "numeric" });
         return (
           <Pressable
             key={m}
             onPress={() => onOpenMonth(first)}
             accessibilityRole="button"
-            accessibilityLabel={monthName}
+            accessibilityLabel={longName}
             style={({ pressed }) => ({ width: tileW, opacity: pressed ? 0.55 : 1 })}
           >
             <View className="mb-1.5 flex-row items-baseline justify-between">
               <Text style={{ fontFamily: Pixelify.bold, fontSize: 12, color: isNow ? LUA_GREEN : "#262626" }}>
-                {formatAppDate(startOfDay(first), { month: "short" })}
+                {shortName}
               </Text>
               {total > 0 && (
                 <Text style={{ fontFamily: Pixelify.medium, fontSize: 10, color: "#737373" }}>{total}</Text>
               )}
             </View>
-            {/* The whole month is one button; its squares don't take taps. */}
-            <View style={{ gap: YEAR_CELL_GAP }} pointerEvents="none">
-              {weeks.map((week, w) => (
-                <View key={w} style={{ flexDirection: "row", gap: YEAR_CELL_GAP }}>
-                  {week.map((day, i) => {
-                    if (!day) return <View key={i} style={{ width: cell, height: cell }} />;
-                    const selected = day === selectedDay;
-                    const shade = YEAR_SHADES[Math.min(counts.get(day) ?? 0, YEAR_SHADES.length - 1)];
-                    return (
-                      <View
-                        key={day}
-                        style={{
-                          width: cell,
-                          height: cell,
-                          borderRadius: 2.5,
-                          backgroundColor: selected ? YEAR_SELECTED : shade,
-                          borderWidth: day === today ? 1.5 : 0,
-                          borderColor: YEAR_TODAY_RING,
-                        }}
-                      />
-                    );
-                  })}
-                </View>
-              ))}
-            </View>
+            {bitmap ? (
+              <Image
+                source={{ uri: bitmap.uri }}
+                fadeDuration={0}
+                style={{ width: bitmap.widthDp, height: bitmap.heightDp }}
+              />
+            ) : null}
           </Pressable>
         );
       })}
     </View>
   );
-}
+});
 
-function ArrowButton({
+const ArrowButton = memo(function ArrowButton({
   icon,
   label,
   enabled,
@@ -373,4 +419,4 @@ function ArrowButton({
       <Ionicons name={icon} size={18} color={enabled ? "#525252" : "#d4d4d4"} />
     </Pressable>
   );
-}
+});
