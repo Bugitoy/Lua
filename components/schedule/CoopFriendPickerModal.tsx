@@ -1,9 +1,26 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Dimensions,
+  type LayoutChangeEvent,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
@@ -14,6 +31,13 @@ import { showAppNotice } from "@/lib/appAlert";
 import { sendCoopInvites, type CoopInvitePayload } from "@/lib/coop";
 import { useFriends, type Connection } from "@/lib/friends";
 import { COOP_GOAL_BONUS_XP, WALK_TOGETHER_BONUS_XP } from "@/lib/walkingRules";
+
+/** Apple iOS `UISheetPresentationController` curve: swift lift with a long, fluid settle. */
+const IOS_SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const ENTER_BACKDROP_MS = 360;
+const ENTER_SHEET_MS = 440;
+const EXIT_MS = 300;
+const EMPTY_IDS: string[] = [];
 
 type CoopFriendPickerModalProps = {
   visible: boolean;
@@ -32,17 +56,68 @@ type CoopFriendPickerModalProps = {
 /**
  * Bottom sheet for picking one or more accepted friends to invite to a co-op
  * goal. Reused by AddScheduleModal, Schedule goal cards, and Map goal cards.
+ * Mounts only while open (or gliding closed) so closed screens pay zero cost.
  */
-export function CoopFriendPickerModal({
+export const CoopFriendPickerModal = memo(function CoopFriendPickerModal({
   visible,
   onClose,
   goal = null,
-  initialSelectedIds = [],
+  initialSelectedIds = EMPTY_IDS,
   onConfirmIds,
   onSent,
 }: CoopFriendPickerModalProps) {
+  const [mounted, setMounted] = useState(visible);
+  const [prevVisible, setPrevVisible] = useState(visible);
+  const [session, setSession] = useState(() => ({
+    id: 0,
+    goal,
+    initialSelectedIds,
+  }));
+
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) {
+      setMounted(true);
+      setSession((prev) => ({
+        id: prev.id + 1,
+        goal,
+        initialSelectedIds,
+      }));
+    }
+  }
+
+  const handleExited = useCallback(() => {
+    setMounted(false);
+  }, []);
+
+  if (!mounted) return null;
+
+  return (
+    <CoopFriendPickerSheet
+      key={session.id}
+      visible={visible}
+      onClose={onClose}
+      onExited={handleExited}
+      goal={session.goal}
+      initialSelectedIds={session.initialSelectedIds}
+      onConfirmIds={onConfirmIds}
+      onSent={onSent}
+    />
+  );
+});
+
+function CoopFriendPickerSheet({
+  visible,
+  onClose,
+  onExited,
+  goal = null,
+  initialSelectedIds = EMPTY_IDS,
+  onConfirmIds,
+  onSent,
+}: CoopFriendPickerModalProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const account = useAccount();
   const { status, connections } = useFriends();
   const signedIn = account.status === "signedIn";
@@ -55,12 +130,74 @@ export function CoopFriendPickerModal({
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initialSelectedIds));
   const [sending, setSending] = useState(false);
 
+  const fallbackTravel = Math.round(Dimensions.get("window").height * 0.72);
+  const sheetHeightRef = useRef(0);
+  const enteredRef = useRef(false);
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const backdropProgress = useSharedValue(0);
+  const sheetOffset = useSharedValue(0);
+  const sheetOpacity = useSharedValue(0);
+
+  const onSheetLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      const h = Math.ceil(e.nativeEvent.layout.height);
+      if (h > 0) sheetHeightRef.current = h;
+      if (enteredRef.current || !visibleRef.current) return;
+      enteredRef.current = true;
+
+      if (reduceMotion) {
+        sheetOffset.value = 0;
+        sheetOpacity.value = 1;
+        backdropProgress.value = withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) });
+        return;
+      }
+
+      sheetOffset.value = h > 0 ? h : fallbackTravel;
+      sheetOpacity.value = 1;
+      requestAnimationFrame(() => {
+        if (!visibleRef.current) return;
+        backdropProgress.value = withTiming(1, {
+          duration: ENTER_BACKDROP_MS,
+          easing: IOS_SHEET_EASING,
+        });
+        sheetOffset.value = withTiming(0, {
+          duration: ENTER_SHEET_MS,
+          easing: IOS_SHEET_EASING,
+        });
+      });
+    },
+    [backdropProgress, fallbackTravel, reduceMotion, sheetOffset, sheetOpacity],
+  );
+
   useEffect(() => {
-    if (visible) {
-      setSelected(new Set(initialSelectedIds));
-      setSending(false);
+    if (visible) return;
+
+    const exitMs = reduceMotion ? 100 : EXIT_MS;
+    const exitTravel = sheetHeightRef.current > 0 ? sheetHeightRef.current : fallbackTravel;
+    backdropProgress.value = withTiming(0, {
+      duration: Math.max(80, exitMs - 40),
+      easing: Easing.out(Easing.quad),
+    });
+    if (reduceMotion) {
+      sheetOpacity.value = withTiming(0, { duration: exitMs, easing: Easing.out(Easing.quad) });
+    } else {
+      sheetOffset.value = withTiming(exitTravel, {
+        duration: exitMs,
+        easing: IOS_SHEET_EASING,
+      });
     }
-  }, [visible, initialSelectedIds]);
+    const timer = setTimeout(onExited, exitMs + 24);
+    return () => clearTimeout(timer);
+  }, [visible, reduceMotion, fallbackTravel, backdropProgress, sheetOffset, sheetOpacity, onExited]);
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropProgress.value,
+  }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    opacity: sheetOpacity.value,
+    transform: [{ translateY: sheetOffset.value }],
+  }));
 
   const toggle = (id: string) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -138,12 +275,21 @@ export function CoopFriendPickerModal({
   const isImmediate = goal != null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable className="flex-1" onPress={onClose} />
-        <View
+    <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+      <View className="flex-1 justify-end" pointerEvents={visible ? "auto" : "none"}>
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(0, 0, 0, 0.45)" },
+            backdropStyle,
+          ]}
+        >
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        </Animated.View>
+        <Animated.View
+          onLayout={onSheetLayout}
           className="max-h-[82%] rounded-t-3xl bg-white px-5 pt-4"
-          style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 12 }, sheetStyle]}
         >
           <View className="mb-3 flex-row items-center justify-between gap-2">
             <View className="min-w-0 flex-1">
@@ -286,7 +432,7 @@ export function CoopFriendPickerModal({
               </Pressable>
             </>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
