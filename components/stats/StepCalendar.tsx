@@ -215,7 +215,7 @@ export function StepCalendar({
         {/* Month: the shade key. Year: the year's best streak and the shade key. */}
         {(view === "month" || view === "year") && (
           <View className="mt-4 flex-row items-center justify-between gap-2">
-            {view === "year" ? <BestStreak anchor={anchor} todayKey={today.day} recordFor={recordFor} /> : <View />}
+            {view === "year" ? <BestStreak anchor={anchor} metric={metric} todayKey={today.day} recordFor={recordFor} /> : <View />}
             <ShadeKey metric={metric} />
           </View>
         )}
@@ -270,10 +270,12 @@ function ShadeKey({ metric }: { metric: MetricKey }) {
 /** The longest run of streak days (every goal ticked off) in the year shown. */
 function BestStreak({
   anchor,
+  metric,
   todayKey,
   recordFor,
 }: {
   anchor: string;
+  metric: MetricKey;
   todayKey: string;
   recordFor: (day: string) => DayRecord | undefined;
 }) {
@@ -288,7 +290,7 @@ function BestStreak({
   if (best === 0) return <View />;
   return (
     <View className="min-w-0 shrink flex-row items-center gap-1">
-      <Ionicons name="flame" size={13} color="#f97316" />
+      <Ionicons name="flame" size={13} color={METRICS[metric].accent} />
       <Text className="shrink text-neutral-500" style={{ fontFamily: Pixelify.medium, fontSize: 11 }}>
         {t("stats.calendar.bestStreak", { count: best })}
       </Text>

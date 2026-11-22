@@ -117,11 +117,17 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
 
   const canTick = status === "reached" && onTickOff != null;
   const hint = goal.onPress ? t("schedule.card.editHint") : goal.onLongPress ? t("schedule.remove.hint") : undefined;
+  const handleLongPress = goal.onLongPress
+    ? () => {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        goal.onLongPress?.();
+      }
+    : undefined;
 
   return (
     <Pressable
       onPress={goal.onPress}
-      onLongPress={goal.onLongPress}
+      onLongPress={handleLongPress}
       disabled={!goal.onPress && !goal.onLongPress}
       accessibilityHint={hint}
       className="px-4 py-3.5 active:bg-neutral-50"

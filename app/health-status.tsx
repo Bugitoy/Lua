@@ -113,8 +113,8 @@ export default function HealthStatusScreen() {
           {healthTitle}
         </Text>
         <Text
-          className="mb-5 text-center text-base leading-relaxed text-neutral-500"
-          style={{ fontFamily: Pixelify.regular }}
+          className="mb-5 text-center text-neutral-500"
+          style={{ fontFamily: Pixelify.regular, fontSize: 13, lineHeight: 19 }}
         >
           {healthSubtitle}
         </Text>

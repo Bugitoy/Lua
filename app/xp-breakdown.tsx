@@ -859,8 +859,8 @@ export default function XpBreakdownScreen() {
                 {t("xpBreakdown.emptyTitle")}
               </Text>
               <Text
-                className="mt-1 text-center leading-5"
-                style={{ fontFamily: Pixelify.regular, fontSize: 12, color: "#6B7280" }}
+                className="mt-1 text-center"
+                style={{ fontFamily: Pixelify.regular, fontSize: 11, lineHeight: 16, color: "#6B7280" }}
               >
                 {t("xpBreakdown.emptyBody")}
               </Text>

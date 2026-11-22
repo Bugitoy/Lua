@@ -1171,7 +1171,7 @@
     "toNextReward": "{{xp}} XP avant {{item}}",
     "upToDate": "À jour",
     "breakdownTitle": "Détail du jour",
-    "emptyTitle": "Aucun XP gagné aujourd’hui",
+    "emptyTitle": "Aucun XP gagné",
     "emptyBody": "Marchez, validez un objectif ou lancez un minuteur Travail pour remplir votre barre d’XP.",
     "sources": {
       "steps": "Pas marchés",

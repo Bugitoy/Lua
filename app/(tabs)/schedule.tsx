@@ -433,11 +433,11 @@ export default function ScheduleScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t("schedule.backToToday")}
                   hitSlop={8}
-                  className="flex-row items-center rounded-full border px-2 py-0.5 active:opacity-70"
+                  className="flex-row items-center rounded-full border px-2.5 py-0.5 active:opacity-70"
                   style={{ borderColor: LUA_GREEN, backgroundColor: "rgba(22,163,74,0.08)" }}
                 >
                   <Text style={{ fontFamily: Pixelify.semibold, fontSize: 12, color: LUA_GREEN }}>
-                    {t("common.today")}
+                    {t("schedule.backToToday")}
                   </Text>
                 </Pressable>
               )}
@@ -492,12 +492,14 @@ export default function ScheduleScreen() {
             >
               {t(`schedule.empty.${kind}Title`)}
             </Text>
-            <Text
-              className="mt-1 text-center text-neutral-500"
-              style={{ fontFamily: Pixelify.regular, fontSize: 12 }}
-            >
-              {t(`schedule.empty.${kind}Description`)}
-            </Text>
+            {kind !== "future" ? (
+              <Text
+                className="mt-1 text-center text-neutral-500"
+                style={{ fontFamily: Pixelify.regular, fontSize: 12 }}
+              >
+                {t(`schedule.empty.${kind}Description`)}
+              </Text>
+            ) : null}
           </View>
         ) : shownCards.length === 0 ? (
           <View className="items-center rounded-3xl bg-white px-6 py-8">

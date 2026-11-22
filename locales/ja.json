@@ -1169,7 +1169,7 @@
     "toNextReward": "{{item}}まであと {{xp}} XP",
     "upToDate": "最新",
     "breakdownTitle": "今日の内訳",
-    "emptyTitle": "今日はまだXPがありません",
+    "emptyTitle": "まだXPがありません",
     "emptyBody": "歩いたり、ゴールを達成したり、作業タイマーを使ってXPバーを満たしましょう。",
     "sources": {
       "steps": "歩数",

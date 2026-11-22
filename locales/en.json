@@ -821,8 +821,8 @@
     },
     "subtitle": {
       "dead": "Zero goals completed today. Let's try again tomorrow.",
-      "critical": "Lua is barely hanging on. Get your steps in and complete your goals to recover!",
-      "hurting": "Lua is struggling. Go for a walk and get more goals done today.",
+      "critical": "Lua is barely hanging on. Get your steps in\nand complete your goals to recover!",
+      "hurting": "Lua is struggling. Go for a walk\nand get more goals done today.",
       "cracking": "Lua is starting to crack. A good walk will patch her up.",
       "healthy": "{{done}} of {{total}} goals done today. Keep it up!"
     },
@@ -1171,8 +1171,8 @@
     "toNextReward": "{{xp}} XP to {{item}}",
     "upToDate": "Up to date",
     "breakdownTitle": "Today’s breakdown",
-    "emptyTitle": "No XP earned yet today",
-    "emptyBody": "Take a walk, tick off a goal, or run a Work timer to start filling your XP bar.",
+    "emptyTitle": "No XP earned yet",
+    "emptyBody": "Take a walk, tick off a goal, or run a Work\ntimer to start filling your XP bar.",
     "sources": {
       "steps": "Walking steps",
       "stepGoal": "Daily step goal",

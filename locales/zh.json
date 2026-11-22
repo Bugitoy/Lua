@@ -1169,7 +1169,7 @@
     "toNextReward": "距离{{item}}还差 {{xp}} XP",
     "upToDate": "已更新",
     "breakdownTitle": "今日明细",
-    "emptyTitle": "今天还没有获得 XP",
+    "emptyTitle": "还没有获得 XP",
     "emptyBody": "走一走、完成目标或开启工作计时器，开始充满你的 XP 条吧。",
     "sources": {
       "steps": "步行步数",

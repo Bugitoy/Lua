@@ -37,8 +37,10 @@ import {
 } from "@/constants/luaSprites";
 import type { Equipped } from "@/lib/achievementsStore";
 
-/** Stage height as a fraction of its width, keeping the avatar snug beneath the XP bar. */
-export const STAGE_HEIGHT_RATIO = 0.75;
+/** Visible stage height as a fraction of its width, keeping a balanced gap beneath the XP bar. */
+export const STAGE_HEIGHT_RATIO = 0.82;
+/** Extra canvas headroom pulled behind the XP bar so hops and tall hats never clip mid-air. */
+const TOP_BLEED_RATIO = 0.14;
 
 const TOAST_MS = 2600;
 /** The prototype's frame-to-frame cap on elapsed time, in seconds. */
@@ -57,8 +59,8 @@ export type ToastIcon =
 export type LuaAvatarHandle = {
   /** Hop, drop the item on from above with a confetti burst, and toast. Call before equipping it. */
   celebrateItem: (itemId: ItemId, toastText: string) => void;
-  /** Hop, confetti, pop the new look in, and toast. Call after applying the skin or costume. */
-  celebrateLook: (icon: ToastIcon, toastText: string) => void;
+  /** Hop, confetti, pop the new look in, and optionally toast. Call after applying the skin or costume. */
+  celebrateLook: (icon?: ToastIcon, toastText?: string) => void;
   showToast: (icon: ToastIcon, text: string) => void;
 };
 
@@ -95,7 +97,9 @@ function LuaAvatarStageImpl({
   accessibilityLabel,
   accessibilityHint,
 }: LuaAvatarStageProps) {
-  const height = Math.round(width * STAGE_HEIGHT_RATIO);
+  const visibleHeight = Math.round(width * STAGE_HEIGHT_RATIO);
+  const topBleed = Math.round(width * TOP_BLEED_RATIO);
+  const height = visibleHeight + topBleed;
   const dpr = PixelRatio.get();
   const model = useMemo(
     () => makeStageModel(width, height, skin, costume, dpr),
@@ -210,7 +214,7 @@ function LuaAvatarStageImpl({
       celebrate(UNLOCK_HOP_ART_PX, 1.6, itemId, UNLOCK_CONFETTI);
     },
     celebrateLook(icon, toastText) {
-      showToast(icon, toastText);
+      if (icon && toastText) showToast(icon, toastText);
       celebrate(LOOK_HOP_ART_PX, 1.2, null, LOOK_CONFETTI);
     },
     showToast,
@@ -234,22 +238,26 @@ function LuaAvatarStageImpl({
   }));
 
   return (
-    <View style={{ width, height }}>
+    <View
+      style={{ width, height, marginTop: -topBleed, zIndex: 1 }}
+      pointerEvents="box-none"
+    >
+      <Canvas style={{ width, height }} pointerEvents="none">
+        <Picture picture={picture} />
+      </Canvas>
+
       <Pressable
         onPress={onPress}
         accessibilityRole="imagebutton"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-      >
-        <Canvas style={{ width, height }}>
-          <Picture picture={picture} />
-        </Canvas>
-      </Pressable>
+        style={{ position: "absolute", top: topBleed, left: 0, right: 0, bottom: 0 }}
+      />
 
       <Animated.View
         pointerEvents="none"
-        className="absolute left-0 right-0 top-2 items-center"
-        style={toastStyle}
+        className="absolute left-0 right-0 items-center"
+        style={[{ top: topBleed + 8 }, toastStyle]}
         accessibilityLiveRegion="polite"
       >
         {toast ? (

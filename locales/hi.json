@@ -1171,7 +1171,7 @@
     "toNextReward": "{{item}} के लिए {{xp}} XP",
     "upToDate": "अपडेट है",
     "breakdownTitle": "आज का विवरण",
-    "emptyTitle": "आज अभी तक कोई XP नहीं",
+    "emptyTitle": "अभी तक कोई XP नहीं",
     "emptyBody": "अपना XP बार भरने के लिए चलें, कोई लक्ष्य पूरा करें या वर्क टाइमर चलाएं।",
     "sources": {
       "steps": "चलने के कदम",

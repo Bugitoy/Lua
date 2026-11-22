@@ -1171,7 +1171,7 @@
     "toNextReward": "{{xp}} XP para {{item}}",
     "upToDate": "Al día",
     "breakdownTitle": "Desglose de hoy",
-    "emptyTitle": "Aún no has ganado XP hoy",
+    "emptyTitle": "Aún no has ganado XP",
     "emptyBody": "Camina, completa una meta o inicia un temporizador de Trabajo para llenar tu barra de XP.",
     "sources": {
       "steps": "Pasos caminados",

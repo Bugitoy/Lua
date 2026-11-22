@@ -1169,7 +1169,7 @@
     "toNextReward": "{{item}}까지 {{xp}} XP",
     "upToDate": "최신 상태",
     "breakdownTitle": "오늘의 XP 내역",
-    "emptyTitle": "오늘 획득한 XP가 없어요",
+    "emptyTitle": "아직 획득한 XP가 없어요",
     "emptyBody": "걷거나 목표를 완료하거나 작업 타이머를 실행해 XP 바를 채워보세요.",
     "sources": {
       "steps": "걸음 수",

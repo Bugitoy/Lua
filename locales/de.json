@@ -1171,7 +1171,7 @@
     "toNextReward": "{{xp}} XP bis {{item}}",
     "upToDate": "Aktuell",
     "breakdownTitle": "Heutige Übersicht",
-    "emptyTitle": "Heute noch keine XP verdient",
+    "emptyTitle": "Noch keine XP verdient",
     "emptyBody": "Geh spazieren, hake ein Ziel ab oder starte einen Arbeits-Timer, um deine XP-Leiste zu füllen.",
     "sources": {
       "steps": "Schritte",

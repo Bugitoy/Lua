@@ -243,20 +243,14 @@ export default function AchievementsScreen() {
     }
     if (!costume && skin === id) return;
     applySkin(id);
-    avatar.current?.celebrateLook(
-      { type: "skin", id },
-      t("achievements.toast.skinOn", { name: t(`achievements.skins.${id}`) }),
-    );
+    avatar.current?.celebrateLook();
   }, [unlockedXp, costume, skin, locale, t]);
 
   const onPressCostume = useCallback((id: CostumeId) => {
     if (costume === id) return;
     wearCostume(id);
-    avatar.current?.celebrateLook(
-      { type: "costume", id },
-      t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
-    );
-  }, [costume, t]);
+    avatar.current?.celebrateLook();
+  }, [costume]);
 
   const openShop = useCallback(() => {
     markShopOpened();
@@ -272,29 +266,17 @@ export default function AchievementsScreen() {
     setShopOpen(false);
   }, []);
 
-  const onBuyCostume = useCallback(
-    (id: CostumeId) => {
-      acquireCostume(id);
-      setShopOpen(false);
-      avatar.current?.celebrateLook(
-        { type: "costume", id },
-        t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
-      );
-    },
-    [t],
-  );
+  const onBuyCostume = useCallback((id: CostumeId) => {
+    acquireCostume(id);
+    setShopOpen(false);
+    avatar.current?.celebrateLook();
+  }, []);
 
-  const onUseCostume = useCallback(
-    (id: CostumeId) => {
-      wearCostume(id);
-      setShopOpen(false);
-      avatar.current?.celebrateLook(
-        { type: "costume", id },
-        t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
-      );
-    },
-    [t],
-  );
+  const onUseCostume = useCallback((id: CostumeId) => {
+    wearCostume(id);
+    setShopOpen(false);
+    avatar.current?.celebrateLook();
+  }, []);
 
   const wornNames = ITEMS.filter((item) => worn[item.slot] === item.id).map((item) =>
     t(`achievements.items.${item.id}`),
@@ -360,6 +342,7 @@ export default function AchievementsScreen() {
             })}
             accessibilityHint={t("xpBreakdown.openHint")}
             className="active:opacity-85"
+            style={{ zIndex: 2 }}
           >
             <XpBar
               width={columnWidth}

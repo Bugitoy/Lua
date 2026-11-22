@@ -130,12 +130,11 @@ export const ScheduleCalendar = memo(function ScheduleCalendar({
             accessibilityLabel={t(showYear ? "schedule.calendar.showMonth" : "schedule.calendar.showYear")}
             accessibilityState={{ expanded: showYear }}
             hitSlop={8}
-            className="flex-row items-center gap-1.5 active:opacity-70"
+            className="active:opacity-70"
           >
             <Text className="text-neutral-900" style={{ fontFamily: Pixelify.bold, fontSize: 15 }}>
               {title}
             </Text>
-            <Ionicons name={showYear ? "chevron-up" : "chevron-down"} size={14} color="#262626" />
           </Pressable>
         )}
         <ArrowButton icon="chevron-forward" label={t("schedule.calendar.next")} enabled onPress={stepForward} />

@@ -1171,7 +1171,7 @@
     "toNextReward": "{{xp}} XP a {{item}}",
     "upToDate": "Aggiornato",
     "breakdownTitle": "Dettaglio di oggi",
-    "emptyTitle": "Nessun XP guadagnato oggi",
+    "emptyTitle": "Nessun XP guadagnato",
     "emptyBody": "Fai una passeggiata, completa un obiettivo o avvia un timer Lavoro per riempire la barra XP.",
     "sources": {
       "steps": "Passi camminati",

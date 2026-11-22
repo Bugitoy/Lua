@@ -46,7 +46,7 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
       {showTotals && (
         <View className="mb-2 flex-row gap-4">
           <LegendDot color={accent} label={t("stats.goalsLegend.completed")} />
-          <LegendDot color={`${accent}33`} label={t("stats.goalsLegend.total")} />
+          <LegendDot color={`${accent}40`} label={t("stats.goalsLegend.total")} />
         </View>
       )}
 
@@ -100,7 +100,7 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
                         left: 0,
                         right: 0,
                         height: totalH,
-                        backgroundColor: `${accent}22`,
+                        backgroundColor: `${accent}40`,
                       }}
                     />
                   )}
@@ -111,7 +111,7 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
                       left: 0,
                       right: 0,
                       height: valueH,
-                      backgroundColor: isSelected ? accent : `${accent}59`,
+                      backgroundColor: isSelected ? accent : `${accent}b3`,
                     }}
                   />
                 </View>
