@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, BackHandler, Pressable, Text, View } from "react-native";
 
@@ -16,15 +16,17 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import type { LocationCoords } from "@/hooks/useLocation";
 import {
   findMyPinForGoal,
+  HOME_PRIVACY_RADIUS_METERS,
   type FriendArrivalPin,
   type MyArrivalPin,
   type PinReaction,
 } from "@/lib/arrivalPins";
 import { formatHours } from "@/lib/formatters";
-import { useGameStats } from "@/lib/gameStats";
-import type { LatLngPoint } from "@/lib/geo";
+import { useGameStatsSelector } from "@/lib/gameStats";
+import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import { tickOffGoal } from "@/lib/goalCheckIn";
 import { getGoalType, UNTYPED_ICON } from "@/lib/goalTypes";
+import { HOME_PLACE_ID } from "@/lib/homeAddress";
 import { formatAppTime, getAppLocale } from "@/lib/i18n/formatLocale";
 import { distanceFromSpriteMeters, formatWalkingEta, walkingEtaMinutes } from "@/lib/mapMarker";
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
@@ -36,6 +38,10 @@ const INK = "#171717";
 const MUTED = "#737373";
 const TICK_GREEN = "#15803d";
 const METERS_PER_MILE = 1609.344;
+
+function isSamePoint(a: LatLngPoint | null | undefined, b: LatLngPoint | null | undefined): boolean {
+  return a != null && b != null && haversineMeters(a, b) <= 2;
+}
 
 type MapSelectionCardProps = {
   selection: MapSelection;
@@ -53,6 +59,7 @@ type MapSelectionCardProps = {
   onClearDestination: () => void;
   onReactToPin?: (pinId: string, reaction: PinReaction) => void;
   onCompareFriend?: (friend: FriendCompareTarget) => void;
+  onInviteGoal?: (goal: ScheduledItem) => void;
 };
 
 /**
@@ -60,7 +67,7 @@ type MapSelectionCardProps = {
  * sprite is tapped, in place of the map's own pop-up. Closes with ✕, a tap
  * on empty map, or Android's back button.
  */
-export function MapSelectionCard(props: MapSelectionCardProps) {
+export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelectionCardProps) {
   const { selection, scheduledItems, nearbyPlaces, friendPins = [], destination, bottomInset, onClose } = props;
   const { t } = useTranslation();
   const slide = useRef(new Animated.Value(0)).current;
@@ -100,55 +107,57 @@ export function MapSelectionCard(props: MapSelectionCardProps) {
   if (gone) return null;
 
   return (
-    <Animated.View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        left: 12,
-        right: 12,
-        bottom: bottomInset + 12,
-        opacity: slide,
-        transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-      }}
-    >
-      <View
-        className="rounded-3xl bg-white px-4 pb-4 pt-4"
+    <>
+      <Animated.View
+        pointerEvents="box-none"
         style={{
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.16,
-          shadowRadius: 16,
-          elevation: 10,
+          position: "absolute",
+          left: 12,
+          right: 12,
+          bottom: bottomInset + 12,
+          opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }),
+          transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
         }}
       >
-        <Pressable
-          onPress={onClose}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel={t("map.card.close")}
-          className="absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+        <View
+          className="rounded-3xl bg-white px-4 pb-4 pt-4"
+          style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.16,
+            shadowRadius: 16,
+            elevation: 10,
+          }}
         >
-          <Ionicons name="close" size={16} color="#404040" />
-        </Pressable>
+          <Pressable
+            onPress={onClose}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t("map.card.close")}
+            className="absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+          >
+            <Ionicons name="close" size={16} color="#404040" />
+          </Pressable>
 
-        {goal ? <GoalBody goal={goal} {...props} onShowReactors={setReactorsTarget} /> : null}
-        {selection.kind === "you" ? (
-          <YouBody
-            location={props.location}
-            destination={destination}
-            hasArrived={props.hasArrived}
-            onClearDestination={props.onClearDestination}
-          />
-        ) : null}
-        {selection.kind === "destination" && destination ? <DestinationBody {...props} destination={destination} /> : null}
-        {place ? <PlaceBody place={place} {...props} /> : null}
-        {friendPin ? <FriendPinBody pin={friendPin} {...props} onShowReactors={setReactorsTarget} /> : null}
-      </View>
+          {goal ? <GoalBody goal={goal} {...props} onShowReactors={setReactorsTarget} /> : null}
+          {selection.kind === "you" ? (
+            <YouBody
+              location={props.location}
+              destination={destination}
+              hasArrived={props.hasArrived}
+              onClearDestination={props.onClearDestination}
+            />
+          ) : null}
+          {selection.kind === "destination" && destination ? <DestinationBody {...props} destination={destination} /> : null}
+          {place ? <PlaceBody place={place} {...props} /> : null}
+          {friendPin ? <FriendPinBody pin={friendPin} {...props} onShowReactors={setReactorsTarget} /> : null}
+        </View>
+      </Animated.View>
 
       <PinReactorsModal target={reactorsTarget} onClose={() => setReactorsTarget(null)} />
-    </Animated.View>
+    </>
   );
-}
+});
 
 // ─── Pieces ───────────────────────────────────────────────────────────────────
 
@@ -230,14 +239,18 @@ function GoalBody({
   goal,
   myPins = [],
   location,
+  destination,
   onWalkTo,
-  onClose,
+  onClearDestination,
   onShowReactors,
+  onInviteGoal,
 }: MapSelectionCardProps & {
   goal: ScheduledItem;
   onShowReactors: (target: PinReactorsModalTarget) => void;
 }) {
   const { t } = useTranslation();
+  const { profile } = useProfile();
+  const isActiveDestination = isSamePoint(destination, goal);
   // A finished goal shows no distance, so it needs no route.
   const away = useAwayText(location, goal.completed ? null : goal);
   // The type's icon as it is now (types can be edited), or a flag for a goal with no type.
@@ -247,6 +260,10 @@ function GoalBody({
   const myPinHasReactions =
     myPin != null &&
     myPin.counts.heart + myPin.counts.fire + myPin.counts.clap > 0;
+  const isHomeGoal =
+    goal.placeId === HOME_PLACE_ID ||
+    (profile.home != null && haversineMeters(goal, profile.home) <= HOME_PRIVACY_RADIUS_METERS);
+  const canInvite = !goal.completed && !goal.isPrivate && !isHomeGoal && onInviteGoal != null;
   const status = goal.completed
     ? { label: t("schedule.card.complete"), icon: "checkmark-circle" as const, color: TICK_GREEN, bg: "#dcfce7" }
     : reached
@@ -276,6 +293,14 @@ function GoalBody({
           <Ionicons name={status.icon} size={12} color={status.color} />
           <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: status.color }}>{status.label}</Text>
         </View>
+        {goal.coopWith ? (
+          <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1">
+            <Ionicons name="people" size={12} color={TICK_GREEN} />
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: TICK_GREEN }}>
+              {t("coop.badgeWith", { name: goal.coopWith })}
+            </Text>
+          </View>
+        ) : null}
         {away && !goal.completed ? (
           <Text style={{ fontFamily: Pixelify.medium, fontSize: 12, color: MUTED }}>{away}</Text>
         ) : null}
@@ -320,6 +345,12 @@ function GoalBody({
         <View className="mt-4 flex-row gap-2">
           {reached ? (
             <CardButton label={t("schedule.card.tickOff")} icon="checkmark-circle-outline" primary onPress={() => tickOffGoal(goal.id)} />
+          ) : isActiveDestination ? (
+            <CardButton
+              label={t("map.liveTracking.clearPin")}
+              icon="trash-outline"
+              onPress={onClearDestination}
+            />
           ) : (
             <CardButton
               label={t("map.card.walkHere")}
@@ -328,6 +359,21 @@ function GoalBody({
               onPress={() => onWalkTo(goal)}
             />
           )}
+          {canInvite ? (
+            <CardButton
+              label={t("coop.invite.buttonShort")}
+              icon="people-outline"
+              onPress={() => onInviteGoal(goal)}
+            />
+          ) : null}
+        </View>
+      ) : isActiveDestination ? (
+        <View className="mt-4 flex-row gap-2">
+          <CardButton
+            label={t("map.liveTracking.clearPin")}
+            icon="trash-outline"
+            onPress={onClearDestination}
+          />
         </View>
       ) : null}
     </>
@@ -355,33 +401,36 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function SpriteStatsRow({
+function formatMiles(miles: number): string {
+  return miles < 10 ? String(Math.round(miles * 10) / 10) : String(Math.round(miles));
+}
+
+const SpriteStatsRow = memo(function SpriteStatsRow({
   steps,
-  miles,
-  workHours,
+  milesText,
+  workText,
   goalsDone,
   goalsTotal,
 }: {
   steps: number;
-  miles: number;
-  workHours: number;
+  milesText: string;
+  workText: string;
   goalsDone: number;
   goalsTotal: number;
 }) {
   const { t } = useTranslation();
-  const formattedMiles = miles < 10 ? String(Math.round(miles * 10) / 10) : String(Math.round(miles));
   return (
     <View className="mt-3 flex-row gap-1.5">
       <Stat value={formatXp(steps, getAppLocale())} label={t("map.card.steps")} />
-      <Stat value={formattedMiles} label={t("map.card.miles")} />
-      <Stat value={formatHours(workHours)} label={t("map.card.work")} />
+      <Stat value={milesText} label={t("map.card.miles")} />
+      <Stat value={workText} label={t("map.card.work")} />
       <Stat
         value={t("map.statsCard.goalsRatio", { done: goalsDone, total: goalsTotal })}
         label={t("map.card.goals")}
       />
     </View>
   );
-}
+});
 
 function YouBody({
   location,
@@ -396,7 +445,11 @@ function YouBody({
 }) {
   const { t } = useTranslation();
   const { profile } = useProfile();
-  const { stats } = useGameStats();
+  const steps = useGameStatsSelector((s) => s.stepsToday);
+  const milesText = useGameStatsSelector((s) => formatMiles(s.distanceMiles));
+  const workText = useGameStatsSelector((s) => formatHours(s.hoursStudied));
+  const goalsDone = useGameStatsSelector((s) => s.goalsDone);
+  const goalsTotal = useGameStatsSelector((s) => s.goalsTotal);
   const moving = location != null && !location.isStationary;
   const away = useAwayText(location, destination && !hasArrived ? destination : null);
 
@@ -416,11 +469,11 @@ function YouBody({
         subtitle={t(moving ? "map.card.walking" : "map.card.standingStill")}
       />
       <SpriteStatsRow
-        steps={stats.stepsToday}
-        miles={stats.distanceMiles}
-        workHours={stats.hoursStudied}
-        goalsDone={stats.goalsDone}
-        goalsTotal={stats.goalsTotal}
+        steps={steps}
+        milesText={milesText}
+        workText={workText}
+        goalsDone={goalsDone}
+        goalsTotal={goalsTotal}
       />
 
       {/* Footer: long-press hint (or active route ETA) + Check Health */}
@@ -532,9 +585,16 @@ function DestinationBody({
   );
 }
 
-function PlaceBody({ place, location, onWalkTo, onClose }: MapSelectionCardProps & { place: NearbyPlace }) {
+function PlaceBody({
+  place,
+  location,
+  destination,
+  onWalkTo,
+  onClearDestination,
+}: MapSelectionCardProps & { place: NearbyPlace }) {
   const { t } = useTranslation();
   const away = useAwayText(location, place);
+  const isActiveDestination = isSamePoint(destination, place);
   return (
     <>
       <Header
@@ -547,12 +607,20 @@ function PlaceBody({ place, location, onWalkTo, onClose }: MapSelectionCardProps
         subtitle={place.subtitle ?? away}
       />
       <View className="mt-4 flex-row gap-2">
-        <CardButton
-          label={t("map.card.walkHere")}
-          icon="walk-outline"
-          primary
-          onPress={() => onWalkTo(place)}
-        />
+        {isActiveDestination ? (
+          <CardButton
+            label={t("map.liveTracking.clearPin")}
+            icon="trash-outline"
+            onPress={onClearDestination}
+          />
+        ) : (
+          <CardButton
+            label={t("map.card.walkHere")}
+            icon="walk-outline"
+            primary
+            onPress={() => onWalkTo(place)}
+          />
+        )}
       </View>
     </>
   );
@@ -572,7 +640,9 @@ const PIN_REACTIONS: {
 function FriendPinBody({
   pin,
   location,
+  destination,
   onWalkTo,
+  onClearDestination,
   onClose,
   onReactToPin,
   onCompareFriend,
@@ -583,6 +653,7 @@ function FriendPinBody({
 }) {
   const { t } = useTranslation();
   const away = useAwayText(location, { latitude: pin.latitude, longitude: pin.longitude });
+  const isActiveDestination = isSamePoint(destination, pin);
   const timeText = pin.arrivedAt
     ? formatAppTime(new Date(pin.arrivedAt), { hour: "numeric", minute: "2-digit" })
     : "";
@@ -602,8 +673,8 @@ function FriendPinBody({
 
       <SpriteStatsRow
         steps={pin.todaySteps}
-        miles={pin.todayDistanceMiles}
-        workHours={pin.todayWorkHours}
+        milesText={formatMiles(pin.todayDistanceMiles)}
+        workText={formatHours(pin.todayWorkHours)}
         goalsDone={pin.todayGoalsDone}
         goalsTotal={pin.todayGoalsTotal}
       />
@@ -672,11 +743,19 @@ function FriendPinBody({
             });
           }}
         />
-        <CardButton
-          label={t("map.card.walkHere")}
-          icon="walk-outline"
-          onPress={() => onWalkTo({ latitude: pin.latitude, longitude: pin.longitude })}
-        />
+        {isActiveDestination ? (
+          <CardButton
+            label={t("map.liveTracking.clearPin")}
+            icon="trash-outline"
+            onPress={onClearDestination}
+          />
+        ) : (
+          <CardButton
+            label={t("map.card.walkHere")}
+            icon="walk-outline"
+            onPress={() => onWalkTo({ latitude: pin.latitude, longitude: pin.longitude })}
+          />
+        )}
       </View>
     </>
   );

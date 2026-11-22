@@ -1,23 +1,30 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 
+import { DualLuaSessionView } from "@/components/coop/DualLuaSessionView";
 import { StudyProgressRingSkia } from "@/components/map/StudyProgressRingSkia";
 import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import type { NearbyCoopFriend } from "@/lib/coop";
+import { useStudySessionSelector } from "@/lib/studySession";
 
 type MapHealthBarCardProps = {
   healthRatio: number;
   studyEligible: boolean;
   isStudying: boolean;
-  studyElapsedMs: number;
-  studyStartedAtMs?: number | null;
   studyGoalLabel?: string;
   /** The goal's type name ("Meal"), or null for a goal with no type, whose time isn't kept. */
   timerTypeLabel?: string | null;
+  /** True when the goal is a Work goal (only Work timers earn timer XP). */
+  isWorkMode?: boolean;
+  /** Friends checked in or studying within 50 m of the active goal. */
+  coopPartners?: NearbyCoopFriend[];
+  /** Whether the Map tab is currently visible (pauses Skia animation when blurred). */
+  screenFocused?: boolean;
   onBeginStudy?: () => void;
   onStopStudy?: () => void;
 };
@@ -30,21 +37,45 @@ function formatStudyElapsed(ms: number): string {
   return `${hours}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
 }
 
-export function MapHealthBarCard({
+/** Isolates the 1-second timer tick so only this text node re-renders every second. */
+const StudyElapsedText = memo(function StudyElapsedText({
+  isStudying,
+  timerTypeLabel,
+}: {
+  isStudying: boolean;
+  timerTypeLabel: string | null;
+}) {
+  const { t } = useTranslation();
+  const elapsedMs = useStudySessionSelector((s) => (isStudying ? s.elapsedMs : 0));
+  return (
+    <Text
+      className="mt-0.5 text-xs"
+      style={{ fontFamily: Pixelify.medium, color: LUA_GREEN }}
+    >
+      {timerTypeLabel ? t("map.timer.typeTime", { type: timerTypeLabel }) : t("map.timer.untypedTime")}:{" "}
+      {formatStudyElapsed(elapsedMs)}
+    </Text>
+  );
+});
+
+export const MapHealthBarCard = memo(function MapHealthBarCard({
   healthRatio,
   studyEligible,
   isStudying,
-  studyElapsedMs,
-  studyStartedAtMs = null,
   studyGoalLabel,
   timerTypeLabel = null,
+  isWorkMode = false,
+  coopPartners = [],
+  screenFocused = true,
   onBeginStudy,
   onStopStudy,
 }: MapHealthBarCardProps) {
   const { t } = useTranslation();
+  const studyStartedAtMs = useStudySessionSelector((s) => (isStudying ? s.startedAtMs : null));
+  const timerXpLive = useStudySessionSelector((s) => (isStudying ? s.timerXpLive : 0));
+  const timerCapReached = useStudySessionSelector((s) => isStudying && s.timerCapReached);
   const shouldShowStudyRow = studyEligible || isStudying;
   const [cardSize, setCardSize] = useState({ width: 0, height: 0 });
-  const elapsedLabel = formatStudyElapsed(studyElapsedMs);
 
   const onCardLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -65,6 +96,7 @@ export function MapHealthBarCard({
           height={cardSize.height}
           isStudying={isStudying}
           studyStartedAtMs={studyStartedAtMs}
+          active={screenFocused}
         />
 
         <View
@@ -114,18 +146,21 @@ export function MapHealthBarCard({
               >
                 {studyGoalLabel ?? t("map.timer.nearby")}
               </Text>
-              <Text
-                className="mt-0.5 text-xs"
-                style={{ fontFamily: Pixelify.medium, color: LUA_GREEN }}
-              >
-                {timerTypeLabel ? t("map.timer.typeTime", { type: timerTypeLabel }) : t("map.timer.untypedTime")}:{" "}
-                {elapsedLabel}
-              </Text>
+              <StudyElapsedText isStudying={isStudying} timerTypeLabel={timerTypeLabel} />
               {timerTypeLabel ? null : (
                 <Text className="mt-0.5 text-[11px] text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
                   {t("map.timer.untypedHint")}
                 </Text>
               )}
+              {coopPartners.length > 0 ? (
+                <DualLuaSessionView
+                  partners={coopPartners}
+                  isStudying={isStudying}
+                  isWorkMode={isWorkMode}
+                  timerXpLive={timerXpLive}
+                  active={screenFocused}
+                />
+              ) : null}
               <Pressable
                 onPress={isStudying ? onStopStudy : onBeginStudy}
                 disabled={!isStudying && !studyEligible}
@@ -142,13 +177,24 @@ export function MapHealthBarCard({
                   {isStudying ? t("map.timer.stop") : t("map.timer.start")}
                 </Text>
               </Pressable>
-              {isStudying ? (
-                <Text
-                  className="mt-1 text-[11px]"
-                  style={{ fontFamily: Pixelify.medium, color: "#16a34a" }}
-                >
-                  {t("map.timer.running")}
-                </Text>
+              {isStudying && isWorkMode && (timerCapReached || (coopPartners.length === 0 && timerXpLive > 0)) ? (
+                <View className="mt-1 flex-row items-center justify-between gap-2">
+                  {timerCapReached ? (
+                    <Text
+                      className="shrink text-[11px]"
+                      style={{ fontFamily: Pixelify.medium, color: "#737373" }}
+                    >
+                      {t("map.timer.dailyCapReached")}
+                    </Text>
+                  ) : null}
+                  {coopPartners.length === 0 && timerXpLive > 0 ? (
+                    <View className="rounded-full bg-amber-100 px-2 py-0.5">
+                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#b45309" }}>
+                        +{timerXpLive} XP
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
               ) : null}
             </View>
           ) : null}
@@ -156,4 +202,4 @@ export function MapHealthBarCard({
       </View>
     </View>
   );
-}
+});

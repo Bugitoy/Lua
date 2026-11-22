@@ -34,6 +34,7 @@ type StudyProgressRingSkiaProps = {
   height: number;
   isStudying: boolean;
   studyStartedAtMs: number | null;
+  active?: boolean;
   ringCycleMs?: number;
 };
 
@@ -126,6 +127,7 @@ export function StudyProgressRingSkia({
   height,
   isStudying,
   studyStartedAtMs,
+  active = true,
   ringCycleMs = RING_CYCLE_MS,
 }: StudyProgressRingSkiaProps) {
   const elapsedMs = useSharedValue(0);
@@ -160,13 +162,17 @@ export function StudyProgressRingSkia({
     elapsedMs.value = 0;
   }, [isStudying, studyStartedAtMs, isStudyingSV, startedAtSV, elapsedMs]);
 
-  useFrameCallback(() => {
+  const frameCallback = useFrameCallback(() => {
     "worklet";
     if (isStudyingSV.value === 0 || startedAtSV.value === 0) {
       return;
     }
     elapsedMs.value = Math.max(0, Date.now() - startedAtSV.value);
-  }, true);
+  }, false);
+
+  useEffect(() => {
+    frameCallback.setActive(active && isStudying && studyStartedAtMs != null);
+  }, [active, isStudying, studyStartedAtMs, frameCallback]);
 
   const headState = useDerivedValue(() => {
     return computeHeadState(
@@ -185,7 +191,7 @@ export function StudyProgressRingSkia({
     return trimPathWrap(trackPathSV.value, back, front);
   });
 
-  if (width <= 0 || height <= 0) {
+  if (!isStudying || width <= 0 || height <= 0) {
     return null;
   }
 

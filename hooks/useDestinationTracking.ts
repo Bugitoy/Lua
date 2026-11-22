@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import type { LatLngPoint } from "@/lib/geo";
 import {
@@ -53,6 +53,8 @@ export function useDestinationTracking(
     };
   }, [destination, location]);
 
+  const clearDestination = useCallback(() => setDestination(null), []);
+
   return {
     destination,
     distanceMeters: metrics.distanceMeters,
@@ -60,6 +62,6 @@ export function useDestinationTracking(
     etaMinutes: metrics.etaMinutes,
     hasArrived: metrics.hasArrived,
     setDestination,
-    clearDestination: () => setDestination(null),
+    clearDestination,
   };
 }

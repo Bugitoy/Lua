@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -9,7 +10,7 @@ type MapTopBarProps = {
   topInset: number;
 };
 
-export function MapTopBar({ topInset }: MapTopBarProps) {
+export const MapTopBar = memo(function MapTopBar({ topInset }: MapTopBarProps) {
   const { t } = useTranslation();
   return (
     <View className="bg-white" style={{ paddingTop: topInset }} pointerEvents="auto">
@@ -32,4 +33,4 @@ export function MapTopBar({ topInset }: MapTopBarProps) {
       </View>
     </View>
   );
-}
+});

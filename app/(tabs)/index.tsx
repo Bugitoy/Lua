@@ -8,11 +8,14 @@ import { GeoMapView, type MapSelection } from "@/components/map/GeoMapView";
 import { MapHealthBarCard } from "@/components/map/MapHealthBarCard";
 import { MapSelectionCard } from "@/components/map/MapSelectionCard";
 import { MapTopBar } from "@/components/map/MapTopBar";
+import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerModal";
 import { useDestinationTracking } from "@/hooks/useDestinationTracking";
 import { useDistanceOdometer } from "@/hooks/useDistanceOdometer";
 import { useFusedLocation } from "@/hooks/useFusedLocation";
-import { useFriendArrivalPins, useMyArrivalPins } from "@/lib/arrivalPins";
-import { useGameStats } from "@/lib/gameStats";
+import { useFriendArrivalPins, useMyArrivalPins, type PinReaction } from "@/lib/arrivalPins";
+import { useNearbyCoopFriends, type CoopInvitePayload } from "@/lib/coop";
+import { dayKey } from "@/lib/dayKey";
+import { getGameStats, useGameStatsSelector } from "@/lib/gameStats";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import {
   checkInAtGoals,
@@ -24,19 +27,22 @@ import {
   noopNearbyPlacesProvider,
   type NearbyPlace,
 } from "@/lib/nearbyPlacesProvider";
-import { useScheduledItems } from "@/lib/scheduleStore";
+import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
 import {
+  setStudyCoopPartner,
   startStudySession,
   stopStudySession,
-  useStudySession,
+  useStudySessionSelector,
   type TimerMode,
 } from "@/lib/studySession";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
-  const { stats } = useGameStats();
-  const studySession = useStudySession();
+  const healthRatio = useGameStatsSelector((s) => s.healthRatio);
+  const activeStudyGoalId = useStudySessionSelector((s) =>
+    s.startedAtMs != null ? s.activeGoalId : null,
+  );
   const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
   const scheduledItems = useScheduledItems();
   // Read so an edited type's name updates the timer card.
@@ -47,7 +53,18 @@ export default function MapScreen() {
   /** The pin or sprite whose card is open; defaults to the player's own summary card. */
   const [selection, setSelection] = useState<MapSelection | null>({ kind: "you" });
   const [compareFriend, setCompareFriend] = useState<FriendCompareTarget | null>(null);
+  const [inviteGoal, setInviteGoal] = useState<CoopInvitePayload | null>(null);
   const closeSelection = useCallback(() => setSelection(null), []);
+  const handleSelect = useCallback((next: MapSelection | null) => {
+    setSelection((prev) => {
+      if (prev === next) return prev;
+      if (!prev || !next) return next;
+      if (prev.kind !== next.kind) return next;
+      if (prev.kind === "you" || prev.kind === "destination") return prev;
+      if ("id" in prev && "id" in next && prev.id === next.id) return prev;
+      return next;
+    });
+  }, []);
   const isFocused = useIsFocused();
 
   // Two-pass initialization: first render boots the GPS subscription in High mode;
@@ -154,7 +171,7 @@ export default function MapScreen() {
     if (d > STUDY_EXIT_RADIUS_METERS) {
       setStudyCalloutGoalId(null);
     }
-  }, [gpsLocation, scheduledItems, studyCalloutGoalId, studySession.activeGoalId]);
+  }, [gpsLocation, scheduledItems, studyCalloutGoalId]);
 
   const studyCalloutGoal = useMemo(
     () =>
@@ -171,12 +188,55 @@ export default function MapScreen() {
   const timerTypeLabel = calloutType ? goalTypeName(calloutType) : null;
 
   const isStudyingAtCalloutGoal =
-    !!studyCalloutGoal &&
-    studySession.activeGoalId === studyCalloutGoal.id &&
-    studySession.startedAtMs != null;
+    !!studyCalloutGoal && activeStudyGoalId === studyCalloutGoal.id;
+
+  const coopPartners = useNearbyCoopFriends(
+    studyCalloutGoal ? { latitude: studyCalloutGoal.latitude, longitude: studyCalloutGoal.longitude } : null,
+    isFocused && (!!studyCalloutGoal || isStudyingAtCalloutGoal),
+  );
+
+  useEffect(() => {
+    setStudyCoopPartner(coopPartners[0] ?? null);
+  }, [coopPartners]);
+
+  const handleBeginStudy = useCallback(() => {
+    if (!studyCalloutGoal) return;
+    startStudySession(studyCalloutGoal, getGameStats().hoursStudied, timerMode);
+  }, [studyCalloutGoal, timerMode]);
+
+  const handleStopStudy = useCallback(() => {
+    stopStudySession();
+  }, []);
+
+  const handleReactToPin = useCallback(
+    (pinId: string, reaction: PinReaction) => {
+      void reactToPin(pinId, reaction);
+    },
+    [reactToPin],
+  );
+
+  const handleCloseCompare = useCallback(() => setCompareFriend(null), []);
+  const handleCloseInvite = useCallback(() => setInviteGoal(null), []);
+  const handleFriendRemoved = useCallback(() => {
+    setSelection(null);
+    void refreshFriendPins();
+  }, [refreshFriendPins]);
+
+  const handleInviteGoalFromMap = useCallback((goal: ScheduledItem) => {
+    setInviteGoal({
+      day: dayKey(),
+      title: goal.title,
+      placeName: goal.location || goal.title,
+      latitude: goal.latitude,
+      longitude: goal.longitude,
+      scheduledTime: goal.time,
+      scheduledMinutes: goal.minutes ?? null,
+      themeKey: goal.themeKey,
+    });
+  }, []);
 
   return (
-    <View className="flex-1 bg-neutral-900">
+    <View className="flex-1 bg-neutral-100">
       <GeoMapView
         currentLocation={location}
         destination={destination}
@@ -186,29 +246,22 @@ export default function MapScreen() {
         scheduledItems={scheduledItems}
         friendPins={friendPins}
         onSetDestination={handleSetDestination}
-        onSelect={setSelection}
+        onSelect={handleSelect}
       />
 
       <View className="absolute inset-0 z-10" pointerEvents="box-none">
         <MapTopBar topInset={insets.top} />
         <MapHealthBarCard
-          healthRatio={stats.healthRatio}
+          healthRatio={healthRatio}
           studyEligible={!!studyCalloutGoal}
           isStudying={isStudyingAtCalloutGoal}
-          studyElapsedMs={isStudyingAtCalloutGoal ? studySession.elapsedMs : 0}
-          studyStartedAtMs={
-            isStudyingAtCalloutGoal ? studySession.startedAtMs : null
-          }
           studyGoalLabel={studyCalloutGoal?.label}
           timerTypeLabel={timerTypeLabel}
-          onBeginStudy={
-            studyCalloutGoal
-              ? () => startStudySession(studyCalloutGoal.id, stats.hoursStudied, timerMode)
-              : undefined
-          }
-          onStopStudy={() => {
-            stopStudySession();
-          }}
+          isWorkMode={timerMode === "work"}
+          coopPartners={coopPartners}
+          screenFocused={isFocused}
+          onBeginStudy={studyCalloutGoal ? handleBeginStudy : undefined}
+          onStopStudy={handleStopStudy}
         />
         {selection ? (
           <MapSelectionCard
@@ -224,19 +277,22 @@ export default function MapScreen() {
             onClose={closeSelection}
             onWalkTo={handleSetDestination}
             onClearDestination={clearDestination}
-            onReactToPin={(pinId, reaction) => void reactToPin(pinId, reaction)}
+            onReactToPin={handleReactToPin}
             onCompareFriend={setCompareFriend}
+            onInviteGoal={handleInviteGoalFromMap}
           />
         ) : null}
       </View>
 
       <FriendCompareModal
         friend={compareFriend}
-        onClose={() => setCompareFriend(null)}
-        onFriendRemoved={() => {
-          setSelection(null);
-          void refreshFriendPins();
-        }}
+        onClose={handleCloseCompare}
+        onFriendRemoved={handleFriendRemoved}
+      />
+      <CoopFriendPickerModal
+        visible={inviteGoal != null}
+        goal={inviteGoal}
+        onClose={handleCloseInvite}
       />
     </View>
   );
