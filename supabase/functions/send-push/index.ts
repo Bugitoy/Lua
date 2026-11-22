@@ -38,17 +38,21 @@ type PushKind =
   | "cheer"
   | "challenge"
   | "shared_streak_warning"
-  | "pin_reaction";
+  | "pin_reaction"
+  | "coop_invite"
+  | "coop_bonus";
 
 type PinReaction = "heart" | "fire" | "clap";
 type ChallengeEvent = "invited" | "accepted" | "completed" | "won";
+type CoopEvent = "invited" | "accepted";
 
 type SettingColumn =
   | "friend_requests"
   | "friend_accepted"
   | "cheers"
   | "challenges"
-  | "shared_streaks";
+  | "shared_streaks"
+  | "coop_goals";
 
 const SETTING_COLUMN: Record<PushKind, SettingColumn> = {
   friend_request: "friend_requests",
@@ -57,6 +61,8 @@ const SETTING_COLUMN: Record<PushKind, SettingColumn> = {
   challenge: "challenges",
   shared_streak_warning: "shared_streaks",
   pin_reaction: "cheers",
+  coop_invite: "coop_goals",
+  coop_bonus: "coop_goals",
 };
 
 const REACTION_GLYPH: Record<PinReaction, string> = {
@@ -102,6 +108,10 @@ type CopyInput = {
   streakDays?: number;
   reaction?: PinReaction;
   placeName?: string;
+  goalTitle?: string;
+  coopEvent?: CoopEvent;
+  walkTogether?: boolean;
+  bonusXp?: number;
 };
 
 type CopyBundle = {
@@ -121,6 +131,14 @@ type CopyBundle = {
   streakBody: (name: string, days?: number) => string;
   pinReactionTitle: (name: string) => string;
   pinReactionBody: (name: string, glyph: string, place?: string) => string;
+  coopInvitedTitle: string;
+  coopInvitedBody: (name: string, title?: string, place?: string) => string;
+  coopAcceptedTitle: string;
+  coopAcceptedBody: (name: string, place?: string) => string;
+  coopGoalBonusTitle: string;
+  coopGoalBonusBody: (name: string, place?: string, xp?: number) => string;
+  walkTogetherTitle: string;
+  walkTogetherBody: (name: string, place?: string, xp?: number) => string;
 };
 
 const COPY: Record<string, CopyBundle> = {
@@ -144,6 +162,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Finish a goal today to keep your shared streak with ${n} alive.`,
     pinReactionTitle: (n) => `${n} reacted to your arrival`,
     pinReactionBody: (n, g, p) => (p ? `${n} sent ${g} at ${p}.` : `${n} sent ${g} on your arrival.`),
+    coopInvitedTitle: "Co-op goal invite!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} invited you to "${t}" at ${p}.` : p ? `${n} invited you to go to ${p} together.` : `${n} invited you to a co-op goal!`,
+    coopAcceptedTitle: "Co-op goal joined!",
+    coopAcceptedBody: (n, p) => (p ? `${n} joined your goal at ${p}!` : `${n} accepted your co-op goal invite!`),
+    coopGoalBonusTitle: "Co-op goal bonus!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n} also reached ${p} today! Open Lua for +${xp ?? 50} XP.`
+        : `${n} reached the same place today! Open Lua for +${xp ?? 50} XP.`,
+    walkTogetherTitle: "Walk-together bonus!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `You and ${n} arrived at ${p} together! Open Lua for +${xp ?? 85} XP.`
+        : `You and ${n} walked together! Open Lua for +${xp ?? 85} XP.`,
   },
   es: {
     friendRequestTitle: "Nueva solicitud de amistad",
@@ -165,6 +198,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Completa una meta hoy para mantener tu racha compartida con ${n}.`,
     pinReactionTitle: (n) => `${n} reaccionó a tu llegada`,
     pinReactionBody: (n, g, p) => (p ? `${n} envió ${g} en ${p}.` : `${n} envió ${g} a tu llegada.`),
+    coopInvitedTitle: "¡Invitación a meta cooperativa!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} te invitó a "${t}" en ${p}.` : p ? `${n} te invitó a ir juntos a ${p}.` : `¡${n} te invitó a una meta juntos!`,
+    coopAcceptedTitle: "¡Meta cooperativa aceptada!",
+    coopAcceptedBody: (n, p) => (p ? `¡${n} se unió a tu meta en ${p}!` : `¡${n} aceptó tu invitación cooperativa!`),
+    coopGoalBonusTitle: "¡Bono de meta cooperativa!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `¡${n} también llegó a ${p} hoy! Abre Lua para +${xp ?? 50} XP.`
+        : `¡${n} llegó al mismo lugar hoy! Abre Lua para +${xp ?? 50} XP.`,
+    walkTogetherTitle: "¡Bono por caminar juntos!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `¡Tú y ${n} llegaron juntos a ${p}! Abre Lua para +${xp ?? 85} XP.`
+        : `¡Caminaste junto a ${n}! Abre Lua para +${xp ?? 85} XP.`,
   },
   fr: {
     friendRequestTitle: "Nouvelle demande d'ami",
@@ -186,6 +234,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Termine un objectif aujourd'hui pour garder votre série partagée avec ${n}.`,
     pinReactionTitle: (n) => `${n} a réagi à ton arrivée`,
     pinReactionBody: (n, g, p) => (p ? `${n} a envoyé ${g} à ${p}.` : `${n} a envoyé ${g} sur ton arrivée.`),
+    coopInvitedTitle: "Invitation à un objectif coop !",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} t'invite à « ${t} » à ${p}.` : p ? `${n} t'invite à aller à ${p} ensemble.` : `${n} t'invite à un objectif coop !`,
+    coopAcceptedTitle: "Objectif coop rejoint !",
+    coopAcceptedBody: (n, p) => (p ? `${n} a rejoint ton objectif à ${p} !` : `${n} a accepté ton invitation coop !`),
+    coopGoalBonusTitle: "Bonus d'objectif coop !",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n} a aussi atteint ${p} aujourd'hui ! Ouvre Lua pour +${xp ?? 50} XP.`
+        : `${n} a atteint le même lieu aujourd'hui ! Ouvre Lua pour +${xp ?? 50} XP.`,
+    walkTogetherTitle: "Bonus marche ensemble !",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `Toi et ${n} êtes arrivés ensemble à ${p} ! Ouvre Lua pour +${xp ?? 85} XP.`
+        : `Toi et ${n} avez marché ensemble ! Ouvre Lua pour +${xp ?? 85} XP.`,
   },
   de: {
     friendRequestTitle: "Neue Freundschaftsanfrage",
@@ -207,6 +270,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Schließe heute ein Ziel ab, um eure gemeinsame Serie mit ${n} zu retten.`,
     pinReactionTitle: (n) => `${n} hat auf deine Ankunft reagiert`,
     pinReactionBody: (n, g, p) => (p ? `${n} hat ${g} bei ${p} gesendet.` : `${n} hat ${g} auf deine Ankunft gesendet.`),
+    coopInvitedTitle: "Koop-Ziel-Einladung!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} lädt dich zu „${t}“ bei ${p} ein.` : p ? `${n} möchte mit dir zu ${p} gehen.` : `${n} hat dich zu einem Koop-Ziel eingeladen!`,
+    coopAcceptedTitle: "Koop-Ziel angenommen!",
+    coopAcceptedBody: (n, p) => (p ? `${n} macht bei deinem Ziel bei ${p} mit!` : `${n} hat deine Koop-Einladung angenommen!`),
+    coopGoalBonusTitle: "Koop-Ziel-Bonus!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n} hat heute auch ${p} erreicht! Öffne Lua für +${xp ?? 50} XP.`
+        : `${n} hat heute denselben Ort erreicht! Öffne Lua für +${xp ?? 50} XP.`,
+    walkTogetherTitle: "Zusammen-gehen-Bonus!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `Du und ${n} seid gemeinsam bei ${p} angekommen! Öffne Lua für +${xp ?? 85} XP.`
+        : `Du und ${n} seid zusammen gegangen! Öffne Lua für +${xp ?? 85} XP.`,
   },
   it: {
     friendRequestTitle: "Nuova richiesta di amicizia",
@@ -228,6 +306,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Completa un obiettivo oggi per mantenere viva la serie condivisa con ${n}.`,
     pinReactionTitle: (n) => `${n} ha reagito al tuo arrivo`,
     pinReactionBody: (n, g, p) => (p ? `${n} ha inviato ${g} a ${p}.` : `${n} ha inviato ${g} al tuo arrivo.`),
+    coopInvitedTitle: "Invito a obiettivo co-op!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} ti ha invitato a "${t}" a ${p}.` : p ? `${n} ti ha invitato ad andare insieme a ${p}.` : `${n} ti ha invitato a un obiettivo co-op!`,
+    coopAcceptedTitle: "Obiettivo co-op accettato!",
+    coopAcceptedBody: (n, p) => (p ? `${n} si è unito al tuo obiettivo a ${p}!` : `${n} ha accettato il tuo invito co-op!`),
+    coopGoalBonusTitle: "Bonus obiettivo co-op!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `Anche ${n} ha raggiunto ${p} oggi! Apri Lua per +${xp ?? 50} XP.`
+        : `${n} ha raggiunto lo stesso posto oggi! Apri Lua per +${xp ?? 50} XP.`,
+    walkTogetherTitle: "Bonus camminata insieme!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `Tu e ${n} siete arrivati insieme a ${p}! Apri Lua per +${xp ?? 85} XP.`
+        : `Tu e ${n} avete camminato insieme! Apri Lua per +${xp ?? 85} XP.`,
   },
   pt: {
     friendRequestTitle: "Novo pedido de amizade",
@@ -249,6 +342,21 @@ const COPY: Record<string, CopyBundle> = {
         : `Conclua uma meta hoje para manter sua sequência compartilhada com ${n}.`,
     pinReactionTitle: (n) => `${n} reagiu à sua chegada`,
     pinReactionBody: (n, g, p) => (p ? `${n} enviou ${g} em ${p}.` : `${n} enviou ${g} na sua chegada.`),
+    coopInvitedTitle: "Convite de meta co-op!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} convidou você para "${t}" em ${p}.` : p ? `${n} convidou você para ir juntos a ${p}.` : `${n} convidou você para uma meta co-op!`,
+    coopAcceptedTitle: "Meta co-op aceita!",
+    coopAcceptedBody: (n, p) => (p ? `${n} entrou na sua meta em ${p}!` : `${n} aceitou seu convite co-op!`),
+    coopGoalBonusTitle: "Bônus de meta co-op!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n} também chegou a ${p} hoje! Abra o Lua para +${xp ?? 50} XP.`
+        : `${n} chegou ao mesmo lugar hoje! Abra o Lua para +${xp ?? 50} XP.`,
+    walkTogetherTitle: "Bônus caminhando juntos!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `Você e ${n} chegaram juntos a ${p}! Abra o Lua para +${xp ?? 85} XP.`
+        : `Você e ${n} caminharam juntos! Abra o Lua para +${xp ?? 85} XP.`,
   },
   hi: {
     friendRequestTitle: "नया फ्रेंड रिक्वेस्ट",
@@ -270,6 +378,21 @@ const COPY: Record<string, CopyBundle> = {
         : `${n} के साथ अपनी शेयर्ड स्ट्रीक बचाए रखने के लिए आज एक लक्ष्य पूरा करें।`,
     pinReactionTitle: (n) => `${n} ने आपके आगमन पर रिएक्ट किया`,
     pinReactionBody: (n, g, p) => (p ? `${n} ने ${p} पर ${g} भेजा।` : `${n} ने आपके आगमन पर ${g} भेजा।`),
+    coopInvitedTitle: "को-ऑप लक्ष्य निमंत्रण!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n} ने आपको ${p} पर "${t}" के लिए बुलाया है।` : p ? `${n} ने आपको साथ में ${p} जाने का न्योता दिया।` : `${n} ने आपको को-ऑप लक्ष्य पर बुलाया है!`,
+    coopAcceptedTitle: "को-ऑप लक्ष्य स्वीकार!",
+    coopAcceptedBody: (n, p) => (p ? `${n} ${p} पर आपके लक्ष्य में शामिल हुए!` : `${n} ने आपका को-ऑप निमंत्रण स्वीकार किया!`),
+    coopGoalBonusTitle: "को-ऑप लक्ष्य बोनस!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n} भी आज ${p} पहुंचे! +${xp ?? 50} XP के लिए Lua खोलें।`
+        : `${n} आज उसी जगह पहुंचे! +${xp ?? 50} XP के लिए Lua खोलें।`,
+    walkTogetherTitle: "साथ चलने का बोनस!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `आप और ${n} एक साथ ${p} पहुंचे! +${xp ?? 85} XP के लिए Lua खोलें।`
+        : `आप और ${n} साथ चले! +${xp ?? 85} XP के लिए Lua खोलें।`,
   },
   ja: {
     friendRequestTitle: "新しいフレンド申請",
@@ -291,6 +414,21 @@ const COPY: Record<string, CopyBundle> = {
         : `${n}さんとの共有ストリークを守るため、今日の目標を達成しましょう。`,
     pinReactionTitle: (n) => `${n}さんが到着にリアクションしました`,
     pinReactionBody: (n, g, p) => (p ? `${n}さんが${p}に${g}を送りました。` : `${n}さんがあなたの到着に${g}を送りました。`),
+    coopInvitedTitle: "協力目標の招待！",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n}さんから${p}での「${t}」に招待されました。` : p ? `${n}さんが一緒に${p}へ行く招待を送りました。` : `${n}さんから協力目標の招待が届きました！`,
+    coopAcceptedTitle: "協力目標に参加！",
+    coopAcceptedBody: (n, p) => (p ? `${n}さんが${p}の目標に参加しました！` : `${n}さんが協力目標の招待を承諾しました！`),
+    coopGoalBonusTitle: "協力目標ボーナス！",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n}さんも今日${p}に到着しました！Luaを開いて+${xp ?? 50} XPを受け取ろう。`
+        : `${n}さんも同じ場所に到着しました！Luaを開いて+${xp ?? 50} XPを受け取ろう。`,
+    walkTogetherTitle: "一緒に歩いたボーナス！",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `${n}さんと一緒に${p}へ到着しました！Luaを開いて+${xp ?? 85} XPを受け取ろう。`
+        : `${n}さんと一緒に歩きました！Luaを開いて+${xp ?? 85} XPを受け取ろう。`,
   },
   ko: {
     friendRequestTitle: "새 친구 요청",
@@ -312,6 +450,21 @@ const COPY: Record<string, CopyBundle> = {
         : `${n}님과의 공유 스트릭을 이어가려면 오늘 목표를 완료하세요.`,
     pinReactionTitle: (n) => `${n}님이 도착에 반응했어요`,
     pinReactionBody: (n, g, p) => (p ? `${n}님이 ${p}에 ${g}을 보냈어요.` : `${n}님이 도착에 ${g}을 보냈어요.`),
+    coopInvitedTitle: "협동 목표 초대!",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n}님이 ${p}의 "${t}" 목표에 초대했어요.` : p ? `${n}님이 함께 ${p}에 가자고 초대했어요.` : `${n}님이 협동 목표에 초대했어요!`,
+    coopAcceptedTitle: "협동 목표 수락!",
+    coopAcceptedBody: (n, p) => (p ? `${n}님이 ${p} 목표에 함께 참여했어요!` : `${n}님이 협동 목표 초대를 수락했어요!`),
+    coopGoalBonusTitle: "협동 목표 보너스!",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n}님도 오늘 ${p}에 도착했어요! Lua를 열어 +${xp ?? 50} XP를 받으세요.`
+        : `${n}님도 같은 장소에 도착했어요! Lua를 열어 +${xp ?? 50} XP를 받으세요.`,
+    walkTogetherTitle: "함께 걷기 보너스!",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `${n}님과 함께 ${p}에 도착했어요! Lua를 열어 +${xp ?? 85} XP를 받으세요.`
+        : `${n}님과 함께 걸었어요! Lua를 열어 +${xp ?? 85} XP를 받으세요.`,
   },
   zh: {
     friendRequestTitle: "新的好友请求",
@@ -333,6 +486,21 @@ const COPY: Record<string, CopyBundle> = {
         : `今天完成一个目标，保住你和${n}的共同连胜。`,
     pinReactionTitle: (n) => `${n}对你的到达做出了回应`,
     pinReactionBody: (n, g, p) => (p ? `${n}在${p}送上了${g}。` : `${n}对你的到达送上了${g}。`),
+    coopInvitedTitle: "协作目标邀请！",
+    coopInvitedBody: (n, t, p) =>
+      t && p ? `${n}邀请你一起前往${p}完成「${t}」。` : p ? `${n}邀请你一起去${p}。` : `${n}邀请你加入一个协作目标！`,
+    coopAcceptedTitle: "协作目标已加入！",
+    coopAcceptedBody: (n, p) => (p ? `${n}加入了你在${p}的目标！` : `${n}接受了你的协作目标邀请！`),
+    coopGoalBonusTitle: "协作目标奖励！",
+    coopGoalBonusBody: (n, p, xp) =>
+      p
+        ? `${n}今天也到达了${p}！打开Lua领取 +${xp ?? 50} XP。`
+        : `${n}今天也到达了同一地点！打开Lua领取 +${xp ?? 50} XP。`,
+    walkTogetherTitle: "同行奖励！",
+    walkTogetherBody: (n, p, xp) =>
+      p
+        ? `你和${n}一起到达了${p}！打开Lua领取 +${xp ?? 85} XP。`
+        : `你和${n}结伴同行了！打开Lua领取 +${xp ?? 85} XP。`,
   },
 };
 
@@ -384,6 +552,35 @@ function renderCopy(locale: string, input: CopyInput): { title: string; body: st
         route: "/(tabs)/schedule",
       };
     }
+    case "coop_invite": {
+      const event = input.coopEvent ?? "invited";
+      if (event === "accepted") {
+        return {
+          title: c.coopAcceptedTitle,
+          body: c.coopAcceptedBody(input.senderName, input.placeName),
+          route: "/(tabs)/schedule",
+        };
+      }
+      return {
+        title: c.coopInvitedTitle,
+        body: c.coopInvitedBody(input.senderName, input.goalTitle, input.placeName),
+        route: "/(tabs)/schedule",
+      };
+    }
+    case "coop_bonus": {
+      if (input.walkTogether) {
+        return {
+          title: c.walkTogetherTitle,
+          body: c.walkTogetherBody(input.senderName, input.placeName, input.bonusXp),
+          route: "/(tabs)",
+        };
+      }
+      return {
+        title: c.coopGoalBonusTitle,
+        body: c.coopGoalBonusBody(input.senderName, input.placeName, input.bonusXp),
+        route: "/(tabs)",
+      };
+    }
   }
 }
 
@@ -403,7 +600,7 @@ async function verifyFriendship(
   kind: PushKind,
   senderId: string,
   recipientId: string,
-  pinId?: string,
+  options: { pinId?: string; coopInviteId?: string; coopEvent?: CoopEvent; walkTogether?: boolean } = {},
 ): Promise<{ ok: true; dedupeKey?: string } | { ok: false; status: number; error: string }> {
   if (await isBlockedBetween(admin, senderId, recipientId)) {
     return { ok: false, status: 403, error: "blocked" };
@@ -437,7 +634,7 @@ async function verifyFriendship(
     return { ok: true, dedupeKey: `friend_accepted:${senderId}:${recipientId}:${data.accepted_at}` };
   }
 
-  // Cheers, challenges, and shared-streak warnings require an accepted friendship.
+  // Cheers, challenges, shared-streak warnings, reactions and co-op require an accepted friendship.
   const { data } = await admin
     .from("friendships")
     .select("status")
@@ -454,6 +651,7 @@ async function verifyFriendship(
   }
 
   if (kind === "pin_reaction") {
+    const { pinId } = options;
     if (!pinId || !UUID_RE.test(pinId)) {
       return { ok: false, status: 400, error: "invalid_pin" };
     }
@@ -474,6 +672,37 @@ async function verifyFriendship(
     if (!reactionRow) return { ok: false, status: 403, error: "no_reaction" };
 
     return { ok: true, dedupeKey: `pin_reaction:${senderId}:${pinId}` };
+  }
+
+  if (kind === "coop_invite") {
+    const { coopInviteId, coopEvent = "invited" } = options;
+    if (!coopInviteId || !UUID_RE.test(coopInviteId)) {
+      return { ok: false, status: 400, error: "invalid_invite" };
+    }
+    const query = admin.from("coop_invites").select("id, status").eq("id", coopInviteId);
+    const { data: inv } =
+      coopEvent === "accepted"
+        ? await query.eq("recipient_id", senderId).eq("sender_id", recipientId).eq("status", "accepted").maybeSingle()
+        : await query.eq("sender_id", senderId).eq("recipient_id", recipientId).eq("status", "pending").maybeSingle();
+    if (!inv) return { ok: false, status: 403, error: "invite_not_found" };
+    return { ok: true, dedupeKey: `coop_invite:${coopEvent}:${coopInviteId}` };
+  }
+
+  if (kind === "coop_bonus") {
+    const sinceRecent = new Date(Date.now() - ACCEPT_WINDOW_MS).toISOString();
+    const { data: bonusRows } = await admin
+      .from("coop_bonuses")
+      .select("day")
+      .eq("recipient_id", recipientId)
+      .eq("friend_id", senderId)
+      .gte("created_at", sinceRecent)
+      .limit(1);
+    if (!Array.isArray(bonusRows) || bonusRows.length === 0) {
+      return { ok: false, status: 403, error: "no_recent_coop_bonus" };
+    }
+    const bonusDay = String(bonusRows[0].day ?? new Date().toISOString().slice(0, 10));
+    const tag = options.walkTogether ? "walk" : "coop";
+    return { ok: true, dedupeKey: `coop_bonus:${senderId}:${recipientId}:${bonusDay}:${tag}` };
   }
 
   // Rate limit cheers & challenges per sender.
@@ -607,10 +836,22 @@ Deno.serve(async (req) => {
   if (senderId && recipientId === senderId) return json({ error: "cannot_notify_self" }, 400);
 
   const pinId = typeof body.pinId === "string" && UUID_RE.test(body.pinId) ? body.pinId : undefined;
+  const coopInviteId =
+    typeof body.coopInviteId === "string" && UUID_RE.test(body.coopInviteId) ? body.coopInviteId : undefined;
+  const rawCoopEvent = body.coopEvent;
+  const coopEvent: CoopEvent | undefined =
+    rawCoopEvent === "invited" || rawCoopEvent === "accepted" ? rawCoopEvent : undefined;
+  const walkTogether = body.walkTogether === true;
+
   let dedupeKey = isServerCall ? cleanText(body.dedupeKey, 160) : undefined;
   if (!isServerCall) {
     if (!senderId) return json({ error: "not_signed_in" }, 401);
-    const check = await verifyFriendship(admin, kind, senderId, recipientId, pinId);
+    const check = await verifyFriendship(admin, kind, senderId, recipientId, {
+      pinId,
+      coopInviteId,
+      coopEvent,
+      walkTogether,
+    });
     if (!check.ok) return json({ error: check.error }, check.status);
     dedupeKey = check.dedupeKey;
   } else if (senderId && (await isBlockedBetween(admin, senderId, recipientId))) {
@@ -687,6 +928,11 @@ Deno.serve(async (req) => {
       ? rawReaction
       : undefined;
 
+  const bonusXp =
+    typeof body.bonusXp === "number" && Number.isFinite(body.bonusXp)
+      ? Math.max(1, Math.min(200, Math.round(body.bonusXp)))
+      : undefined;
+
   const copyInput: CopyInput = {
     kind,
     senderName,
@@ -696,6 +942,10 @@ Deno.serve(async (req) => {
     streakDays,
     reaction,
     placeName: cleanText(body.placeName, 80),
+    goalTitle: cleanText(body.goalTitle, 80),
+    coopEvent,
+    walkTogether,
+    bonusXp,
   };
 
   const messages: ExpoMessage[] = tokenRows.map((row) => {
