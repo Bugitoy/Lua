@@ -3,13 +3,15 @@ import { AppState } from "react-native";
 
 import { getAccount, useAccount } from "@/lib/account";
 import { parseLook, useMyLook, type AvatarLook } from "@/lib/avatarLook";
+import { checkCoopBonuses } from "@/lib/coop";
 import { dayKey } from "@/lib/dayKey";
-import { haversineMeters } from "@/lib/geo";
+import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import { HOME_PLACE_ID } from "@/lib/homeAddress";
 import { getProfile, loadProfile, useProfile } from "@/lib/profileStore";
 import { notifyPinReaction } from "@/lib/pushNotifications";
 import type { ScheduledItem } from "@/lib/scheduleStore";
 import { supabase } from "@/lib/supabase";
+import { COOP_PROXIMITY_RADIUS_METERS } from "@/lib/walkingRules";
 
 /**
  * Friends' arrival pins on the map (#8):
@@ -21,7 +23,7 @@ import { supabase } from "@/lib/supabase";
  *   notifications + received reaction badges on the owner's own goals.
  */
 
-export const HOME_PRIVACY_RADIUS_METERS = 250;
+export const HOME_PRIVACY_RADIUS_METERS = 75;
 const REFRESH_INTERVAL_MS = 60_000;
 
 export type PinReaction = "heart" | "fire" | "clap";
@@ -163,11 +165,12 @@ export function findMyPinForGoal(
  * Publishes an arrival pin for a goal the user just reached, enforcing all
  * client-side privacy guardrails (not private, not Home, > 250 m from home).
  * The server additionally enforces `friend_settings.share_arrivals = true`.
+ * Once published, runs server-side 100 m / 15-min co-op & walk-together matching.
  */
-export async function publishGoalArrival(item: ScheduledItem): Promise<void> {
-  if (!supabase || getAccount().status !== "signedIn") return;
-  if (item.isPrivate === true) return;
-  if (item.placeId === HOME_PLACE_ID) return;
+export async function publishGoalArrival(item: ScheduledItem): Promise<string | null> {
+  if (!supabase || getAccount().status !== "signedIn") return null;
+  if (item.isPrivate === true) return null;
+  if (item.placeId === HOME_PLACE_ID) return null;
 
   await loadProfile();
   const home = getProfile().home;
@@ -176,11 +179,11 @@ export async function publishGoalArrival(item: ScheduledItem): Promise<void> {
       { latitude: item.latitude, longitude: item.longitude },
       { latitude: home.latitude, longitude: home.longitude },
     );
-    if (distFromHome <= HOME_PRIVACY_RADIUS_METERS) return;
+    if (distFromHome <= HOME_PRIVACY_RADIUS_METERS) return null;
   }
 
   try {
-    await supabase.rpc("publish_arrival_pin", {
+    const { data, error } = await supabase.rpc("publish_arrival_pin", {
       p_day: dayKey(),
       p_place_name: item.location || item.title,
       p_latitude: item.latitude,
@@ -188,14 +191,32 @@ export async function publishGoalArrival(item: ScheduledItem): Promise<void> {
       p_arrived_at: new Date(item.reachedAtMs ?? Date.now()).toISOString(),
       p_goal_id: item.id,
     });
+    if (error || typeof data !== "string" || !data) return null;
+    void checkCoopBonuses(data);
+    return data;
   } catch {
     // Best-effort; never interrupt goal check-in.
+    return null;
   }
 }
 
 let cachedPins: FriendArrivalPin[] = [];
 let cachedDay = "";
 let cachedUserId: string | null = null;
+
+/** True when any accepted friend has a cached arrival pin today within `radiusMeters` of `point`. */
+export function hasFriendArrivalNear(
+  point: LatLngPoint,
+  radiusMeters: number = COOP_PROXIMITY_RADIUS_METERS,
+): boolean {
+  const { status, userId } = getAccount();
+  if (status !== "signedIn" || !userId || cachedUserId !== userId || cachedDay !== dayKey()) {
+    return false;
+  }
+  return cachedPins.some(
+    (pin) => haversineMeters(point, { latitude: pin.latitude, longitude: pin.longitude }) <= radiusMeters,
+  );
+}
 
 let cachedMyPins: MyArrivalPin[] = [];
 let cachedMyDay = "";

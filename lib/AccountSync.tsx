@@ -6,6 +6,7 @@ import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook } from "@/lib/avatarLook";
 import { claimIncomingCheers } from "@/lib/cheers";
+import { claimIncomingCoopBonuses, refreshCoop } from "@/lib/coop";
 import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory";
 import { refreshFriends } from "@/lib/friends";
 import { useGameStatsSelector } from "@/lib/gameStats";
@@ -119,6 +120,7 @@ export function AccountSync() {
 
   const onOpenFriendsFromPush = useCallback(() => {
     void refreshFriends();
+    void refreshCoop();
   }, []);
 
   useEffect(() => {
@@ -136,6 +138,7 @@ export function AccountSync() {
     const now = Date.now();
     if (now - lastCheerCheckRef.current < CHEER_CHECK_COOLDOWN_MS) return;
     lastCheerCheckRef.current = now;
+    void claimIncomingCoopBonuses();
     void claimIncomingCheers().then((result) => {
       if (!result || result.count === 0) return;
       const who =

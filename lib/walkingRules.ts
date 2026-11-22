@@ -25,6 +25,21 @@ export const SAME_STOP_RADIUS_METERS = 25;
 /** Adding a goal this close to where you stand warns that it won't earn XP. */
 export const TOO_CLOSE_GOAL_METERS = 150;
 
+// ─── Work Timer & Co-op ───────────────────────────────────────────────────────
+
+/** Bonus XP when two friends both reach the same place (within 50 m) on the same day. */
+export const COOP_GOAL_BONUS_XP = 50;
+/** Extra bonus XP when both friends arrive within 5 minutes of each other at the same place. */
+export const WALK_TOGETHER_BONUS_XP = 35;
+/** Solo Work timer XP rate: 2.5 XP per 10 minutes (15 XP/hr). */
+export const WORK_TIMER_SOLO_XP_PER_10_MIN = 2.5;
+/** Co-op Work timer XP rate (with a friend within 50 m): 3.5 XP per 10 minutes (21 XP/hr). */
+export const WORK_TIMER_COOP_XP_PER_10_MIN = 3.5;
+/** Daily cap on rewarded Work timer duration: 3 hours/day (45 XP solo, up to 63 XP co-op). */
+export const WORK_TIMER_MAX_DAILY_MS = 3 * 60 * 60 * 1000;
+/** Proximity radius (meters) for co-op arrival matching & co-op study sessions. */
+export const COOP_PROXIMITY_RADIUS_METERS = 50;
+
 // ─── Health ───────────────────────────────────────────────────────────────────
 
 /** Health gained for a full day: step goal reached and every goal done. */

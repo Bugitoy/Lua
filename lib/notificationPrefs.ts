@@ -24,7 +24,8 @@ export type NotificationKind =
   | "friendAccepted"
   | "cheers"
   | "challenges"
-  | "sharedStreaks";
+  | "sharedStreaks"
+  | "coopGoals";
 
 export type NotificationPrefs = Record<NotificationKind, boolean> & {
   screenOffTracking: boolean;
@@ -38,6 +39,7 @@ const DEFAULT_PREFS: NotificationPrefs = {
   cheers: true,
   challenges: true,
   sharedStreaks: true,
+  coopGoals: true,
   screenOffTracking: true,
 };
 
@@ -57,6 +59,7 @@ function sanitize(raw: unknown): NotificationPrefs {
     cheers: flag("cheers"),
     challenges: flag("challenges"),
     sharedStreaks: flag("sharedStreaks"),
+    coopGoals: flag("coopGoals"),
     screenOffTracking: flag("screenOffTracking"),
   };
 }

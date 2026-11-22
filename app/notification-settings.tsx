@@ -301,6 +301,15 @@ export default function NotificationSettingsScreen() {
             onChange={(v) => void onToggle("sharedStreaks", v)}
             disabled={kindsDisabled}
           />
+          <Divider />
+          <ToggleRow
+            icon="walk-outline"
+            label={t("notificationSettings.coopGoalsLabel")}
+            sublabel={t("notificationSettings.coopGoalsSublabel")}
+            value={prefs.coopGoals}
+            onChange={(v) => void onToggle("coopGoals", v)}
+            disabled={kindsDisabled}
+          />
         </Card>
         <Note>{t("notificationSettings.socialNote")}</Note>
 

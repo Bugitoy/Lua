@@ -78,5 +78,7 @@ export function tickOffGoal(id: string): boolean {
       if (paid) setGoalXp(id, GOAL_ARRIVAL_XP);
     });
   }
+  // Idempotent upsert + co-op bonus check in case a friend arrived after we reached the spot.
+  void publishGoalArrival(item);
   return true;
 }

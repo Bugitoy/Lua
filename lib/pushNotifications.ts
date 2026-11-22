@@ -32,9 +32,12 @@ export type PushKind =
   | "cheer"
   | "challenge"
   | "shared_streak_warning"
-  | "pin_reaction";
+  | "pin_reaction"
+  | "coop_invite"
+  | "coop_bonus";
 
 export type ChallengeEvent = "invited" | "accepted" | "completed" | "won";
+export type CoopEvent = "invited" | "accepted";
 
 const REMOTE_PUSH_KINDS = new Set<string>([
   "friend_request",
@@ -43,6 +46,8 @@ const REMOTE_PUSH_KINDS = new Set<string>([
   "challenge",
   "shared_streak_warning",
   "pin_reaction",
+  "coop_invite",
+  "coop_bonus",
 ]);
 
 /** True when a notification payload belongs to one of Lua's server push types. */
@@ -117,6 +122,7 @@ async function syncSettingsNow(userId: string, enabled: boolean): Promise<void> 
     cheers: prefs.cheers,
     challenges: prefs.challenges,
     shared_streaks: prefs.sharedStreaks,
+    coop_goals: prefs.coopGoals,
   };
   const key = JSON.stringify(row);
   if (key === lastSettingsKey) return;
@@ -230,6 +236,21 @@ type PushPayload =
       pinId: string;
       reaction: "heart" | "fire" | "clap";
       placeName?: string;
+    }
+  | {
+      kind: "coop_invite";
+      recipientId: string;
+      coopInviteId: string;
+      coopEvent: CoopEvent;
+      goalTitle?: string;
+      placeName?: string;
+    }
+  | {
+      kind: "coop_bonus";
+      recipientId: string;
+      placeName?: string;
+      walkTogether?: boolean;
+      bonusXp?: number;
     };
 
 /** Fire-and-forget call to `send-push`. Never throws or blocks the primary user action. */
@@ -276,9 +297,23 @@ export function notifyPinReaction(
   return triggerPushNotification({ kind: "pin_reaction", recipientId, ...options });
 }
 
+export function notifyCoopInvite(
+  recipientId: string,
+  options: { coopInviteId: string; coopEvent: CoopEvent; goalTitle?: string; placeName?: string },
+): Promise<void> {
+  return triggerPushNotification({ kind: "coop_invite", recipientId, ...options });
+}
+
+export function notifyCoopBonus(
+  recipientId: string,
+  options: { placeName?: string; walkTogether?: boolean; bonusXp?: number },
+): Promise<void> {
+  return triggerPushNotification({ kind: "coop_bonus", recipientId, ...options });
+}
+
 // ─── Tapping a push notification ─────────────────────────────────────────────
 
-const ALLOWED_ROUTES = new Set<string>(["/friends", "/(tabs)/schedule", "/(tabs)/profile"]);
+const ALLOWED_ROUTES = new Set<string>(["/friends", "/(tabs)", "/(tabs)/schedule", "/(tabs)/profile"]);
 
 /**
  * Routes taps on remote social push notifications (including cold-start taps)
@@ -295,17 +330,19 @@ export function usePushNotificationNavigation(onOpenFriends?: () => void): void 
     if (!isRemotePushKind(data.kind)) return;
 
     const fallback =
-      data.kind === "shared_streak_warning" || data.kind === "pin_reaction"
+      data.kind === "shared_streak_warning" || data.kind === "pin_reaction" || data.kind === "coop_invite"
         ? "/(tabs)/schedule"
-        : "/friends";
+        : data.kind === "coop_bonus"
+          ? "/(tabs)"
+          : "/friends";
     const route = typeof data.route === "string" && ALLOWED_ROUTES.has(data.route) ? data.route : fallback;
 
     void Notifications.clearLastNotificationResponseAsync();
-    if (route === "/friends") onOpenFriends?.();
+    if (route === "/friends" || data.kind === "coop_invite") onOpenFriends?.();
 
     const timer = setTimeout(() => {
       try {
-        router.push(route as "/friends" | "/(tabs)/schedule" | "/(tabs)/profile");
+        router.push(route as "/friends" | "/(tabs)" | "/(tabs)/schedule" | "/(tabs)/profile");
       } catch {
         // App still opens normally if navigation isn't ready yet.
       }
