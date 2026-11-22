@@ -67,6 +67,8 @@ const BADGE = 56;
 const MAX_PREVIEW = 84;
 const PREVIEW_BORDER = 1.5;
 const PULSE_MS = 1800;
+/** Extra vertical margin above/below the viewport so fast flings never see un-drawn previews. */
+const VIEWPORT_OVERSCAN = 200;
 
 type MilestoneState = "done" | "next" | "locked";
 
@@ -80,6 +82,10 @@ type UnlockPathProps = {
   xp: SharedValue<number>;
   xpFlashWhite: SharedValue<number>;
   xpFlashGreen: SharedValue<number>;
+  /** Parent ScrollView offset & this section's Y offset for UI-thread viewport culling. */
+  scrollY: SharedValue<number>;
+  sectionTop: SharedValue<number>;
+  viewportHeight: number;
   active: boolean;
   reduceMotion: boolean;
 };
@@ -92,6 +98,9 @@ function UnlockPathImpl({
   xp,
   xpFlashWhite,
   xpFlashGreen,
+  scrollY,
+  sectionTop,
+  viewportHeight,
   active,
   reduceMotion,
 }: UnlockPathProps) {
@@ -132,19 +141,24 @@ function UnlockPathImpl({
     });
   }, [previewSize, roadWidth, tile, skin, dpr]);
 
-  /** Seconds of preview animation, advanced only while the screen is showing. */
+  /** Seconds of preview animation, advanced only while visible on screen. */
   const previewTime = useSharedValue(0);
   const previewClock = useFrameCallback((info) => {
     "worklet";
+    // Skip advancing/redrawing when the entire Unlock Path is scrolled below the viewport.
+    if (scrollY.value + viewportHeight + VIEWPORT_OVERSCAN < sectionTop.value) return;
     const dt = (info.timeSincePreviousFrame ?? 0) / 1000;
     previewTime.value += Math.min(MAX_FRAME_STEP_S, dt);
   }, false);
-  const previewPicture = useDerivedValue(() =>
-    createPicture(
-      (canvas) => drawPreviews(canvas, previewModels, previewTime.value, reduceMotion, dpr),
+  const previewPicture = useDerivedValue(() => {
+    const visTop = scrollY.value - sectionTop.value - VIEWPORT_OVERSCAN;
+    const visBottom = scrollY.value - sectionTop.value + viewportHeight + VIEWPORT_OVERSCAN;
+    return createPicture(
+      (canvas) =>
+        drawPreviews(canvas, previewModels, previewTime.value, reduceMotion, dpr, visTop, visBottom),
       { width: roadWidth, height: roadHeight },
-    ),
-  );
+    );
+  });
 
   const pulse = useSharedValue(0);
 

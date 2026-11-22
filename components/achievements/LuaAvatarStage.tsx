@@ -9,6 +9,7 @@ import Animated, {
   useFrameCallback,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 
 import { SKIN_ICON_CROP, SpriteIcon, SpriteStill } from "@/components/achievements/SpriteCell";
@@ -72,6 +73,8 @@ type LuaAvatarStageProps = {
   /** Only items the player owns. */
   equipped: Equipped;
   costume: CostumeId | null;
+  /** Parent ScrollView offset; pauses 60fps redraws once Lua is scrolled off-screen. */
+  scrollY?: SharedValue<number>;
   active: boolean;
   reduceMotion: boolean;
   accessibilityLabel: string;
@@ -86,6 +89,7 @@ function LuaAvatarStageImpl({
   skin,
   equipped,
   costume,
+  scrollY,
   active,
   reduceMotion,
   accessibilityLabel,
@@ -104,6 +108,8 @@ function LuaAvatarStageImpl({
 
   const frameCallback = useFrameCallback((info) => {
     "worklet";
+    // Pause live stage redraws once the user scrolls Lua completely above the viewport.
+    if (scrollY && scrollY.value > height + 240) return;
     const dt = Math.min(MAX_FRAME_STEP_S, (info.timeSincePreviousFrame ?? 0) / 1000);
     sim.modify((s) => {
       "worklet";

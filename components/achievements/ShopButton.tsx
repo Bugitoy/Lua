@@ -1,7 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, {
+  cancelAnimation,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -30,6 +31,7 @@ const PRESS_MS = 80;
 
 type ShopButtonProps = {
   showNew: boolean;
+  active?: boolean;
   reduceMotion: boolean;
   onPress: () => void;
   label: string;
@@ -38,8 +40,9 @@ type ShopButtonProps = {
   accessibilityHint: string;
 };
 
-export function ShopButton({
+export const ShopButton = memo(function ShopButton({
   showNew,
+  active = true,
   reduceMotion,
   onPress,
   label,
@@ -53,7 +56,9 @@ export function ShopButton({
   const faceWidth = useSharedValue(80);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (!active || reduceMotion) {
+      cancelAnimation(shine);
+      cancelAnimation(bob);
       shine.value = 0;
       bob.value = 0;
       return;
@@ -69,12 +74,17 @@ export function ShopButton({
       ),
       -1,
     );
-    bob.value = withRepeat(
-      withTiming(1, { duration: NEW_BOB_MS, easing: Easing.inOut(Easing.ease) }),
-      -1,
-      true,
-    );
-  }, [reduceMotion, shine, bob]);
+    if (showNew) {
+      bob.value = withRepeat(
+        withTiming(1, { duration: NEW_BOB_MS, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        true,
+      );
+    } else {
+      cancelAnimation(bob);
+      bob.value = 0;
+    }
+  }, [active, showNew, reduceMotion, shine, bob]);
 
   const faceStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: pressed.value * DROP }],
@@ -206,7 +216,7 @@ export function ShopButton({
       ) : null}
     </Pressable>
   );
-}
+});
 
 /** Pixel shopping bag: an open handle sitting on a white, outlined body. */
 function BagIcon() {

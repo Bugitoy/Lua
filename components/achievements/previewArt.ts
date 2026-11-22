@@ -14,6 +14,7 @@ import {
   Skia,
   StrokeCap,
   type SkCanvas,
+  type SkPaint,
 } from "@shopify/react-native-skia";
 
 import {
@@ -146,15 +147,22 @@ function poseFor(id: PoseId, t: number, P: number): Pose {
   "worklet";
   const TAU = Math.PI * 2;
   switch (id) {
-    case "sneakers": { // happy little hops to show off the shoes
-      const h = hopCurve((t % 0.7) / 0.7, 1.8 * P);
+    case "sneakers": { // relaxed little hop with a natural pause between jumps
+      const u = (t % 1.7) / 1.7;
+      const h = u < 0.58 ? hopCurve(u / 0.58, 1.5 * P) : { y: 0, sy: 1 };
       return { y: h.y, sy: h.sy, eyes: h.y < -0.5 * P ? "happy" : "open", handDy: h.y * 0.12 };
     }
-    case "jeans": { // confident side-to-side strut
-      const a = Math.sin((t * TAU) / 1.6);
-      return { dx: a * 0.45 * P, headRot: a * 0.05, look: a > 0.3 ? 1 : a < -0.3 ? -1 : 0,
-        handL: -Math.abs(a) * 0.3 * P, handR: -Math.abs(a) * 0.3 * P,
-        y: -Math.abs(Math.sin((t * TAU) / 0.8)) * 0.35 * P };
+    case "jeans": { // smooth, unhurried side-to-side strut with soft landings
+      const a = Math.sin((t * TAU) / 2.8);
+      const step = (1 - Math.cos((t * TAU) / 1.4)) * 0.5;
+      return {
+        dx: a * 0.4 * P,
+        headRot: a * 0.04,
+        look: a > 0.35 ? 1 : a < -0.35 ? -1 : 0,
+        handL: -a * 0.18 * P,
+        handR: a * 0.18 * P,
+        y: -step * 0.26 * P,
+      };
     }
     case "shades": { // cool nod, then a glint slides across the lenses
       const ph = t % 2.6;
@@ -246,6 +254,8 @@ function drawPreview(
   t: number,
   reduced: boolean,
   dpr: number,
+  imgPaint: SkPaint,
+  paint: SkPaint,
 ): void {
   "worklet";
   const { P, size: W } = pv;
@@ -253,7 +263,6 @@ function drawPreview(
   if (!pv.head || !pv.body) return;
   const pose = poseFor(pv.pose, reduced ? REDUCED_POSE_T : t, P);
   const snp = (v: number) => Math.round(v * dpr) / dpr;
-  const imgPaint = Skia.Paint();
   const put = (layer: Layer | null, ox: number, oy: number, dx = 0, dy = 0) => {
     if (!layer) return;
     c.drawImageRectOptions(
@@ -265,7 +274,8 @@ function drawPreview(
       imgPaint,
     );
   };
-  const paint = Skia.Paint();
+  paint.setStyle(FILL);
+  paint.setAlphaf(1);
   const fillRect = (x: number, y: number, w: number, h: number) => {
     c.drawRect(Skia.XYWHRect(snp(x), snp(y), w, h), paint);
   };
@@ -380,16 +390,25 @@ function drawPreview(
   }
 }
 
-/** Draws every preview, each clipped to its rounded box, into one canvas. */
+/**
+ * Draws every preview currently overlapping `[visTop, visBottom]`, each clipped
+ * to its rounded box, into one canvas while reusing a single pair of Skia paints.
+ */
 export function drawPreviews(
   c: SkCanvas,
   previews: PreviewModel[],
   t: number,
   reduced: boolean,
   dpr: number,
+  visTop = -1e9,
+  visBottom = 1e9,
 ): void {
   "worklet";
-  for (const pv of previews) {
+  const imgPaint = Skia.Paint();
+  const paint = Skia.Paint();
+  for (let i = 0; i < previews.length; i++) {
+    const pv = previews[i];
+    if (pv.top + pv.size < visTop || pv.top > visBottom) continue;
     c.save();
     c.clipRRect(
       Skia.RRectXY(Skia.XYWHRect(pv.left, pv.top, pv.size, pv.size), CORNER_RADIUS, CORNER_RADIUS),
@@ -397,7 +416,7 @@ export function drawPreviews(
       true,
     );
     c.translate(pv.left, pv.top);
-    drawPreview(c, pv, t, reduced, dpr);
+    drawPreview(c, pv, t, reduced, dpr, imgPaint, paint);
     c.restore();
   }
 }

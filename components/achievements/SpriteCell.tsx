@@ -1,12 +1,19 @@
-import { Canvas, Group, Image, Oval, type SkImage } from "@shopify/react-native-skia";
-import { PixelRatio } from "react-native";
+import {
+  ClipOp,
+  FilterMode,
+  ImageFormat,
+  MipmapMode,
+  Skia,
+  type SkImage,
+} from "@shopify/react-native-skia";
+import { memo, useMemo } from "react";
+import { Image, PixelRatio, View } from "react-native";
 
 import {
   ACH,
   AVATAR_GRID,
   BASELINE_ART_Y,
   ICON_GRID,
-  NEAREST,
   snapToDevicePixels,
 } from "@/components/achievements/theme";
 import type { ArtBounds } from "@/constants/luaSprites";
@@ -20,6 +27,29 @@ const ICON_CROP: CellCrop = { x: 0.04, y: 0.1, w: 0.92, h: 0.8 };
 export const SKIN_ICON_CROP: CellCrop = { x: 0.18, y: 0.08, w: 0.64, h: 0.84 };
 /** Avatar from wizard-hat twinkles down to sneaker soles, mid-hop included. */
 const PREVIEW_CROP: CellCrop = { x: 3.5 / 32, y: 3.5 / 32, w: 25 / 32, h: 27 / 32 };
+
+const MAX_CACHE_ENTRIES = 256;
+const cellCache = new Map<string, string>();
+const imageIds = new WeakMap<SkImage, number>();
+let nextImageId = 1;
+
+function imageIdOf(img: SkImage): number {
+  let id = imageIds.get(img);
+  if (id === undefined) {
+    id = nextImageId++;
+    imageIds.set(img, id);
+  }
+  return id;
+}
+
+function storeCached(key: string, uri: string): string {
+  if (cellCache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = cellCache.keys().next().value;
+    if (oldest !== undefined) cellCache.delete(oldest);
+  }
+  cellCache.set(key, uri);
+  return uri;
+}
 
 type CellLayout = {
   width: number;
@@ -51,6 +81,157 @@ export function iconHeight(width: number): number {
   return layoutCell(width, ICON_CROP, ICON_GRID).height;
 }
 
+function renderSpriteIconUri(
+  image: SkImage,
+  row: number,
+  col: number,
+  l: CellLayout,
+  dpr: number,
+): string | null {
+  const key = `icon|${imageIdOf(image)}|${row},${col}|${l.width}x${l.height}|${l.x},${l.y},${l.cell}|${dpr.toFixed(2)}`;
+  const cached = cellCache.get(key);
+  if (cached) return cached;
+
+  const pxW = Math.max(1, Math.round(l.width * dpr));
+  const pxH = Math.max(1, Math.round(l.height * dpr));
+  const surface = Skia.Surface.Make(pxW, pxH);
+  if (!surface) return null;
+
+  const canvas = surface.getCanvas();
+  canvas.clear(Skia.Color("transparent"));
+
+  const srcCellW = image.width() / 4;
+  const srcCellH = image.height() / 4;
+  const dstRect = Skia.XYWHRect(l.x * dpr, l.y * dpr, l.cell * dpr, l.cell * dpr);
+  canvas.save();
+  canvas.clipRect(dstRect, ClipOp.Intersect, false);
+  canvas.drawImageRectOptions(
+    image,
+    Skia.XYWHRect(col * srcCellW, row * srcCellH, srcCellW, srcCellH),
+    dstRect,
+    FilterMode.Nearest,
+    MipmapMode.None,
+  );
+  canvas.restore();
+
+  const snapshot = surface.makeImageSnapshot();
+  const base64 = snapshot.encodeToBase64(ImageFormat.PNG, 100);
+  snapshot.dispose();
+  surface.dispose();
+  if (!base64) return null;
+  return storeCached(key, `data:image/png;base64,${base64}`);
+}
+
+function renderFittedIconUri(
+  image: SkImage,
+  row: number,
+  col: number,
+  bounds: ArtBounds,
+  boxWidth: number,
+  boxHeight: number,
+  maxUnit: number,
+  dpr: number,
+): string | null {
+  const key = `fit|${imageIdOf(image)}|${row},${col}|${bounds.x},${bounds.y},${bounds.w},${bounds.h}|${boxWidth}x${boxHeight}|${maxUnit.toFixed(2)}|${dpr.toFixed(2)}`;
+  const cached = cellCache.get(key);
+  if (cached) return cached;
+
+  const unit = snapToDevicePixels(Math.min(maxUnit, boxWidth / bounds.w, boxHeight / bounds.h));
+  const cell = unit * ICON_GRID;
+  const artX = PixelRatio.roundToNearestPixel((boxWidth - bounds.w * unit) / 2);
+  const artY = PixelRatio.roundToNearestPixel((boxHeight - bounds.h * unit) / 2);
+  const cellX = artX - bounds.x * unit;
+  const cellY = artY - bounds.y * unit;
+
+  const pxW = Math.max(1, Math.round(boxWidth * dpr));
+  const pxH = Math.max(1, Math.round(boxHeight * dpr));
+  const surface = Skia.Surface.Make(pxW, pxH);
+  if (!surface) return null;
+
+  const canvas = surface.getCanvas();
+  canvas.clear(Skia.Color("transparent"));
+
+  const srcCellW = image.width() / 4;
+  const srcCellH = image.height() / 4;
+  canvas.save();
+  canvas.clipRect(
+    Skia.XYWHRect(artX * dpr, artY * dpr, bounds.w * unit * dpr, bounds.h * unit * dpr),
+    ClipOp.Intersect,
+    false,
+  );
+  canvas.drawImageRectOptions(
+    image,
+    Skia.XYWHRect(col * srcCellW, row * srcCellH, srcCellW, srcCellH),
+    Skia.XYWHRect(cellX * dpr, cellY * dpr, cell * dpr, cell * dpr),
+    FilterMode.Nearest,
+    MipmapMode.None,
+  );
+  canvas.restore();
+
+  const snapshot = surface.makeImageSnapshot();
+  const base64 = snapshot.encodeToBase64(ImageFormat.PNG, 100);
+  snapshot.dispose();
+  surface.dispose();
+  if (!base64) return null;
+  return storeCached(key, `data:image/png;base64,${base64}`);
+}
+
+function renderSpriteStillUri(
+  image: SkImage,
+  row: number,
+  col: number,
+  size: number,
+  l: CellLayout,
+  dpr: number,
+): string | null {
+  const key = `still|${imageIdOf(image)}|${row},${col}|${size}|${dpr.toFixed(2)}`;
+  const cached = cellCache.get(key);
+  if (cached) return cached;
+
+  const pxW = Math.max(1, Math.round(size * dpr));
+  const pxH = Math.max(1, Math.round(l.height * dpr));
+  const surface = Skia.Surface.Make(pxW, pxH);
+  if (!surface) return null;
+
+  const canvas = surface.getCanvas();
+  canvas.clear(Skia.Color("transparent"));
+
+  const baselineY = l.y + BASELINE_ART_Y * l.unit;
+  const shadowPaint = Skia.Paint();
+  shadowPaint.setAntiAlias(true);
+  shadowPaint.setColor(Skia.Color(ACH.shadow));
+  canvas.drawOval(
+    Skia.XYWHRect(
+      (size / 2 - 5.5 * l.unit) * dpr,
+      (baselineY - 0.8 * l.unit) * dpr,
+      11 * l.unit * dpr,
+      1.6 * l.unit * dpr,
+    ),
+    shadowPaint,
+  );
+
+  const srcCellW = image.width() / 4;
+  const srcCellH = image.height() / 4;
+  const dstRect = Skia.XYWHRect(l.x * dpr, l.y * dpr, l.cell * dpr, l.cell * dpr);
+  canvas.save();
+  canvas.clipRect(dstRect, ClipOp.Intersect, false);
+  canvas.drawImageRectOptions(
+    image,
+    Skia.XYWHRect(col * srcCellW, row * srcCellH, srcCellW, srcCellH),
+    dstRect,
+    FilterMode.Nearest,
+    MipmapMode.None,
+  );
+  canvas.restore();
+
+  const snapshot = surface.makeImageSnapshot();
+  const base64 = snapshot.encodeToBase64(ImageFormat.PNG, 100);
+  snapshot.dispose();
+  surface.dispose();
+  if (!base64) return null;
+  return storeCached(key, `data:image/png;base64,${base64}`);
+}
+
 type SpriteIconProps = {
   image: SkImage | null;
   cell: [row: number, col: number];
@@ -59,30 +240,37 @@ type SpriteIconProps = {
   crop?: CellCrop;
 };
 
-export function SpriteIcon({
+/**
+ * Pixel-crisp icon slice rendered once offscreen into a cached PNG `<Image>` so
+ * grids and path badges mount zero live Skia GPU `<Canvas>` (`TextureView`) surfaces.
+ */
+export const SpriteIcon = memo(function SpriteIcon({
   image,
   cell: [row, col],
   width,
   opacity = 1,
   crop = ICON_CROP,
 }: SpriteIconProps) {
+  const dpr = PixelRatio.get();
   const l = layoutCell(width, crop, ICON_GRID);
-  return (
-    <Canvas style={{ width: l.width, height: l.height }} pointerEvents="none">
-      <Group clip={{ x: l.x, y: l.y, width: l.cell, height: l.cell }} opacity={opacity}>
-        <Image
-          image={image}
-          x={l.x - col * l.cell}
-          y={l.y - row * l.cell}
-          width={4 * l.cell}
-          height={4 * l.cell}
-          fit="fill"
-          sampling={NEAREST}
-        />
-      </Group>
-    </Canvas>
+  const uri = useMemo(
+    () => (image ? renderSpriteIconUri(image, row, col, l, dpr) : null),
+    // `l` is derived deterministically from `width` and `crop`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [image, row, col, width, crop.x, crop.y, crop.w, crop.h, dpr],
   );
-}
+
+  if (!uri) {
+    return <View style={{ width: l.width, height: l.height }} pointerEvents="none" />;
+  }
+  return (
+    <Image
+      source={{ uri }}
+      fadeDuration={0}
+      style={{ width: l.width, height: l.height, opacity }}
+    />
+  );
+});
 
 type FittedIconProps = {
   image: SkImage | null;
@@ -95,8 +283,8 @@ type FittedIconProps = {
   opacity?: number;
 };
 
-/** Scales one icon's opaque art to fit a fixed box, centred, like the prototype's wardrobe tiles. */
-export function FittedIcon({
+/** Scales one icon's opaque art to fit a fixed box, centred, as a cached PNG `<Image>`. */
+export const FittedIcon = memo(function FittedIcon({
   image,
   cell: [row, col],
   bounds,
@@ -105,28 +293,24 @@ export function FittedIcon({
   maxUnit,
   opacity = 1,
 }: FittedIconProps) {
-  const unit = snapToDevicePixels(Math.min(maxUnit, boxWidth / bounds.w, boxHeight / bounds.h));
-  const cell = unit * ICON_GRID;
-  const artX = PixelRatio.roundToNearestPixel((boxWidth - bounds.w * unit) / 2);
-  const artY = PixelRatio.roundToNearestPixel((boxHeight - bounds.h * unit) / 2);
-  const cellX = artX - bounds.x * unit;
-  const cellY = artY - bounds.y * unit;
-  return (
-    <Canvas style={{ width: boxWidth, height: boxHeight }} pointerEvents="none">
-      <Group clip={{ x: artX, y: artY, width: bounds.w * unit, height: bounds.h * unit }} opacity={opacity}>
-        <Image
-          image={image}
-          x={cellX - col * cell}
-          y={cellY - row * cell}
-          width={4 * cell}
-          height={4 * cell}
-          fit="fill"
-          sampling={NEAREST}
-        />
-      </Group>
-    </Canvas>
+  const dpr = PixelRatio.get();
+  const uri = useMemo(
+    () => (image ? renderFittedIconUri(image, row, col, bounds, boxWidth, boxHeight, maxUnit, dpr) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [image, row, col, bounds.x, bounds.y, bounds.w, bounds.h, boxWidth, boxHeight, maxUnit, dpr],
   );
-}
+
+  if (!uri) {
+    return <View style={{ width: boxWidth, height: boxHeight }} pointerEvents="none" />;
+  }
+  return (
+    <Image
+      source={{ uri }}
+      fadeDuration={0}
+      style={{ width: boxWidth, height: boxHeight, opacity }}
+    />
+  );
+});
 
 type SpriteStillProps = {
   image: SkImage | null;
@@ -134,31 +318,28 @@ type SpriteStillProps = {
   size: number;
 };
 
-/** One still cell from an avatar-sized sheet (costume shop tiles). */
-export function SpriteStill({ image, cell: [row, col], size }: SpriteStillProps) {
-  const { x: cellX, y: cellY, cell, unit, height } = layoutCell(size, PREVIEW_CROP, AVATAR_GRID);
-  const baselineY = cellY + BASELINE_ART_Y * unit;
-
-  return (
-    <Canvas style={{ width: size, height }} pointerEvents="none">
-      <Oval
-        x={size / 2 - 5.5 * unit}
-        y={baselineY - 0.8 * unit}
-        width={11 * unit}
-        height={1.6 * unit}
-        color={ACH.shadow}
-      />
-      <Group clip={{ x: cellX, y: cellY, width: cell, height: cell }}>
-        <Image
-          image={image}
-          x={cellX - col * cell}
-          y={cellY - row * cell}
-          width={4 * cell}
-          height={4 * cell}
-          fit="fill"
-          sampling={NEAREST}
-        />
-      </Group>
-    </Canvas>
+/** One still cell from an avatar-sized sheet (wardrobe skins & costume shop tiles). */
+export const SpriteStill = memo(function SpriteStill({
+  image,
+  cell: [row, col],
+  size,
+}: SpriteStillProps) {
+  const dpr = PixelRatio.get();
+  const l = layoutCell(size, PREVIEW_CROP, AVATAR_GRID);
+  const uri = useMemo(
+    () => (image ? renderSpriteStillUri(image, row, col, size, l, dpr) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [image, row, col, size, dpr],
   );
-}
+
+  if (!uri) {
+    return <View style={{ width: size, height: l.height }} pointerEvents="none" />;
+  }
+  return (
+    <Image
+      source={{ uri }}
+      fadeDuration={0}
+      style={{ width: size, height: l.height }}
+    />
+  );
+});

@@ -73,6 +73,7 @@ export default function TabsLayout() {
         name="achievements"
         options={{
           title: t("tabs.achievements"),
+          freezeOnBlur: true,
           // "Achievements" is longer than a fifth of a phone's width allows at full size.
           tabBarLabel: ({ color, children }) => (
             <Text

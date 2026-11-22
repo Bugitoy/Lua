@@ -1,8 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { SkImage } from "@shopify/react-native-skia";
-import { useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import {
+  Dimensions,
+  type LayoutChangeEvent,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SpriteStill } from "@/components/achievements/SpriteCell";
@@ -13,6 +30,11 @@ import { COSTUME_CELLS, COSTUMES, type CostumeId } from "@/constants/luaSprites"
 const COLUMNS = 3;
 const GAP = 10;
 const CARD_PADDING = 14;
+/** Apple iOS `UISheetPresentationController` curve: swift lift with a long, fluid settle. */
+const IOS_SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const ENTER_BACKDROP_MS = 360;
+const ENTER_SHEET_MS = 440;
+const EXIT_MS = 300;
 
 type CostumeShopSheetProps = {
   visible: boolean;
@@ -24,7 +46,34 @@ type CostumeShopSheetProps = {
   onUse: (id: CostumeId) => void;
 };
 
-export function CostumeShopSheet({
+/**
+ * Lightweight host that mounts the Costume Shop sheet only while open (or
+ * gliding closed) so the Customize screen pays zero cost while it's closed.
+ */
+export const CostumeShopSheet = memo(function CostumeShopSheet(props: CostumeShopSheetProps) {
+  const { visible } = props;
+  const [mounted, setMounted] = useState(visible);
+  const [prevVisible, setPrevVisible] = useState(visible);
+  const [sessionId, setSessionId] = useState(0);
+
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) {
+      setMounted(true);
+      setSessionId((n) => n + 1);
+    }
+  }
+
+  const handleExited = useCallback(() => {
+    setMounted(false);
+  }, []);
+
+  if (!mounted) return null;
+
+  return <CostumeShopContent key={sessionId} {...props} onExited={handleExited} />;
+});
+
+function CostumeShopContent({
   visible,
   costumeStills,
   ownedCostumes,
@@ -32,24 +81,107 @@ export function CostumeShopSheet({
   onClose,
   onBuy,
   onUse,
-}: CostumeShopSheetProps) {
+  onExited,
+}: CostumeShopSheetProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const [confirm, setConfirm] = useState<CostumeId | null>(null);
-  const owned = new Set(ownedCostumes);
+  const owned = useMemo(() => new Set(ownedCostumes), [ownedCostumes]);
 
-  const close = () => {
-    setConfirm(null);
+  const fallbackTravel = Math.round(Dimensions.get("window").height * 0.8);
+  const sheetHeightRef = useRef(0);
+  const enteredRef = useRef(false);
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const backdropProgress = useSharedValue(0);
+  const sheetOffset = useSharedValue(0);
+  const sheetOpacity = useSharedValue(0);
+
+  const onSheetLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      const h = Math.ceil(e.nativeEvent.layout.height);
+      if (h > 0) sheetHeightRef.current = h;
+      if (enteredRef.current || !visibleRef.current) return;
+      enteredRef.current = true;
+
+      if (reduceMotion) {
+        sheetOffset.value = 0;
+        sheetOpacity.value = 1;
+        backdropProgress.value = withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) });
+        return;
+      }
+
+      sheetOffset.value = h > 0 ? h : fallbackTravel;
+      sheetOpacity.value = 1;
+      requestAnimationFrame(() => {
+        if (!visibleRef.current) return;
+        backdropProgress.value = withTiming(1, {
+          duration: ENTER_BACKDROP_MS,
+          easing: IOS_SHEET_EASING,
+        });
+        sheetOffset.value = withTiming(0, {
+          duration: ENTER_SHEET_MS,
+          easing: IOS_SHEET_EASING,
+        });
+      });
+    },
+    [backdropProgress, fallbackTravel, reduceMotion, sheetOffset, sheetOpacity],
+  );
+
+  useEffect(() => {
+    if (visible) return;
+
+    const exitMs = reduceMotion ? 100 : EXIT_MS;
+    const exitTravel = sheetHeightRef.current > 0 ? sheetHeightRef.current : fallbackTravel;
+    backdropProgress.value = withTiming(0, {
+      duration: Math.max(80, exitMs - 40),
+      easing: Easing.out(Easing.quad),
+    });
+    if (reduceMotion) {
+      sheetOpacity.value = withTiming(0, { duration: exitMs, easing: Easing.out(Easing.quad) });
+    } else {
+      sheetOffset.value = withTiming(exitTravel, {
+        duration: exitMs,
+        easing: IOS_SHEET_EASING,
+      });
+    }
+    const timer = setTimeout(onExited, exitMs + 24);
+    return () => clearTimeout(timer);
+  }, [visible, reduceMotion, fallbackTravel, backdropProgress, sheetOffset, sheetOpacity, onExited]);
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropProgress.value,
+  }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    opacity: sheetOpacity.value,
+    transform: [{ translateY: sheetOffset.value }],
+  }));
+
+  const close = useCallback(() => {
     onClose();
-  };
+  }, [onClose]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable className="flex-1" onPress={close} accessibilityLabel={t("achievements.a11y.closeShop")} />
-        <View
+    <Modal visible animationType="none" transparent statusBarTranslucent onRequestClose={close}>
+      <View className="flex-1 justify-end" pointerEvents={visible ? "auto" : "none"}>
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(0, 0, 0, 0.45)" },
+            backdropStyle,
+          ]}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={close}
+            accessibilityLabel={t("achievements.a11y.closeShop")}
+          />
+        </Animated.View>
+        <Animated.View
+          onLayout={onSheetLayout}
           className="max-h-[86%] rounded-t-3xl bg-white px-5 pt-3"
-          style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 8 }, sheetStyle]}
         >
           <View className="mb-3 items-center">
             <View className="mb-3 h-1 w-10 rounded-full" style={{ backgroundColor: ACH.border }} />
@@ -85,7 +217,7 @@ export function CostumeShopSheet({
               />
             </ScrollView>
           )}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

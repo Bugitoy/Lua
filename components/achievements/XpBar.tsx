@@ -3,6 +3,7 @@ import {
   PixelifySans_700Bold,
 } from "@expo-google-fonts/pixelify-sans";
 import { Canvas, Text as SkiaText, useFont } from "@shopify/react-native-skia";
+import { memo } from "react";
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -30,7 +31,7 @@ type XpBarProps = {
 };
 
 /** The numbers are drawn with Skia so they count up on the UI thread with the fill. */
-export function XpBar({
+export const XpBar = memo(function XpBar({
   width,
   xp,
   separator,
@@ -92,4 +93,4 @@ export function XpBar({
       </Canvas>
     </View>
   );
-}
+});
