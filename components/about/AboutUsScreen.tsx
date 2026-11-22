@@ -32,7 +32,6 @@ const PALE_BLUE = "#e0f2fe";
 const PALE_BLUE_BORDER = "#bae6fd";
 const PALE_VIOLET = "#ede9fe";
 const PALE_VIOLET_BORDER = "#ddd6fe";
-const PALE_SLATE = "#f1f5f9";
 const BORDER = "#e5e7eb";
 
 type StepIcon = keyof typeof Ionicons.glyphMap;
@@ -300,34 +299,15 @@ export function AboutUsScreen() {
           <Animated.View entering={FadeInDown.delay(200).duration(500).springify()}>
             <SectionLabel>{t("aboutUs.howItWorks.title")}</SectionLabel>
             <View
-              className="mb-4 rounded-2xl border bg-white p-4"
+              className="mb-4 rounded-2xl border bg-white px-4 py-3.5"
               style={{ borderColor: BORDER, ...cardShadow }}
             >
-              <View className="mb-3 flex-row items-start gap-3">
-                <View
-                  className="mt-0.5 h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: PALE_SLATE }}
-                >
-                  <Ionicons name="footsteps" size={20} color={SLATE} />
-                </View>
-                <Text
-                  className="flex-1 text-base leading-6 text-neutral-500"
-                  style={{ fontFamily: Pixelify.regular }}
-                >
-                  {t("aboutUs.howItWorks.intro")}
-                </Text>
-              </View>
-              <View
-                className="h-1.5 overflow-hidden rounded-full"
-                style={{ backgroundColor: PALE_SLATE }}
+              <Text
+                className="text-sm leading-5 text-neutral-600"
+                style={{ fontFamily: Pixelify.regular }}
               >
-                <LinearGradient
-                  colors={[PALE_BLUE_BORDER, LUA_GREEN, PALE_VIOLET_BORDER]}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={{ height: "100%", width: "100%" }}
-                />
-              </View>
+                {t("aboutUs.howItWorks.intro")}
+              </Text>
             </View>
 
             {STEPS.map((step, index) => (
