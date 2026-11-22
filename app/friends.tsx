@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CoopInvitesSection } from "@/components/friends/CoopInvitesSection";
 import { FriendCompareModal, type FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { FriendQr } from "@/components/friends/FriendQr";
 import { openPersonMenu } from "@/components/friends/personMenu";
@@ -25,6 +26,7 @@ import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
+import { refreshCoop, useCoop } from "@/lib/coop";
 import { friendQrValue, inviteLink } from "@/lib/invite";
 import {
   friendErrorKey,
@@ -86,6 +88,7 @@ export default function FriendsScreen() {
   const account = useAccount();
   const { status, connections } = useFriends();
   const { challenges, streaks, nudgedToday } = useSocial();
+  const { invites: coopInvites } = useCoop();
   const signedIn = account.status === "signedIn";
 
   const [query, setQuery] = useState("");
@@ -99,6 +102,7 @@ export default function FriendsScreen() {
     useCallback(() => {
       void refreshFriends();
       void refreshSocial();
+      void refreshCoop();
     }, []),
   );
 
@@ -153,7 +157,7 @@ export default function FriendsScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refreshFriends(), refreshSocial()]);
+    await Promise.all([refreshFriends(), refreshSocial(), refreshCoop()]);
     setRefreshing(false);
   }, []);
 
@@ -389,6 +393,7 @@ export default function FriendsScreen() {
           </>
         ) : null}
 
+        <CoopInvitesSection invites={coopInvites} onSelectFriend={setSelectedFriend} />
         <ChallengesSection challenges={challenges} onSelectFriend={setSelectedFriend} />
         <SharedStreaksSection streaks={streaks} nudgedToday={nudgedToday} onSelectFriend={setSelectedFriend} />
 

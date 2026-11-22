@@ -31,6 +31,8 @@ export type ScheduleItemData = {
   seriesId?: string;
   /** When true, reaching this goal is never shared on friends' maps. */
   isPrivate?: boolean;
+  /** Friend's display name when this goal is part of a co-op invite. */
+  coopWith?: string;
 };
 
 /** Everything a goal holds apart from where it lives: what the New goal sheet fills in. */

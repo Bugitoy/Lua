@@ -6,22 +6,29 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CoopInvitesSection } from "@/components/friends/CoopInvitesSection";
 import { PinReactorsModal, type PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { AddScheduleModal } from "@/components/schedule/AddScheduleModal";
 import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
+import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerModal";
 import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
 import type { GoalFields } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useLocation } from "@/hooks/useLocation";
-import { findMyPinForGoal, useMyArrivalPins } from "@/lib/arrivalPins";
+import { showAppNotice } from "@/lib/appAlert";
+import { findMyPinForGoal, HOME_PRIVACY_RADIUS_METERS, useMyArrivalPins } from "@/lib/arrivalPins";
+import { refreshCoop, sendCoopInvites, useCoop, type CoopInvitePayload } from "@/lib/coop";
 import { dayKey, startOfDay } from "@/lib/dayKey";
 import { useDayHistory } from "@/lib/dayHistory";
+import { haversineMeters } from "@/lib/geo";
 import { tickOffGoal } from "@/lib/goalCheckIn";
 import { getGoalPlan, planFields, planOccursOn, plansOn, useGoalPlans } from "@/lib/goalPlans";
+import { HOME_PLACE_ID } from "@/lib/homeAddress";
 import { formatAppDate } from "@/lib/i18n/formatLocale";
+import { useProfile } from "@/lib/profileStore";
 import {
   addGoal,
   editGoal,
@@ -48,6 +55,8 @@ type GoalCard = {
   repeating: boolean;
   status: GoalStatus;
   xpEarned?: number;
+  coopWith?: string;
+  invitePayload?: CoopInvitePayload | null;
   /** Null for a past day's goal, which can't change. */
   target: GoalTarget | null;
 };
@@ -106,7 +115,14 @@ export default function ScheduleScreen() {
   const isFocused = useIsFocused();
   const { location } = useLocation({ enabled: isFocused });
   const { pins: myArrivalPins } = useMyArrivalPins(isFocused);
+  const { invites: coopInvites } = useCoop();
+  const { profile } = useProfile();
   const [reactorsTarget, setReactorsTarget] = useState<PinReactorsModalTarget | null>(null);
+  const [inviteTarget, setInviteTarget] = useState<CoopInvitePayload | null>(null);
+
+  useEffect(() => {
+    if (isFocused) void refreshCoop();
+  }, [isFocused]);
 
   /** Stable reference — inline `{ lat, lng }` changes every parent render and was resetting search debounce every second (live clock). */
   const lat = location?.latitude;
@@ -153,6 +169,24 @@ export default function ScheduleScreen() {
     [history, plans, scheduledItems, today],
   );
 
+  const canInviteLocation = useCallback(
+    (item: { isPrivate?: boolean; placeId?: string; latitude: number; longitude: number }) => {
+      if (item.isPrivate === true) return false;
+      if (item.placeId === HOME_PLACE_ID) return false;
+      if (
+        profile.home &&
+        haversineMeters(
+          { latitude: item.latitude, longitude: item.longitude },
+          { latitude: profile.home.latitude, longitude: profile.home.longitude },
+        ) <= HOME_PRIVACY_RADIUS_METERS
+      ) {
+        return false;
+      }
+      return true;
+    },
+    [profile.home],
+  );
+
   const cards = useMemo((): GoalCard[] => {
     if (kind === "past") {
       return (history[selectedDay]?.goals ?? []).map((goal) => ({
@@ -177,6 +211,20 @@ export default function ScheduleScreen() {
         repeating: !!item.seriesId,
         status: item.completed ? "complete" : item.reachedAtMs != null ? "reached" : "pending",
         xpEarned: item.xpEarned,
+        coopWith: item.coopWith,
+        invitePayload:
+          !item.completed && canInviteLocation(item)
+            ? {
+                day: today,
+                title: item.title,
+                placeName: item.location || item.title,
+                latitude: item.latitude,
+                longitude: item.longitude,
+                scheduledTime: item.time,
+                scheduledMinutes: item.minutes ?? null,
+                themeKey: item.themeKey,
+              }
+            : null,
         target: { kind: "today", item },
       }));
     }
@@ -188,9 +236,22 @@ export default function ScheduleScreen() {
       note: plan.note,
       repeating: plan.repeat != null,
       status: "planned",
+      coopWith: plan.coopWith,
+      invitePayload: canInviteLocation(plan)
+        ? {
+            day: selectedDay,
+            title: plan.title,
+            placeName: plan.location || plan.title,
+            latitude: plan.latitude,
+            longitude: plan.longitude,
+            scheduledTime: plan.time,
+            scheduledMinutes: plan.minutes ?? null,
+            themeKey: plan.themeKey,
+          }
+        : null,
       target: { kind: "planned", plan, day: selectedDay },
     }));
-  }, [history, kind, plans, scheduledItems, selectedDay]);
+  }, [canInviteLocation, history, kind, plans, scheduledItems, selectedDay, today]);
 
   const doneCount = cards.filter((c) => isDone(c.status)).length;
   // Only a day that has ended can have missed goals; today's unfinished ones are still to do.
@@ -237,13 +298,40 @@ export default function ScheduleScreen() {
   );
 
   const handleSave = useCallback(
-    (draft: GoalDraft, scope: RepeatScope) => {
+    (draft: GoalDraft, scope: RepeatScope, inviteFriendIds?: string[]) => {
       if (sheetTarget) editGoal(sheetTarget, draft, today, scope);
       else addGoal(draft, today);
       // Show the day the goal landed on.
       selectDay(draft.day);
+      if (inviteFriendIds && inviteFriendIds.length > 0 && !draft.fields.isPrivate) {
+        void sendCoopInvites(inviteFriendIds, {
+          day: draft.day,
+          title: draft.fields.title,
+          placeName: draft.fields.location || draft.fields.title,
+          latitude: draft.fields.latitude,
+          longitude: draft.fields.longitude,
+          scheduledTime: draft.fields.time,
+          scheduledMinutes: draft.fields.minutes ?? null,
+          themeKey: draft.fields.themeKey,
+        }).then((res) => {
+          if (res.ok && res.created > 0) {
+            showAppNotice(
+              {
+                icon: "people",
+                tone: "primary",
+                title: t("coop.invite.sentTitle"),
+                message: t("coop.invite.sentMessage", {
+                  count: res.created,
+                  place: draft.fields.location || draft.fields.title,
+                }),
+              },
+              t("common.ok"),
+            );
+          }
+        });
+      }
     },
-    [selectDay, sheetTarget, today],
+    [selectDay, sheetTarget, t, today],
   );
 
   /** The goal being removed, while "Remove goal?" is open. */
@@ -329,6 +417,16 @@ export default function ScheduleScreen() {
           countFor={countFor}
         />
 
+        {coopInvites.some((inv) => !inv.isSender && inv.status === "pending") ? (
+          <View className="mt-4">
+            <CoopInvitesSection
+              invites={coopInvites}
+              incomingOnly
+              onAccepted={(inv) => selectDay(inv.day >= today ? inv.day : today)}
+            />
+          </View>
+        ) : null}
+
         {/* GOALS · 2/6 DONE */}
         <Text
           className="mb-3 mt-6 px-1 text-neutral-500"
@@ -385,6 +483,10 @@ export default function ScheduleScreen() {
                 repeating: card.repeating,
                 status: card.status,
                 xpEarned: card.xpEarned,
+                coopWith: card.coopWith,
+                onInvite: card.invitePayload
+                  ? () => setInviteTarget(card.invitePayload!)
+                  : undefined,
                 arrivalPin,
                 onShowReactors: setReactorsTarget,
                 onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
@@ -471,6 +573,11 @@ export default function ScheduleScreen() {
       </Modal>
 
       <PinReactorsModal target={reactorsTarget} onClose={() => setReactorsTarget(null)} />
+      <CoopFriendPickerModal
+        visible={inviteTarget != null}
+        goal={inviteTarget}
+        onClose={() => setInviteTarget(null)}
+      />
     </View>
   );
 }

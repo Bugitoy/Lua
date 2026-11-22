@@ -4,6 +4,7 @@ import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Platform, Text } from "react-native";
 
+import { usePendingCoopCount } from "@/lib/coop";
 import { useIncomingCount } from "@/lib/friends";
 
 const LUA_GREEN = "#16a34a";
@@ -17,6 +18,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   // Friend requests waiting for an answer, so they're noticed from any tab.
   const incomingRequests = useIncomingCount();
+  const pendingCoop = usePendingCoopCount();
 
   return (
     <Tabs
@@ -46,6 +48,8 @@ export default function TabsLayout() {
         name="schedule"
         options={{
           title: t("tabs.schedule"),
+          tabBarBadge: pendingCoop > 0 ? (pendingCoop > 9 ? "9+" : pendingCoop) : undefined,
+          tabBarBadgeStyle: { fontFamily: "PixelifySans_700Bold", fontSize: 10 },
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size} color={color} />
           ),

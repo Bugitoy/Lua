@@ -13,6 +13,7 @@ import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { CoopCelebrationBanner } from "@/components/coop/CoopCelebrationBanner";
 import { GoalCheckInSync } from "@/components/schedule/GoalCheckInSync";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { useDayRollover } from "@/hooks/useDayRollover";
@@ -64,6 +65,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false }} />
             <GoalCheckInSync />
             <AccountSync />
+            <CoopCelebrationBanner />
             <AppAlertHost />
           </View>
         </ProfileProvider>

@@ -1,9 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Canvas, Path, Skia } from "@shopify/react-native-skia";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+
+const CHECK_PATH = (() => {
+  const p = Skia.Path.Make();
+  p.moveTo(5.5, 15);
+  p.quadTo(8.5, 18.2, 11.5, 20.5);
+  p.quadTo(16.2, 14.5, 22.5, 8.5);
+  return p;
+})();
 
 const DANGER = "#dc2626";
 
@@ -44,6 +53,8 @@ export function ChoicePrompt({ icon, tone, title, message, choices, onCancel, ca
   const { t } = useTranslation();
   const accent = tone === "danger" ? DANGER : LUA_GREEN;
   const cancelText = cancelLabel === undefined ? t("common.cancel") : cancelLabel;
+  const resolvedIcon =
+    icon === "checkmark-circle" || icon === "checkmark-circle-outline" ? "checkmark" : icon;
 
   return (
     <View className="absolute inset-0 items-center justify-center bg-black/45 px-5">
@@ -61,23 +72,38 @@ export function ChoicePrompt({ icon, tone, title, message, choices, onCancel, ca
       >
         <View
           className="mb-3 size-14 items-center justify-center self-center rounded-full"
-          style={{ backgroundColor: `${accent}1a` }}
+          style={{ backgroundColor: `${accent}29`, borderWidth: 2, borderColor: `${accent}b3` }}
         >
-          <Ionicons name={icon} size={24} color={accent} />
+          {resolvedIcon === "checkmark" ? (
+            <Canvas style={{ width: 28, height: 28 }} pointerEvents="none">
+              <Path
+                path={CHECK_PATH}
+                color={`${accent}b3`}
+                style="stroke"
+                strokeWidth={4.2}
+                strokeCap="round"
+                strokeJoin="round"
+              />
+            </Canvas>
+          ) : (
+            <Ionicons name={resolvedIcon} size={24} color={accent} />
+          )}
         </View>
         <Text
-          className="mb-1.5 text-center text-neutral-900"
+          className={`${message ? "mb-1.5" : "mb-5"} text-center text-neutral-900`}
           style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
           accessibilityRole="header"
         >
           {title}
         </Text>
-        <Text
-          className="mb-5 text-center text-neutral-500"
-          style={{ fontFamily: Pixelify.regular, fontSize: 13, lineHeight: 18 }}
-        >
-          {message}
-        </Text>
+        {message ? (
+          <Text
+            className="mb-5 text-center text-neutral-500"
+            style={{ fontFamily: Pixelify.regular, fontSize: 13, lineHeight: 18 }}
+          >
+            {message}
+          </Text>
+        ) : null}
 
         <View style={{ gap: 10 }}>
           {choices.map((choice) => {

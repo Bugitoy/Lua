@@ -50,6 +50,10 @@ export type GoalRowData = {
   arrivalPin?: MyArrivalPin;
   /** Opens the reactors sheet when a reaction badge is tapped or held. */
   onShowReactors?: (target: PinReactorsModalTarget) => void;
+  /** Friend's display name when this goal is part of a co-op invite. */
+  coopWith?: string;
+  /** Opens the friend picker to invite friends to this goal (omitted for private/home/done goals). */
+  onInvite?: () => void;
 };
 
 const INK = "#171717";
@@ -185,6 +189,35 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
           >
             {goal.note}
           </Text>
+        </View>
+      ) : null}
+
+      {goal.coopWith || goal.onInvite ? (
+        <View className="mt-2 flex-row flex-wrap items-center gap-1.5" style={{ marginLeft: 38 }}>
+          {goal.coopWith ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5">
+              <Ionicons name="people" size={11} color={TICK_GREEN} />
+              <Text style={{ fontFamily: Pixelify.semibold, fontSize: 10, color: TICK_GREEN }}>
+                {t("coop.badgeWith", { name: goal.coopWith })}
+              </Text>
+            </View>
+          ) : null}
+          {goal.onInvite ? (
+            <Pressable
+              onPress={() => {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                goal.onInvite?.();
+              }}
+              hitSlop={6}
+              accessibilityRole="button"
+              className="flex-row items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 active:opacity-75"
+            >
+              <Ionicons name="person-add-outline" size={11} color={LUA_GREEN} />
+              <Text style={{ fontFamily: Pixelify.semibold, fontSize: 10, color: LUA_GREEN }}>
+                {t("coop.invite.buttonShort")}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
