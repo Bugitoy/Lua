@@ -288,6 +288,11 @@ export default function ScheduleScreen() {
     setSheetOpen(true);
   }, []);
 
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const closeRemoving = useCallback(() => setRemoving(null), []);
+  const closeReactors = useCallback(() => setReactorsTarget(null), []);
+  const closeInvite = useCallback(() => setInviteTarget(null), []);
+
   const openEdit = useCallback(
     (target: GoalTarget) => {
       setSheetTarget(target);
@@ -353,6 +358,41 @@ export default function ScheduleScreen() {
         day: "numeric",
       })
     : "";
+
+  const goalRows = useMemo(
+    () =>
+      shownCards.map((card): GoalRowData => {
+        const { target } = card;
+        const arrivalPin =
+          target?.kind === "today" &&
+          (card.status === "reached" || card.status === "complete")
+            ? findMyPinForGoal(myArrivalPins, target.item)
+            : undefined;
+        return {
+          key: card.key,
+          time: card.time,
+          title: card.title,
+          location: card.location,
+          note: card.note,
+          repeating: card.repeating,
+          status: card.status,
+          xpEarned: card.xpEarned,
+          coopWith: card.coopWith,
+          onInvite: card.invitePayload
+            ? () => setInviteTarget(card.invitePayload!)
+            : undefined,
+          arrivalPin,
+          onShowReactors: setReactorsTarget,
+          onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
+          onLongPress: target ? () => confirmRemove(target, card.title) : undefined,
+          onTickOff:
+            target?.kind === "today" && card.status === "reached"
+              ? () => tickOffGoal(target.item.id)
+              : undefined,
+        };
+      }),
+    [confirmRemove, myArrivalPins, openEdit, shownCards],
+  );
 
   const tabBarClearance = Platform.OS === "ios" ? 88 : 72;
   const fabBottom = insets.bottom + tabBarClearance - 74;
@@ -466,38 +506,7 @@ export default function ScheduleScreen() {
             </Text>
           </View>
         ) : (
-          <GoalList
-            goals={shownCards.map((card): GoalRowData => {
-              const { target } = card;
-              const arrivalPin =
-                target?.kind === "today" &&
-                (card.status === "reached" || card.status === "complete")
-                  ? findMyPinForGoal(myArrivalPins, target.item)
-                  : undefined;
-              return {
-                key: card.key,
-                time: card.time,
-                title: card.title,
-                location: card.location,
-                note: card.note,
-                repeating: card.repeating,
-                status: card.status,
-                xpEarned: card.xpEarned,
-                coopWith: card.coopWith,
-                onInvite: card.invitePayload
-                  ? () => setInviteTarget(card.invitePayload!)
-                  : undefined,
-                arrivalPin,
-                onShowReactors: setReactorsTarget,
-                onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
-                onLongPress: target ? () => confirmRemove(target, card.title) : undefined,
-                onTickOff:
-                  target?.kind === "today" && card.status === "reached"
-                    ? () => tickOffGoal(target.item.id)
-                    : undefined,
-              };
-            })}
-          />
+          <GoalList goals={goalRows} />
         )}
       </ScrollView>
 
@@ -522,7 +531,7 @@ export default function ScheduleScreen() {
 
       <AddScheduleModal
         visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={closeSheet}
         onSave={handleSave}
         userLocation={userLocationForSearch}
         today={today}
@@ -537,7 +546,7 @@ export default function ScheduleScreen() {
         transparent
         animationType="fade"
         statusBarTranslucent
-        onRequestClose={() => setRemoving(null)}
+        onRequestClose={closeRemoving}
       >
         {removing ? (
           <ChoicePrompt
@@ -549,7 +558,7 @@ export default function ScheduleScreen() {
                 ? t("schedule.remove.repeatMessage", { title: removing.title })
                 : t("schedule.remove.message", { title: removing.title })
             }
-            onCancel={() => setRemoving(null)}
+            onCancel={closeRemoving}
             choices={
               isRepeating(removing.target)
                 ? [
@@ -572,11 +581,11 @@ export default function ScheduleScreen() {
         ) : null}
       </Modal>
 
-      <PinReactorsModal target={reactorsTarget} onClose={() => setReactorsTarget(null)} />
+      <PinReactorsModal target={reactorsTarget} onClose={closeReactors} />
       <CoopFriendPickerModal
         visible={inviteTarget != null}
         goal={inviteTarget}
-        onClose={() => setInviteTarget(null)}
+        onClose={closeInvite}
       />
     </View>
   );

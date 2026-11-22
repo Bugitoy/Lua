@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { Fragment } from "react";
+import { Fragment, memo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -70,7 +70,7 @@ const CARD_SHADOW = {
 } as const;
 
 /** The day's goals as rows in one card, with a hairline between them. */
-export function GoalList({ goals }: { goals: GoalRowData[] }) {
+export const GoalList = memo(function GoalList({ goals }: { goals: GoalRowData[] }) {
   return (
     <View className="overflow-hidden rounded-3xl bg-white" style={CARD_SHADOW}>
       {goals.map((goal, i) => (
@@ -81,7 +81,7 @@ export function GoalList({ goals }: { goals: GoalRowData[] }) {
       ))}
     </View>
   );
-}
+});
 
 function StatusCircle({ status }: { status: GoalStatus }) {
   switch (status) {

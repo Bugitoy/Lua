@@ -1,17 +1,26 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
+  Dimensions,
   Keyboard,
   type LayoutChangeEvent,
   Modal,
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Switch,
   Text,
   TextInput,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -75,29 +84,63 @@ function choiceFromRule(rule: RepeatRule | null): RepeatChoice {
   return { ...DEFAULT_REPEAT_CHOICE, preset };
 }
 
+/** Apple iOS `UISheetPresentationController` curve: swift lift with a long, fluid settle. */
+const IOS_SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const ENTER_BACKDROP_MS = 360;
+const ENTER_SHEET_MS = 440;
+const EXIT_MS = 300;
+
 type FieldKey = "when" | "title" | "note" | "location";
 
 /**
- * Height of the on-screen keyboard. Android runs edge-to-edge, so the modal
- * window is not resized for the keyboard and we have to make room ourselves.
+ * Tracks how much of the sheet the on-screen keyboard overlaps without causing
+ * extra re-renders on initial mount/layout while the keyboard is hidden.
  */
-function useKeyboardHeight(): number {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const showEvent =
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent =
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const showSub = Keyboard.addListener(showEvent, (e) =>
-      setHeight(e.endCoordinates.height),
+function useKeyboardOverlap(): {
+  keyboardOverlap: number;
+  onRootLayout: (e: LayoutChangeEvent) => void;
+} {
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
+  const keyboardHeightRef = useRef(0);
+  const baseHeightRef = useRef(0);
+  const rootHeightRef = useRef(0);
+
+  const recompute = useCallback(() => {
+    const next = Math.max(
+      0,
+      keyboardHeightRef.current - Math.max(0, baseHeightRef.current - rootHeightRef.current),
     );
-    const hideSub = Keyboard.addListener(hideEvent, () => setHeight(0));
+    setKeyboardOverlap((prev) => (prev === next ? prev : next));
+  }, []);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      keyboardHeightRef.current = e.endCoordinates.height;
+      recompute();
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      keyboardHeightRef.current = 0;
+      recompute();
+    });
     return () => {
       showSub.remove();
       hideSub.remove();
     };
-  }, []);
-  return height;
+  }, [recompute]);
+
+  const onRootLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      const h = e.nativeEvent.layout.height;
+      rootHeightRef.current = h;
+      if (keyboardHeightRef.current === 0) baseHeightRef.current = h;
+      recompute();
+    },
+    [recompute],
+  );
+
+  return { keyboardOverlap, onRootLayout };
 }
 
 type AddScheduleModalProps = {
@@ -118,7 +161,12 @@ type AddScheduleModalProps = {
   askScope?: boolean;
 };
 
-export function AddScheduleModal({
+/**
+ * Lightweight host that mounts `AddScheduleSheet` only while open (or animating
+ * closed) and snapshots the session props synchronously so the sheet renders
+ * its final form contents on frame 1 with zero mid-animation layout jumps.
+ */
+export const AddScheduleModal = memo(function AddScheduleModal({
   visible,
   onClose,
   onSave,
@@ -129,22 +177,97 @@ export function AddScheduleModal({
   lockDate = false,
   askScope = false,
 }: AddScheduleModalProps) {
+  const [mounted, setMounted] = useState(visible);
+  const [prevVisible, setPrevVisible] = useState(visible);
+  const [session, setSession] = useState(() => ({
+    id: 0,
+    editing,
+    defaultDay,
+    lockDate,
+    askScope,
+  }));
+
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) {
+      setMounted(true);
+      setSession((prev) => ({
+        id: prev.id + 1,
+        editing,
+        defaultDay,
+        lockDate,
+        askScope,
+      }));
+    }
+  }
+
+  const handleExited = useCallback(() => {
+    setMounted(false);
+  }, []);
+
+  if (!mounted) return null;
+
+  return (
+    <AddScheduleSheet
+      key={session.id}
+      visible={visible}
+      onClose={onClose}
+      onExited={handleExited}
+      onSave={onSave}
+      userLocation={userLocation}
+      today={today}
+      defaultDay={session.defaultDay}
+      editing={session.editing}
+      lockDate={session.lockDate}
+      askScope={session.askScope}
+    />
+  );
+});
+
+function AddScheduleSheet({
+  visible,
+  onClose,
+  onExited,
+  onSave,
+  userLocation,
+  today,
+  defaultDay,
+  editing = null,
+  lockDate = false,
+  askScope = false,
+}: AddScheduleModalProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const appAlert = useAppAlert();
-  const [day, setDay] = useState(defaultDay);
+
+  // Initialize form state synchronously from `editing` so frame 1 is already
+  // laid out with its final height and content while the sheet glides in.
+  const [day, setDay] = useState(() => editing?.day ?? defaultDay);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [time, setTime] = useState<Date | null>(null);
+  const [time, setTime] = useState<Date | null>(() =>
+    editing?.fields.minutes != null ? timeFromMinutes(editing.fields.minutes) : null,
+  );
   /** Time text of an edited goal saved before times were stored as minutes. */
-  const [fallbackTime, setFallbackTime] = useState<string | null>(null);
-  /** iOS only — the spinner is rendered inline; Android uses an imperative dialog. */
+  const [fallbackTime] = useState<string | null>(() =>
+    editing && editing.fields.minutes == null ? editing.fields.time : null,
+  );
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const [title, setTitle] = useState("");
-  const [note, setNote] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [picked, setPicked] = useState<NearbyPlace | null>(null);
+  const [title, setTitle] = useState(() => editing?.fields.title ?? "");
+  const [note, setNote] = useState(() => editing?.fields.note ?? "");
+  const [searchQuery, setSearchQuery] = useState(() => editing?.fields.location ?? "");
+  const [picked, setPicked] = useState<NearbyPlace | null>(() =>
+    editing
+      ? {
+          id: editing.fields.placeId ?? `${editing.fields.latitude},${editing.fields.longitude}`,
+          title: editing.fields.location,
+          latitude: editing.fields.latitude,
+          longitude: editing.fields.longitude,
+        }
+      : null,
+  );
   /** The goal's type; null is a goal with no type, the default. */
-  const [theme, setTheme] = useState<ScheduleThemeKey | null>(null);
+  const [theme, setTheme] = useState<ScheduleThemeKey | null>(() => editing?.fields.themeKey ?? null);
   const goalTypes = useGoalTypes();
   /** "Goal types" (add, edit, delete) is open over the sheet. */
   const [typesOpen, setTypesOpen] = useState(false);
@@ -152,9 +275,11 @@ export function AddScheduleModal({
   useEffect(() => {
     if (theme && !goalTypes.some((type) => type.id === theme)) setTheme(null);
   }, [goalTypes, theme]);
-  const [repeat, setRepeat] = useState<RepeatChoice>(DEFAULT_REPEAT_CHOICE);
+  const [repeat, setRepeat] = useState<RepeatChoice>(() =>
+    editing ? choiceFromRule(editing.repeat) : DEFAULT_REPEAT_CHOICE,
+  );
   /** Last day of a repeating goal; null repeats forever. */
-  const [until, setUntil] = useState<string | null>(null);
+  const [until, setUntil] = useState<string | null>(() => editing?.until ?? null);
   const [untilPickerOpen, setUntilPickerOpen] = useState(false);
   /** "This goal only / This and future goals" is open, for saving at `place`. */
   const [scopePrompt, setScopePrompt] = useState<{ place: NearbyPlace } | null>(null);
@@ -162,7 +287,7 @@ export function AddScheduleModal({
   const [pickedFromMap, setPickedFromMap] = useState(false);
   /** "Set your home address" is open; `saveAfter` adds the goal once the home is saved. */
   const [homePrompt, setHomePrompt] = useState<{ saveAfter: boolean } | null>(null);
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(() => editing?.fields.isPrivate === true);
   const [inviteIds, setInviteIds] = useState<string[]>([]);
   const [invitePickerOpen, setInvitePickerOpen] = useState(false);
 
@@ -171,62 +296,83 @@ export function AddScheduleModal({
   const homeLabel = t("schedule.search.home");
   const homePlace = profile.home ? homeAsPlace(profile.home, homeLabel) : null;
 
-  const keyboardHeight = useKeyboardHeight();
-  /** Overlay height with the keyboard hidden vs now — detects if the OS already resized the window. */
-  const [baseHeight, setBaseHeight] = useState(0);
-  const [rootHeight, setRootHeight] = useState(0);
+  const { keyboardOverlap, onRootLayout } = useKeyboardOverlap();
   const scrollRef = useRef<ScrollView>(null);
   const fieldY = useRef<Partial<Record<FieldKey, number>>>({});
   const focusedField = useRef<FieldKey | null>(null);
 
-  // Fill the form each time the sheet opens: the edited goal, or a blank goal on the chosen day.
-  const wasVisible = useRef(false);
-  useEffect(() => {
-    if (visible && !wasVisible.current) {
-      if (editing) {
-        const { fields } = editing;
-        setDay(editing.day);
-        setTheme(fields.themeKey);
-        setTime(fields.minutes != null ? timeFromMinutes(fields.minutes) : null);
-        setFallbackTime(fields.minutes == null ? fields.time : null);
-        setTitle(fields.title);
-        setNote(fields.note ?? "");
-        setPicked({
-          id: fields.placeId ?? `${fields.latitude},${fields.longitude}`,
-          title: fields.location,
-          latitude: fields.latitude,
-          longitude: fields.longitude,
-        });
-        setSearchQuery(fields.location);
-        setRepeat(choiceFromRule(editing.repeat));
-        setUntil(editing.until);
-        setIsPrivate(fields.isPrivate === true);
-        setInviteIds([]);
-        setPickedFromMap(false);
-      } else {
-        setDay(defaultDay);
-        setIsPrivate(false);
-        setInviteIds([]);
-        setPickedFromMap(false);
-      }
-    }
-    wasVisible.current = visible;
-  }, [visible, editing, defaultDay]);
+  // Smooth Apple-style UI-thread backdrop fade + fluid bottom-sheet glide.
+  // Waits for the sheet's exact measured height & initial native Dialog mount
+  // so every frame from bottom edge to resting position runs smoothly with no dropped frames.
+  const fallbackTravel = Math.round(Dimensions.get("window").height * 0.85);
+  const sheetHeightRef = useRef(0);
+  const enteredRef = useRef(false);
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const backdropProgress = useSharedValue(0);
+  const sheetOffset = useSharedValue(0);
+  const sheetOpacity = useSharedValue(0);
 
-  const onRootLayout = useCallback(
+  const onSheetLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      const h = e.nativeEvent.layout.height;
-      setRootHeight(h);
-      if (keyboardHeight === 0) setBaseHeight(h);
+      const h = Math.ceil(e.nativeEvent.layout.height);
+      if (h > 0) sheetHeightRef.current = h;
+      if (enteredRef.current || !visibleRef.current) return;
+      enteredRef.current = true;
+
+      if (reduceMotion) {
+        sheetOffset.value = 0;
+        sheetOpacity.value = 1;
+        backdropProgress.value = withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) });
+        return;
+      }
+
+      sheetOffset.value = h > 0 ? h : fallbackTravel;
+      sheetOpacity.value = 1;
+      requestAnimationFrame(() => {
+        if (!visibleRef.current) return;
+        backdropProgress.value = withTiming(1, {
+          duration: ENTER_BACKDROP_MS,
+          easing: IOS_SHEET_EASING,
+        });
+        sheetOffset.value = withTiming(0, {
+          duration: ENTER_SHEET_MS,
+          easing: IOS_SHEET_EASING,
+        });
+      });
     },
-    [keyboardHeight],
+    [backdropProgress, fallbackTravel, reduceMotion, sheetOffset, sheetOpacity],
   );
 
-  // Only pad for the part of the keyboard the window didn't already shrink away from.
-  const keyboardOverlap = Math.max(
-    0,
-    keyboardHeight - Math.max(0, baseHeight - rootHeight),
-  );
+  useEffect(() => {
+    if (visible) return;
+
+    Keyboard.dismiss();
+    const exitMs = reduceMotion ? 100 : EXIT_MS;
+    const exitTravel = sheetHeightRef.current > 0 ? sheetHeightRef.current : fallbackTravel;
+    backdropProgress.value = withTiming(0, {
+      duration: Math.max(80, exitMs - 40),
+      easing: Easing.out(Easing.quad),
+    });
+    if (reduceMotion) {
+      sheetOpacity.value = withTiming(0, { duration: exitMs, easing: Easing.out(Easing.quad) });
+    } else {
+      sheetOffset.value = withTiming(exitTravel, {
+        duration: exitMs,
+        easing: IOS_SHEET_EASING,
+      });
+    }
+    const timer = setTimeout(onExited, exitMs + 24);
+    return () => clearTimeout(timer);
+  }, [visible, reduceMotion, fallbackTravel, backdropProgress, sheetOffset, sheetOpacity, onExited]);
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropProgress.value,
+  }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    opacity: sheetOpacity.value,
+    transform: [{ translateY: sheetOffset.value }],
+  }));
 
   const recordFieldY = useCallback(
     (key: FieldKey) => (e: LayoutChangeEvent) => {
@@ -258,30 +404,6 @@ export function AddScheduleModal({
     return () => clearTimeout(handle);
   }, [keyboardOverlap, scrollToField]);
 
-  const reset = useCallback(() => {
-    setDay(defaultDay);
-    setShowDatePicker(false);
-    setTime(null);
-    setFallbackTime(null);
-    setShowTimePicker(false);
-    setTitle("");
-    setNote("");
-    setSearchQuery("");
-    setPicked(null);
-    setTheme(null);
-    setTypesOpen(false);
-    setRepeat(DEFAULT_REPEAT_CHOICE);
-    setUntil(null);
-    setUntilPickerOpen(false);
-    setScopePrompt(null);
-    setMapPickerOpen(false);
-    setPickedFromMap(false);
-    setHomePrompt(null);
-    setIsPrivate(false);
-    setInviteIds([]);
-    setInvitePickerOpen(false);
-  }, [defaultDay]);
-
   const openMapPicker = useCallback(() => {
     Keyboard.dismiss();
     setShowTimePicker(false);
@@ -297,9 +419,9 @@ export function AddScheduleModal({
   }, []);
 
   const handleClose = useCallback(() => {
-    reset();
+    Keyboard.dismiss();
     onClose();
-  }, [onClose, reset]);
+  }, [onClose]);
 
   const openDatePicker = useCallback(() => {
     Keyboard.dismiss();
@@ -369,9 +491,8 @@ export function AddScheduleModal({
         ...(firstInviteeName || existingCoopWith ? { coopWith: firstInviteeName ?? existingCoopWith } : {}),
       },
     }, scope, validInviteIds);
-    reset();
     onClose();
-  }, [connections, editing?.fields.coopWith, fallbackTime, goalDay, inviteIds, isPrivate, note, onClose, onSave, profile.home, reset, savedRule, savedUntil, t, theme, time, title]);
+  }, [connections, editing?.fields.coopWith, fallbackTime, goalDay, inviteIds, isPrivate, note, onClose, onSave, profile.home, savedRule, savedUntil, t, theme, time, title]);
 
   /**
    * One day of a repeating goal asks which days change. A new repeat rule or
@@ -462,9 +583,10 @@ export function AddScheduleModal({
 
   return (
     <Modal
-      visible={visible}
-      animationType="slide"
+      visible
+      animationType="none"
       transparent
+      statusBarTranslucent
       onRequestClose={
         appAlert
           ? closeAppAlert
@@ -494,18 +616,31 @@ export function AddScheduleModal({
         />
       ) : (
         <View
-          className="flex-1 justify-end bg-black/45"
+          className="flex-1 justify-end"
+          pointerEvents={visible ? "auto" : "none"}
           onLayout={onRootLayout}
         >
-          <Pressable className="flex-1" onPress={handleClose} />
-          <View
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: "rgba(0, 0, 0, 0.45)" },
+              backdropStyle,
+            ]}
+          >
+            <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
+          </Animated.View>
+          <Animated.View
+            onLayout={onSheetLayout}
             className="max-h-[92%] rounded-t-3xl bg-white px-5 pt-4"
-            style={{
-              paddingBottom:
-                keyboardOverlap > 0
-                  ? keyboardOverlap + 12
-                  : Math.max(insets.bottom, 16) + 12,
-            }}
+            style={[
+              {
+                paddingBottom:
+                  keyboardOverlap > 0
+                    ? keyboardOverlap + 12
+                    : Math.max(insets.bottom, 16) + 12,
+              },
+              sheetStyle,
+            ]}
           >
             <View className="mb-4 flex-row items-center justify-between">
               <Text
@@ -796,7 +931,7 @@ export function AddScheduleModal({
                 </Text>
               </Pressable>
             </ScrollView>
-          </View>
+          </Animated.View>
           {homePrompt ? (
             <HomeAddressPrompt
               userLocation={userLocation}
