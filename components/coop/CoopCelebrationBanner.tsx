@@ -24,7 +24,7 @@ const AUTO_DISMISS_MS = 7_000;
 /**
  * Floating celebration banner mounted at the app root that slides in whenever
  * the user earns a Co-op Goal bonus (+50 XP), Walk-Together bonus (+35 XP),
- * or completes a boosted Co-op Work/Study session (+15% XP).
+ * or completes a Co-op Work timer session.
  */
 export function CoopCelebrationBanner() {
   const { t } = useTranslation();
@@ -42,6 +42,10 @@ export function CoopCelebrationBanner() {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     progress.value = 0;
     progress.value = withSpring(1, { damping: 15, stiffness: 180 });
+    const timer = setTimeout(() => {
+      dismissCoopCelebration();
+    }, AUTO_DISMISS_MS);
+    return () => clearTimeout(timer);
   }, [current, progress]);
 
   const animatedStyle = useAnimatedStyle(() => ({
