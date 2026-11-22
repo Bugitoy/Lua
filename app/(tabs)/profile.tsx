@@ -120,6 +120,10 @@ export default function ProfileScreen() {
     router.push("/achievements");
   }, []);
 
+  const onOpenXpBreakdown = useCallback(() => {
+    router.push("/xp-breakdown");
+  }, []);
+
   const onOpenAppSettings = useCallback(() => {
     Linking.openSettings();
   }, []);
@@ -158,6 +162,7 @@ export default function ProfileScreen() {
           xpLabel={xpLabel}
           xpProgress={xpProgress}
           onOpenWardrobe={onOpenWardrobe}
+          onOpenXpBreakdown={onOpenXpBreakdown}
           goalsDone={stats.goalsDone}
           goalsTotal={stats.goalsTotal}
           goalStreak={stats.goalStreak}

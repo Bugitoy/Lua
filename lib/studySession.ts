@@ -324,7 +324,7 @@ export function stopStudySession(): number {
     const today = dayKey();
     void commitDailyWorkXp(today, finalSoloWorkMs, finalCoopWorkMs).then((earnedXp) => {
       if (earnedXp <= 0) return;
-      void awardSocialXp(earnedXp);
+      void awardSocialXp(earnedXp, "workTimer");
       if (finalCoopWorkMs > 0 && partner) {
         pushCoopCelebration({
           friendName: partner.displayName,

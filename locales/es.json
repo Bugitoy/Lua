@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} registrados aquí",
       "runningBoost": "Trabajo co-op · 21 XP/h"
     }
+  },
+  "xpBreakdown": {
+    "title": "XP de hoy",
+    "openHint": "Toca para ver el desglose de XP de hoy",
+    "earnedTodayLabel": "Ganado hoy",
+    "fromYesterdayBadge": "+{{xp}} XP hoy",
+    "sinceLastCheckBadge": "+{{xp}} XP nuevos",
+    "toNextReward": "{{xp}} XP para {{item}}",
+    "upToDate": "Al día",
+    "breakdownTitle": "Desglose de hoy",
+    "emptyTitle": "Aún no has ganado XP hoy",
+    "emptyBody": "Camina, completa una meta o inicia un temporizador de Trabajo para llenar tu barra de XP.",
+    "sources": {
+      "steps": "Pasos caminados",
+      "stepGoal": "Meta diaria de pasos",
+      "goals": "Metas completadas",
+      "workTimer": "Temporizador de Trabajo",
+      "coopGoal": "Bono de meta Co-op",
+      "walkTogether": "Bono Caminar Juntos",
+      "cheers": "Ánimos de amigos",
+      "challenges": "Retos semanales",
+      "sharedStreaks": "Rachas compartidas",
+      "other": "Otra actividad"
+    },
+    "details": {
+      "steps": "+1 XP por {{per}} pasos · {{steps}} pasos",
+      "stepsFallback": "+1 XP por {{per}} pasos",
+      "stepGoal": "Meta de {{steps}} pasos alcanzada",
+      "goals_one": "{{count}} meta caminando · +{{xp}} c/u",
+      "goals_other": "{{count}} metas caminando · +{{xp}} c/u",
+      "goalsFallback": "+{{xp}} XP por meta caminando",
+      "workTimer": "Enfoque solo · {{duration}}",
+      "workTimerFallback": "15 XP/h solo · 21 XP/h co-op",
+      "coopGoal": "Meta alcanzada juntos · +{{xp}} c/u",
+      "walkTogether": "Llegada en 5 min · +{{xp}} bono",
+      "cheers": "Bono por ánimos de amigos · +{{xp}} c/u",
+      "challenges": "Recompensa de duelo semanal",
+      "sharedStreaks": "Hito de racha compartida",
+      "other": "Actividad de bono diario"
+    },
+    "replay": "Repetir",
+    "sinceLastChecked": "+{{xp}} desde la última vez",
+    "newBadge": "+{{xp}} nuevo",
+    "breakdownHeading": "Desglose",
+    "totalToday": "Total de hoy",
+    "replayAnimation": "Repetir animación",
+    "unlockedMilestone": "¡{{item}} desbloqueado!"
   }
 }

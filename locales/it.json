@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} sono qui",
       "runningBoost": "Timer lavoro co-op · 21 XP/ora"
     }
+  },
+  "xpBreakdown": {
+    "title": "XP di oggi",
+    "openHint": "Tocca per vedere il dettaglio degli XP di oggi",
+    "earnedTodayLabel": "Guadagnati oggi",
+    "fromYesterdayBadge": "+{{xp}} XP oggi",
+    "sinceLastCheckBadge": "+{{xp}} XP nuovi",
+    "toNextReward": "{{xp}} XP a {{item}}",
+    "upToDate": "Aggiornato",
+    "breakdownTitle": "Dettaglio di oggi",
+    "emptyTitle": "Nessun XP guadagnato oggi",
+    "emptyBody": "Fai una passeggiata, completa un obiettivo o avvia un timer Lavoro per riempire la barra XP.",
+    "sources": {
+      "steps": "Passi camminati",
+      "stepGoal": "Obiettivo passi giornaliero",
+      "goals": "Obiettivi completati",
+      "workTimer": "Timer Lavoro",
+      "coopGoal": "Bonus obiettivo Co-op",
+      "walkTogether": "Bonus Cammina insieme",
+      "cheers": "Incoraggiamenti amici",
+      "challenges": "Sfide settimanali",
+      "sharedStreaks": "Serie condivise",
+      "other": "Altre attività"
+    },
+    "details": {
+      "steps": "+1 XP ogni {{per}} passi · {{steps}} passi",
+      "stepsFallback": "+1 XP ogni {{per}} passi",
+      "stepGoal": "Raggiunti {{steps}} passi",
+      "goals_one": "{{count}} obiettivo a piedi · +{{xp}} ciascuno",
+      "goals_other": "{{count}} obiettivi a piedi · +{{xp}} ciascuno",
+      "goalsFallback": "+{{xp}} XP per obiettivo a piedi",
+      "workTimer": "Focus solo · {{duration}}",
+      "workTimerFallback": "15 XP/ora solo · 21 XP/ora co-op",
+      "coopGoal": "Obiettivo raggiunto insieme · +{{xp}} ciascuno",
+      "walkTogether": "Arrivo entro 5 min · +{{xp}} bonus",
+      "cheers": "Bonus tifo dagli amici · +{{xp}} ciascuno",
+      "challenges": "Premio sfida settimanale",
+      "sharedStreaks": "Traguardo serie condivisa",
+      "other": "Attività bonus giornaliera"
+    },
+    "replay": "Riproduci",
+    "sinceLastChecked": "+{{xp}} dall’ultima volta",
+    "newBadge": "+{{xp}} nuovi",
+    "breakdownHeading": "Dettaglio",
+    "totalToday": "Totale di oggi",
+    "replayAnimation": "Riproduci animazione",
+    "unlockedMilestone": "{{item}} sbloccato!"
   }
 }

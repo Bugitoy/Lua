@@ -221,7 +221,7 @@ export async function claimIncomingCheers(): Promise<ClaimedCheersResult | null>
       await writeDailyHeal(today, healedToday);
     }
     if (totalXpGain > 0) {
-      await awardSocialXp(totalXpGain);
+      await awardSocialXp(totalXpGain, "cheers");
     }
 
     return {

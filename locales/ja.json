@@ -1159,5 +1159,52 @@
       "nearbyMany": "{{name}}さんほか{{count}}人が近くにいます",
       "runningBoost": "協力作業タイマー · 21 XP/時間"
     }
+  },
+  "xpBreakdown": {
+    "title": "今日のXP",
+    "openHint": "タップして今日のXP内訳を表示",
+    "earnedTodayLabel": "今日の獲得",
+    "fromYesterdayBadge": "今日 +{{xp}} XP",
+    "sinceLastCheckBadge": "新規 +{{xp}} XP",
+    "toNextReward": "{{item}}まであと {{xp}} XP",
+    "upToDate": "最新",
+    "breakdownTitle": "今日の内訳",
+    "emptyTitle": "今日はまだXPがありません",
+    "emptyBody": "歩いたり、ゴールを達成したり、作業タイマーを使ってXPバーを満たしましょう。",
+    "sources": {
+      "steps": "歩数",
+      "stepGoal": "1日の歩数目標",
+      "goals": "達成したゴール",
+      "workTimer": "作業タイマー",
+      "coopGoal": "Co-opゴールボーナス",
+      "walkTogether": "一緒に歩くボーナス",
+      "cheers": "フレンドの応援",
+      "challenges": "週間チャレンジ",
+      "sharedStreaks": "共有ストリーク",
+      "other": "その他の活動"
+    },
+    "details": {
+      "steps": "{{per}}歩ごとに+1 XP · {{steps}}歩",
+      "stepsFallback": "{{per}}歩ごとに+1 XP",
+      "stepGoal": "{{steps}}歩を達成",
+      "goals_one": "徒歩ゴール{{count}}件 · 各+{{xp}}",
+      "goals_other": "徒歩ゴール{{count}}件 · 各+{{xp}}",
+      "goalsFallback": "徒歩ゴールごとに+{{xp}} XP",
+      "workTimer": "ソロ集中 · {{duration}}",
+      "workTimerFallback": "ソロ15 XP/時 · 協力21 XP/時",
+      "coopGoal": "一緒にゴール達成 · 各+{{xp}}",
+      "walkTogether": "5分以内に到着 · +{{xp}}ボーナス",
+      "cheers": "フレンド応援ボーナス · 各+{{xp}}",
+      "challenges": "週間デュエル報酬",
+      "sharedStreaks": "共有ストリーク達成",
+      "other": "デイリーボーナス活動"
+    },
+    "replay": "再生",
+    "sinceLastChecked": "前回から +{{xp}}",
+    "newBadge": "+{{xp}} 新規",
+    "breakdownHeading": "内訳",
+    "totalToday": "今日の合計",
+    "replayAnimation": "アニメーションを再生",
+    "unlockedMilestone": "{{item}}をアンロック！"
   }
 }

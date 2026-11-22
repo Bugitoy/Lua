@@ -23,19 +23,17 @@ import { awardSocialXp } from "@/lib/xpLedger";
  *
  * - Friends can invite each other to non-private, non-home goals; accepting
  *   adds the exact same pin to the recipient's Schedule in one tap.
- * - Arriving within 100 m of an accepted friend on the same day awards
- *   +50 XP (Co-op Goal bonus) and, if within 15 minutes of each other,
+ * - Arriving within 50 m of an accepted friend on the same day awards
+ *   +50 XP (Co-op Goal bonus) and, if within 5 minutes of each other,
  *   an extra +35 XP (Walk-Together bonus) to both friends.
- * - Active study/work sessions publish lightweight presence (respecting all
- *   privacy guardrails) so friends within 100 m see each other's Luas side
- *   by side and unlock the +15% Co-op XP boost.
+ * - Active work/study sessions publish lightweight presence (respecting all
+ *   privacy guardrails) so friends within 50 m see each other's Luas side
+ *   by side and earn the boosted co-op Work timer XP rate (3.5 XP / 10 min).
  */
 
 const HOME_PRIVACY_RADIUS_METERS = 75;
 const NEARBY_POLL_INTERVAL_MS = 20_000;
 const BUILTIN_THEMES = new Set(["academic", "meal", "social"]);
-/** TEMP TEST MODE: simulates your first friend studying nearby at any goal (even Home). Set false when done testing. */
-const TEMP_SIMULATE_NEARBY_COOP_FRIEND = true;
 
 export type CoopInviteStatus = "pending" | "accepted" | "declined";
 
@@ -225,7 +223,7 @@ export type CoopInvitePayload = {
   themeKey?: string | null;
 };
 
-/** Checks whether coordinates are safe to share (not Home and > 250 m from saved home). */
+/** Checks whether coordinates are safe to share (not Home and > 75 m from saved home). */
 export async function isLocationShareable(
   point: LatLngPoint,
   options?: { isPrivate?: boolean; placeId?: string },
@@ -436,7 +434,7 @@ function groupBonusesByFriend(rows: RawBonusRow[]): {
 }
 
 /**
- * Runs server-side 100 m / 15-min proximity matching for a newly published
+ * Runs server-side 50 m / 5-min proximity matching for a newly published
  * arrival pin, awards any earned XP immediately, queues the celebration banner,
  * and sends push notifications to the matched friend(s).
  */
@@ -446,7 +444,15 @@ export async function checkCoopBonuses(pinId: string): Promise<number> {
     const { data, error } = await supabase.rpc("check_coop_bonuses", { p_pin_id: pinId });
     if (error || !Array.isArray(data) || data.length === 0) return 0;
 
-    const groups = groupBonusesByFriend(data as RawBonusRow[]);
+    const rawRows = data as RawBonusRow[];
+    const groups = groupBonusesByFriend(rawRows);
+    let coopGoalXp = 0;
+    let walkTogetherXp = 0;
+    for (const r of rawRows) {
+      const xp = typeof r.xp === "number" && r.xp > 0 ? r.xp : 0;
+      if (r.kind === "walk_together") walkTogetherXp += xp;
+      else coopGoalXp += xp;
+    }
     let totalAwarded = 0;
     for (const g of groups) {
       if (g.totalXp <= 0) continue;
@@ -465,7 +471,8 @@ export async function checkCoopBonuses(pinId: string): Promise<number> {
         bonusXp: g.totalXp,
       });
     }
-    if (totalAwarded > 0) await awardSocialXp(totalAwarded);
+    if (coopGoalXp > 0) await awardSocialXp(coopGoalXp, "coopGoal");
+    if (walkTogetherXp > 0) await awardSocialXp(walkTogetherXp, "walkTogether");
     return totalAwarded;
   } catch {
     return 0;
@@ -485,7 +492,15 @@ export async function claimIncomingCoopBonuses(): Promise<number> {
     const { data, error } = await supabase.rpc("claim_incoming_coop_bonuses");
     if (error || !Array.isArray(data) || data.length === 0) return 0;
 
-    const groups = groupBonusesByFriend(data as RawBonusRow[]);
+    const rawRows = data as RawBonusRow[];
+    const groups = groupBonusesByFriend(rawRows);
+    let coopGoalXp = 0;
+    let walkTogetherXp = 0;
+    for (const r of rawRows) {
+      const xp = typeof r.xp === "number" && r.xp > 0 ? r.xp : 0;
+      if (r.kind === "walk_together") walkTogetherXp += xp;
+      else coopGoalXp += xp;
+    }
     let totalAwarded = 0;
     for (const g of groups) {
       if (g.totalXp <= 0) continue;
@@ -499,7 +514,8 @@ export async function claimIncomingCoopBonuses(): Promise<number> {
         totalXp: g.totalXp,
       });
     }
-    if (totalAwarded > 0) await awardSocialXp(totalAwarded);
+    if (coopGoalXp > 0) await awardSocialXp(coopGoalXp, "coopGoal");
+    if (walkTogetherXp > 0) await awardSocialXp(walkTogetherXp, "walkTogether");
     return totalAwarded;
   } catch {
     return 0;
@@ -572,36 +588,15 @@ export async function fetchNearbyCoopFriends(point: LatLngPoint): Promise<Nearby
       p_longitude: point.longitude,
       p_day: dayKey(),
     });
-    const real = !error && Array.isArray(data) ? (data as Record<string, unknown>[]).map(parseNearbyFriend) : [];
-    if (real.length > 0 || !TEMP_SIMULATE_NEARBY_COOP_FRIEND) return real;
-
-    // TEMP TEST MODE: fall back to your first accepted friend so you can test from home.
-    const { data: friendsData } = await supabase.rpc("list_friends");
-    const first = Array.isArray(friendsData)
-      ? (friendsData as Record<string, unknown>[]).find((r) => r.relation === "friend")
-      : undefined;
-    if (!first) return [];
-    const username = String(first.username ?? "");
-    return [
-      {
-        userId: String(first.id),
-        username,
-        displayName: String(first.display_name || username),
-        look: parseLook(first.look),
-        placeName: "Test Spot",
-        isStudying: true,
-        studyMode: "work",
-        startedAt: new Date().toISOString(),
-        distanceMeters: 5,
-      },
-    ];
+    if (error || !Array.isArray(data)) return [];
+    return (data as Record<string, unknown>[]).map(parseNearbyFriend);
   } catch {
     return [];
   }
 }
 
 /**
- * Keeps the list of accepted friends studying or checked in within 100 m of
+ * Keeps the list of accepted friends studying or checked in within 50 m of
  * `point` fresh while the user is at a goal on the Map screen.
  */
 export function useNearbyCoopFriends(point: LatLngPoint | null, active: boolean): NearbyCoopFriend[] {

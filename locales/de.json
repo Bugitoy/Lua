@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} sind hier",
       "runningBoost": "Koop-Arbeits-Timer · 21 XP/Std."
     }
+  },
+  "xpBreakdown": {
+    "title": "Heutige XP",
+    "openHint": "Tippen für die heutige XP-Übersicht",
+    "earnedTodayLabel": "Heute verdient",
+    "fromYesterdayBadge": "+{{xp}} XP heute",
+    "sinceLastCheckBadge": "+{{xp}} XP neu",
+    "toNextReward": "{{xp}} XP bis {{item}}",
+    "upToDate": "Aktuell",
+    "breakdownTitle": "Heutige Übersicht",
+    "emptyTitle": "Heute noch keine XP verdient",
+    "emptyBody": "Geh spazieren, hake ein Ziel ab oder starte einen Arbeits-Timer, um deine XP-Leiste zu füllen.",
+    "sources": {
+      "steps": "Schritte",
+      "stepGoal": "Tages-Schrittziel",
+      "goals": "Erledigte Ziele",
+      "workTimer": "Arbeits-Timer",
+      "coopGoal": "Co-op-Ziel-Bonus",
+      "walkTogether": "Gemeinsam-gehen-Bonus",
+      "cheers": "Freundes-Aufmunterungen",
+      "challenges": "Wochen-Challenges",
+      "sharedStreaks": "Gemeinsame Serien",
+      "other": "Weitere Aktivität"
+    },
+    "details": {
+      "steps": "+1 XP pro {{per}} Schritte · {{steps}} Schritte",
+      "stepsFallback": "+1 XP pro {{per}} Schritte",
+      "stepGoal": "{{steps}} Schritte erreicht",
+      "goals_one": "{{count}} erlaufenes Ziel · je +{{xp}}",
+      "goals_other": "{{count}} erlaufene Ziele · je +{{xp}}",
+      "goalsFallback": "+{{xp}} XP pro erlaufenem Ziel",
+      "workTimer": "Solo-Fokus · {{duration}}",
+      "workTimerFallback": "15 XP/Std. solo · 21 XP/Std. Koop",
+      "coopGoal": "Ziel zusammen erreicht · je +{{xp}}",
+      "walkTogether": "Innerhalb von 5 Min. · +{{xp}} Bonus",
+      "cheers": "Bonus durch Freunde · je +{{xp}}",
+      "challenges": "Wöchentliche Duell-Belohnung",
+      "sharedStreaks": "Geteilter Streak-Meilenstein",
+      "other": "Tägliche Bonus-Aktivität"
+    },
+    "replay": "Wiederholen",
+    "sinceLastChecked": "+{{xp}} seit dem letzten Mal",
+    "newBadge": "+{{xp}} neu",
+    "breakdownHeading": "Aufschlüsselung",
+    "totalToday": "Heute gesamt",
+    "replayAnimation": "Animation wiederholen",
+    "unlockedMilestone": "{{item}} freigeschaltet!"
   }
 }

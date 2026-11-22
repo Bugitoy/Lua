@@ -18,11 +18,53 @@ import {
 /**
  * The player's XP, saved on the phone. The total only ever goes up.
  *
- * XP comes from walking: steps, the daily step goal, and goals the player
- * actually walked to and ticked off. Working time earns none.
+ * Tracks lifetime total XP, daily XP earned, a per-source daily breakdown, and
+ * the last total XP the user saw on the XP Breakdown screen today so the fluid
+ * bar animation always starts where they last left off.
  */
 
 const STORAGE_KEY = "xpLedger";
+
+export type XpSource =
+  | "steps"
+  | "stepGoal"
+  | "goals"
+  | "workTimer"
+  | "coopGoal"
+  | "walkTogether"
+  | "cheers"
+  | "challenges"
+  | "sharedStreaks";
+
+export type SocialXpSource = Exclude<XpSource, "steps" | "stepGoal" | "goals">;
+
+export type XpDailyBreakdown = Record<XpSource, number>;
+
+const XP_SOURCES: readonly XpSource[] = [
+  "steps",
+  "stepGoal",
+  "goals",
+  "workTimer",
+  "coopGoal",
+  "walkTogether",
+  "cheers",
+  "challenges",
+  "sharedStreaks",
+];
+
+function emptyBreakdown(): XpDailyBreakdown {
+  return {
+    steps: 0,
+    stepGoal: 0,
+    goals: 0,
+    workTimer: 0,
+    coopGoal: 0,
+    walkTogether: 0,
+    cheers: 0,
+    challenges: 0,
+    sharedStreaks: 0,
+  };
+}
 
 type Ledger = {
   totalXp: number;
@@ -40,6 +82,12 @@ type Ledger = {
   unpaidArrivals: string[];
   /** Total XP when the day began, so the day's earnings are `totalXp - dayStartXp`. */
   dayStartXp: number;
+  /** XP earned today, broken down by source (resets at midnight). */
+  dailyBreakdown: XpDailyBreakdown;
+  /** Per-source breakdown the last time the user opened Today's XP today (for `+X new` badges & pours). */
+  lastBreakdownBySource: XpDailyBreakdown;
+  /** Total XP the last time the user opened the XP Breakdown screen today (starts at `dayStartXp` each day). */
+  lastBreakdownXp: number;
 };
 
 type LedgerState = Ledger & { hydrated: boolean };
@@ -48,6 +96,9 @@ function freshDay(day: string, totalXp: number): Omit<Ledger, "totalXp"> {
   return {
     day,
     dayStartXp: totalXp,
+    lastBreakdownXp: totalXp,
+    dailyBreakdown: emptyBreakdown(),
+    lastBreakdownBySource: emptyBreakdown(),
     stepXpPaid: 0,
     stepGoalPaid: false,
     baselineSteps: 0,
@@ -81,19 +132,48 @@ function finiteOr(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
+function sanitizeBreakdown(
+  raw: unknown,
+  stepXpPaid: number,
+  stepGoalPaid: boolean,
+): XpDailyBreakdown {
+  const out = emptyBreakdown();
+  if (raw && typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    for (const key of XP_SOURCES) {
+      out[key] = finiteOr(obj[key], 0);
+    }
+  }
+  // Backfill steps & step-goal from ledgers saved before `dailyBreakdown` existed.
+  if (out.steps < stepXpPaid) out.steps = stepXpPaid;
+  if (stepGoalPaid && out.stepGoal === 0) out.stepGoal = DAILY_STEP_GOAL_XP;
+  return out;
+}
+
 function sanitize(raw: unknown): Ledger | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const stop = r.lastStop as Record<string, unknown> | null | undefined;
+  const totalXp = finiteOr(r.totalXp, 0);
+  const stepXpPaid = finiteOr(r.stepXpPaid, 0);
+  const stepGoalPaid = r.stepGoalPaid === true;
+  const dayStartXp = finiteOr(r.dayStartXp, totalXp);
+  const dailyBreakdown = sanitizeBreakdown(r.dailyBreakdown, stepXpPaid, stepGoalPaid);
+  const lastBreakdownBySource = r.lastBreakdownBySource
+    ? sanitizeBreakdown(r.lastBreakdownBySource, 0, false)
+    : emptyBreakdown();
   return {
-    totalXp: finiteOr(r.totalXp, 0),
+    totalXp,
     day: typeof r.day === "string" ? r.day : "",
-    stepXpPaid: finiteOr(r.stepXpPaid, 0),
-    stepGoalPaid: r.stepGoalPaid === true,
+    stepXpPaid,
+    stepGoalPaid,
     baselineSteps: finiteOr(r.baselineSteps, 0),
     baselineMeters: finiteOr(r.baselineMeters, 0),
-    // Ledgers saved before per-day XP was tracked count from their saved total.
-    dayStartXp: finiteOr(r.dayStartXp, finiteOr(r.totalXp, 0)),
+    dayStartXp,
+    dailyBreakdown,
+    lastBreakdownBySource,
+    // Ledgers saved before breakdown tracking start today's animation from `dayStartXp`.
+    lastBreakdownXp: finiteOr(r.lastBreakdownXp, dayStartXp),
     lastStop:
       stop && typeof stop.latitude === "number" && typeof stop.longitude === "number"
         ? { latitude: stop.latitude, longitude: stop.longitude }
@@ -118,15 +198,28 @@ function syncStepXp(): void {
   const earned = Math.floor(steps / STEPS_PER_XP);
   const next: Partial<Ledger> = {};
   let gained = 0;
+  let nextBreakdown: XpDailyBreakdown | null = null;
   if (earned > state.stepXpPaid) {
-    gained += earned - state.stepXpPaid;
+    const delta = earned - state.stepXpPaid;
+    gained += delta;
     next.stepXpPaid = earned;
+    nextBreakdown = { ...state.dailyBreakdown, steps: state.dailyBreakdown.steps + delta };
   }
   if (!state.stepGoalPaid && steps >= DAILY_STEP_GOAL) {
     gained += DAILY_STEP_GOAL_XP;
     next.stepGoalPaid = true;
+    nextBreakdown = {
+      ...(nextBreakdown ?? state.dailyBreakdown),
+      stepGoal: (nextBreakdown ?? state.dailyBreakdown).stepGoal + DAILY_STEP_GOAL_XP,
+    };
   }
-  if (gained > 0) commit({ ...next, totalXp: state.totalXp + gained });
+  if (gained > 0) {
+    commit({
+      ...next,
+      ...(nextBreakdown ? { dailyBreakdown: nextBreakdown } : {}),
+      totalXp: state.totalXp + gained,
+    });
+  }
 }
 
 /** Loads the saved XP once and starts paying for steps. Safe to call repeatedly. */
@@ -192,17 +285,31 @@ export async function payGoalArrival(arrivalId: string): Promise<boolean> {
   if (!state.unpaidArrivals.includes(arrivalId)) return false;
   commit({
     totalXp: state.totalXp + GOAL_ARRIVAL_XP,
+    dailyBreakdown: {
+      ...state.dailyBreakdown,
+      goals: state.dailyBreakdown.goals + GOAL_ARRIVAL_XP,
+    },
     unpaidArrivals: state.unpaidArrivals.filter((id) => id !== arrivalId),
   });
   return true;
 }
 
-/** Awards bonus XP from social interactions (cheers at full health, challenges, co-op goals). */
-export async function awardSocialXp(amount: number): Promise<void> {
+/** Awards bonus XP from Work timer or social interactions (co-op, cheers, challenges, streaks). */
+export async function awardSocialXp(amount: number, source?: SocialXpSource): Promise<void> {
   const bonus = Math.max(0, Math.round(amount));
   if (bonus <= 0) return;
   await startXpLedger();
-  commit({ totalXp: state.totalXp + bonus });
+  commit({
+    totalXp: state.totalXp + bonus,
+    ...(source
+      ? {
+          dailyBreakdown: {
+            ...state.dailyBreakdown,
+            [source]: state.dailyBreakdown[source] + bonus,
+          },
+        }
+      : {}),
+  });
 }
 
 /**
@@ -212,6 +319,35 @@ export async function awardSocialXp(amount: number): Promise<void> {
 export function beginXpDay(day: string): void {
   if (!state.hydrated || state.day === day) return;
   commit(freshDay(day, state.totalXp));
+}
+
+/** Records the XP total and per-source breakdown the user has now seen today. */
+export function markXpBreakdownSeen(seenTotalXp: number): void {
+  if (!state.hydrated) return;
+  const clamped = Math.max(0, Math.round(seenTotalXp));
+  commit({
+    lastBreakdownXp: clamped,
+    lastBreakdownBySource: { ...state.dailyBreakdown },
+  });
+}
+
+/** Synchronous snapshot used when opening the XP Breakdown screen. */
+export function getXpBreakdownSnapshot(): {
+  totalXp: number;
+  dayStartXp: number;
+  lastBreakdownXp: number;
+  earnedToday: number;
+  dailyBreakdown: XpDailyBreakdown;
+  lastBreakdownBySource: XpDailyBreakdown;
+} {
+  return {
+    totalXp: state.totalXp,
+    dayStartXp: state.dayStartXp,
+    lastBreakdownXp: state.lastBreakdownXp,
+    earnedToday: Math.max(0, state.totalXp - state.dayStartXp),
+    dailyBreakdown: state.dailyBreakdown,
+    lastBreakdownBySource: state.lastBreakdownBySource,
+  };
 }
 
 /** XP earned on `day`: today's running figure, or the day that ended while Lua was closed. */
@@ -229,9 +365,18 @@ function getXpEarnedToday(): number {
   return Math.max(0, state.totalXp - state.dayStartXp);
 }
 
+function getDailyBreakdown(): XpDailyBreakdown {
+  return state.dailyBreakdown;
+}
+
 /** XP earned so far today. */
 export function useXpEarnedToday(): number {
   return useSyncExternalStore(subscribe, getXpEarnedToday);
+}
+
+/** Today's per-source XP breakdown. */
+export function useXpDailyBreakdown(): XpDailyBreakdown {
+  return useSyncExternalStore(subscribe, getDailyBreakdown);
 }
 
 function getHydrated(): boolean {

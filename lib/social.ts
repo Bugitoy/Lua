@@ -315,7 +315,7 @@ export async function claimChallengeReward(
   });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
   const xp = typeof data === "number" ? data : 0;
-  if (xp > 0) await awardSocialXp(xp);
+  if (xp > 0) await awardSocialXp(xp, "challenges");
   void refreshSocial();
   const outcome: "won" | "tied" | "participated" =
     challenge.winnerId === activeUserId ? "won" : challenge.winnerId === null ? "tied" : "participated";
@@ -389,7 +389,7 @@ export async function claimSharedStreakReward(
   const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
   const milestone = typeof row?.milestone === "number" ? row.milestone : 0;
   const xp = typeof row?.xp === "number" ? row.xp : 0;
-  if (xp > 0) await awardSocialXp(xp);
+  if (xp > 0) await awardSocialXp(xp, "sharedStreaks");
   void refreshSocial();
   return { ok: true, milestone, xp };
 }

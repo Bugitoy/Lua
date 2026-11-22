@@ -1159,5 +1159,52 @@
       "nearbyMany": "{{name}}等{{count}}位好友也在这里",
       "runningBoost": "协作工作计时 · 21 XP/小时"
     }
+  },
+  "xpBreakdown": {
+    "title": "今日 XP",
+    "openHint": "点击查看今日 XP 明细",
+    "earnedTodayLabel": "今日获得",
+    "fromYesterdayBadge": "今日 +{{xp}} XP",
+    "sinceLastCheckBadge": "新增 +{{xp}} XP",
+    "toNextReward": "距离{{item}}还差 {{xp}} XP",
+    "upToDate": "已更新",
+    "breakdownTitle": "今日明细",
+    "emptyTitle": "今天还没有获得 XP",
+    "emptyBody": "走一走、完成目标或开启工作计时器，开始充满你的 XP 条吧。",
+    "sources": {
+      "steps": "步行步数",
+      "stepGoal": "每日步数目标",
+      "goals": "已完成目标",
+      "workTimer": "工作计时器",
+      "coopGoal": "Co-op 目标奖励",
+      "walkTogether": "同行奖励",
+      "cheers": "好友鼓励",
+      "challenges": "每周挑战",
+      "sharedStreaks": "共享连胜",
+      "other": "其他活动"
+    },
+    "details": {
+      "steps": "每{{per}}步 +1 XP · {{steps}}步",
+      "stepsFallback": "每{{per}}步 +1 XP",
+      "stepGoal": "已达成{{steps}}步",
+      "goals_one": "{{count}}个步行目标 · 每个+{{xp}}",
+      "goals_other": "{{count}}个步行目标 · 每个+{{xp}}",
+      "goalsFallback": "每个步行目标 +{{xp}} XP",
+      "workTimer": "单人专注 · {{duration}}",
+      "workTimerFallback": "单人15 XP/小时 · 协作21 XP/小时",
+      "coopGoal": "共同达成目标 · 各+{{xp}}",
+      "walkTogether": "5分钟内到达 · +{{xp}}奖励",
+      "cheers": "好友加油奖励 · 每次+{{xp}}",
+      "challenges": "每周对决奖励",
+      "sharedStreaks": "共享连胜里程碑",
+      "other": "每日奖励活动"
+    },
+    "replay": "重播",
+    "sinceLastChecked": "自上次查看 +{{xp}}",
+    "newBadge": "+{{xp}} 新增",
+    "breakdownHeading": "明细",
+    "totalToday": "今日总计",
+    "replayAnimation": "重播动画",
+    "unlockedMilestone": "已解锁{{item}}！"
   }
 }

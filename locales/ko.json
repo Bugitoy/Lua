@@ -1159,5 +1159,52 @@
       "nearbyMany": "{{name}}님 외 {{count}}명이 여기에 있어요",
       "runningBoost": "협동 작업 타이머 · 21 XP/시간"
     }
+  },
+  "xpBreakdown": {
+    "title": "오늘의 XP",
+    "openHint": "탭하여 오늘의 XP 내역 보기",
+    "earnedTodayLabel": "오늘 획득",
+    "fromYesterdayBadge": "오늘 +{{xp}} XP",
+    "sinceLastCheckBadge": "새로 +{{xp}} XP",
+    "toNextReward": "{{item}}까지 {{xp}} XP",
+    "upToDate": "최신 상태",
+    "breakdownTitle": "오늘의 XP 내역",
+    "emptyTitle": "오늘 획득한 XP가 없어요",
+    "emptyBody": "걷거나 목표를 완료하거나 작업 타이머를 실행해 XP 바를 채워보세요.",
+    "sources": {
+      "steps": "걸음 수",
+      "stepGoal": "일일 걸음 목표",
+      "goals": "완료한 목표",
+      "workTimer": "작업 타이머",
+      "coopGoal": "Co-op 목표 보너스",
+      "walkTogether": "함께 걷기 보너스",
+      "cheers": "친구 응원",
+      "challenges": "주간 챌린지",
+      "sharedStreaks": "공유 연속 기록",
+      "other": "기타 활동"
+    },
+    "details": {
+      "steps": "{{per}}걸음당 +1 XP · {{steps}}걸음",
+      "stepsFallback": "{{per}}걸음당 +1 XP",
+      "stepGoal": "{{steps}}걸음 달성",
+      "goals_one": "도보 목표 {{count}}개 · 각 +{{xp}}",
+      "goals_other": "도보 목표 {{count}}개 · 각 +{{xp}}",
+      "goalsFallback": "도보 목표당 +{{xp}} XP",
+      "workTimer": "솔로 집중 · {{duration}}",
+      "workTimerFallback": "솔로 15 XP/시간 · 협동 21 XP/시간",
+      "coopGoal": "함께 목표 달성 · 각 +{{xp}}",
+      "walkTogether": "5분 내 도착 · +{{xp}} 보너스",
+      "cheers": "친구 응원 보너스 · 각 +{{xp}}",
+      "challenges": "주간 대결 보상",
+      "sharedStreaks": "공유 스트릭 마일스톤",
+      "other": "일일 보너스 활동"
+    },
+    "replay": "다시 보기",
+    "sinceLastChecked": "마지막 확인 이후 +{{xp}}",
+    "newBadge": "+{{xp}} 신규",
+    "breakdownHeading": "상세 내역",
+    "totalToday": "오늘 합계",
+    "replayAnimation": "애니메이션 다시 보기",
+    "unlockedMilestone": "{{item}} 잠금 해제!"
   }
 }

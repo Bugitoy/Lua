@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} यहाँ हैं",
       "runningBoost": "को-ऑप वर्क टाइमर · 21 XP/घंटा"
     }
+  },
+  "xpBreakdown": {
+    "title": "आज का XP",
+    "openHint": "आज के XP का विवरण देखने के लिए टैप करें",
+    "earnedTodayLabel": "आज अर्जित",
+    "fromYesterdayBadge": "आज +{{xp}} XP",
+    "sinceLastCheckBadge": "+{{xp}} XP नए",
+    "toNextReward": "{{item}} के लिए {{xp}} XP",
+    "upToDate": "अपडेट है",
+    "breakdownTitle": "आज का विवरण",
+    "emptyTitle": "आज अभी तक कोई XP नहीं",
+    "emptyBody": "अपना XP बार भरने के लिए चलें, कोई लक्ष्य पूरा करें या वर्क टाइमर चलाएं।",
+    "sources": {
+      "steps": "चलने के कदम",
+      "stepGoal": "दैनिक कदम लक्ष्य",
+      "goals": "पूरे किए गए लक्ष्य",
+      "workTimer": "वर्क टाइमर",
+      "coopGoal": "Co-op लक्ष्य बोनस",
+      "walkTogether": "साथ चलने का बोनस",
+      "cheers": "दोस्तों का प्रोत्साहन",
+      "challenges": "साप्ताहिक चुनौतियाँ",
+      "sharedStreaks": "साझा स्ट्रीक",
+      "other": "अन्य गतिविधि"
+    },
+    "details": {
+      "steps": "हर {{per}} कदम पर +1 XP · {{steps}} कदम",
+      "stepsFallback": "हर {{per}} कदम पर +1 XP",
+      "stepGoal": "{{steps}} कदम पूरे हुए",
+      "goals_one": "{{count}} पैदल लक्ष्य · प्रत्येक +{{xp}}",
+      "goals_other": "{{count}} पैदल लक्ष्य · प्रत्येक +{{xp}}",
+      "goalsFallback": "प्रत्येक पैदल लक्ष्य पर +{{xp}} XP",
+      "workTimer": "सोलो फोकस · {{duration}}",
+      "workTimerFallback": "15 XP/घंटा सोलो · 21 XP/घंटा को-ऑप",
+      "coopGoal": "साथ लक्ष्य पूरा · प्रत्येक +{{xp}}",
+      "walkTogether": "5 मिनट के भीतर पहुंचे · +{{xp}} बोनस",
+      "cheers": "दोस्तों के चीयर से बोनस · प्रत्येक +{{xp}}",
+      "challenges": "साप्ताहिक चुनौती पुरस्कार",
+      "sharedStreaks": "साझा स्ट्रीक माइलस्टोन",
+      "other": "दैनिक बोनस गतिविधि"
+    },
+    "replay": "फिर देखें",
+    "sinceLastChecked": "पिछली बार से +{{xp}}",
+    "newBadge": "+{{xp}} नया",
+    "breakdownHeading": "विवरण",
+    "totalToday": "आज का कुल",
+    "replayAnimation": "एनिमेशन फिर चलाएं",
+    "unlockedMilestone": "{{item}} अनलॉक हुआ!"
   }
 }

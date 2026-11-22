@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} checked in here",
       "runningBoost": "Co-op Work timer · 21 XP/hr"
     }
+  },
+  "xpBreakdown": {
+    "title": "Today’s XP",
+    "openHint": "Tap to view today’s XP breakdown",
+    "earnedTodayLabel": "Earned today",
+    "fromYesterdayBadge": "+{{xp}} XP today",
+    "sinceLastCheckBadge": "+{{xp}} XP new",
+    "toNextReward": "{{xp}} XP to {{item}}",
+    "upToDate": "Up to date",
+    "breakdownTitle": "Today’s breakdown",
+    "emptyTitle": "No XP earned yet today",
+    "emptyBody": "Take a walk, tick off a goal, or run a Work timer to start filling your XP bar.",
+    "sources": {
+      "steps": "Walking steps",
+      "stepGoal": "Daily step goal",
+      "goals": "Goals completed",
+      "workTimer": "Work timer",
+      "coopGoal": "Co-op goal bonus",
+      "walkTogether": "Walk-Together bonus",
+      "cheers": "Friend cheers",
+      "challenges": "Weekly challenges",
+      "sharedStreaks": "Shared streaks",
+      "other": "Other activity"
+    },
+    "details": {
+      "steps": "+1 XP per {{per}} steps · {{steps}} steps",
+      "stepsFallback": "+1 XP per {{per}} steps",
+      "stepGoal": "Reached {{steps}} steps",
+      "goals_one": "{{count}} walked-to goal · +{{xp}} each",
+      "goals_other": "{{count}} walked-to goals · +{{xp}} each",
+      "goalsFallback": "+{{xp}} XP per walked-to goal",
+      "workTimer": "Solo focus · {{duration}}",
+      "workTimerFallback": "15 XP/hr solo · 21 XP/hr co-op",
+      "coopGoal": "Reached a goal together · +{{xp}} each",
+      "walkTogether": "Arrived within 5 min · +{{xp}} bonus",
+      "cheers": "Bonus from friend cheers · +{{xp}} each",
+      "challenges": "Weekly duel reward",
+      "sharedStreaks": "Shared streak milestone",
+      "other": "Daily bonus activity"
+    },
+    "replay": "Replay",
+    "sinceLastChecked": "+{{xp}} since you last checked",
+    "newBadge": "+{{xp}} new",
+    "breakdownHeading": "Breakdown",
+    "totalToday": "Total today",
+    "replayAnimation": "Replay animation",
+    "unlockedMilestone": "Unlocked {{item}}!"
   }
 }

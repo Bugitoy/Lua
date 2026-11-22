@@ -1,13 +1,16 @@
 import { useIsFocused } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { ScrollView, Text, useWindowDimensions, View } from "react-native";
-import {
+import { type LayoutChangeEvent, Pressable, Text, useWindowDimensions, View } from "react-native";
+import Animated, {
   cancelAnimation,
   Easing,
   runOnJS,
   useAnimatedReaction,
+  useAnimatedScrollHandler,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -77,8 +80,21 @@ function ownedOnly(equipped: Equipped, unlockedCount: number): Equipped {
 export default function AchievementsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const columnWidth = Math.min(windowWidth - 2 * SIDE_MARGIN, MAX_COLUMN_WIDTH);
+  const scrollY = useSharedValue(0);
+  const unlockPathTop = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+  const onUnlockPathLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      unlockPathTop.value = insets.top + 12 + e.nativeEvent.layout.y + 44;
+    },
+    [insets.top, unlockPathTop],
+  );
   const locale = getAppLocale();
   const reduceMotion = useReducedMotion();
   const isFocused = useIsFocused();
@@ -242,28 +258,43 @@ export default function AchievementsScreen() {
     );
   }, [costume, t]);
 
-  const openShop = () => {
+  const openShop = useCallback(() => {
     markShopOpened();
     setShopOpen(true);
-  };
+  }, []);
 
-  const onBuyCostume = (id: CostumeId) => {
-    acquireCostume(id);
-    setShopOpen(false);
-    avatar.current?.celebrateLook(
-      { type: "costume", id },
-      t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
-    );
-  };
+  const openXpBreakdown = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push("/xp-breakdown");
+  }, []);
 
-  const onUseCostume = (id: CostumeId) => {
-    wearCostume(id);
+  const closeShop = useCallback(() => {
     setShopOpen(false);
-    avatar.current?.celebrateLook(
-      { type: "costume", id },
-      t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
-    );
-  };
+  }, []);
+
+  const onBuyCostume = useCallback(
+    (id: CostumeId) => {
+      acquireCostume(id);
+      setShopOpen(false);
+      avatar.current?.celebrateLook(
+        { type: "costume", id },
+        t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
+      );
+    },
+    [t],
+  );
+
+  const onUseCostume = useCallback(
+    (id: CostumeId) => {
+      wearCostume(id);
+      setShopOpen(false);
+      avatar.current?.celebrateLook(
+        { type: "costume", id },
+        t("achievements.toast.skinOn", { name: t(`achievements.costumes.${id}`) }),
+      );
+    },
+    [t],
+  );
 
   const wornNames = ITEMS.filter((item) => worn[item.slot] === item.id).map((item) =>
     t(`achievements.items.${item.id}`),
@@ -288,8 +319,10 @@ export default function AchievementsScreen() {
   return (
     <View className="flex-1 bg-white">
       <StatusBar style="dark" />
-      <ScrollView
+      <Animated.ScrollView
         className="flex-1"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={{
           paddingTop: insets.top + 12,
           paddingBottom: 32,
@@ -308,6 +341,7 @@ export default function AchievementsScreen() {
             </Text>
             <ShopButton
               showNew={!shopOpened}
+              active={active}
               reduceMotion={reduceMotion}
               onPress={openShop}
               label={t("achievements.shop.button")}
@@ -317,17 +351,28 @@ export default function AchievementsScreen() {
             />
           </View>
 
-          <XpBar
-            width={columnWidth}
-            xp={xpCounter}
-            separator={thousandsSeparator(locale)}
-            amountPrefix={amountPrefix}
-            amountSuffix={amountSuffix}
+          <Pressable
+            onPress={openXpBreakdown}
+            accessibilityRole="button"
             accessibilityLabel={t("achievements.xpBarLabel", {
               xp: formatXp(xp, locale),
               next: formatXp(nextStopXp(xp), locale),
             })}
-          />
+            accessibilityHint={t("xpBreakdown.openHint")}
+            className="active:opacity-85"
+          >
+            <XpBar
+              width={columnWidth}
+              xp={xpCounter}
+              separator={thousandsSeparator(locale)}
+              amountPrefix={amountPrefix}
+              amountSuffix={amountSuffix}
+              accessibilityLabel={t("achievements.xpBarLabel", {
+                xp: formatXp(xp, locale),
+                next: formatXp(nextStopXp(xp), locale),
+              })}
+            />
+          </Pressable>
 
           {ready ? (
             <LuaAvatarStage
@@ -337,6 +382,7 @@ export default function AchievementsScreen() {
               skin={skin}
               equipped={worn}
               costume={costume}
+              scrollY={scrollY}
               active={active}
               reduceMotion={reduceMotion}
               accessibilityLabel={avatarLabel}
@@ -388,28 +434,33 @@ export default function AchievementsScreen() {
             onPressCostume={onPressCostume}
           />
 
-          <UnlockPath
-            width={columnWidth}
-            sheets={sheets}
-            skin={skin}
-            unlockedCount={unlockedCount}
-            xp={xpCounter}
-            xpFlashWhite={xpFlashWhite}
-            xpFlashGreen={xpFlashGreen}
-            active={active}
-            reduceMotion={reduceMotion}
-          />
+          <View onLayout={onUnlockPathLayout}>
+            <UnlockPath
+              width={columnWidth}
+              sheets={sheets}
+              skin={skin}
+              unlockedCount={unlockedCount}
+              xp={xpCounter}
+              xpFlashWhite={xpFlashWhite}
+              xpFlashGreen={xpFlashGreen}
+              scrollY={scrollY}
+              sectionTop={unlockPathTop}
+              viewportHeight={windowHeight}
+              active={active}
+              reduceMotion={reduceMotion}
+            />
+          </View>
 
           {SHOW_DEV_XP_CONTROLS ? <DevXpControls statsXp={statsXp} devXpBonus={devXpBonus} /> : null}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       <CostumeShopSheet
         visible={shopOpen}
         costumeStills={sheets.costumeStills}
         ownedCostumes={ownedCostumes}
         using={costume}
-        onClose={() => setShopOpen(false)}
+        onClose={closeShop}
         onBuy={onBuyCostume}
         onUse={onUseCostume}
       />

@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,8 @@ type ProfileSummaryCardProps = {
   xpProgress: number;
   /** Tapping the avatar opens the wardrobe. */
   onOpenWardrobe: () => void;
+  /** Tapping the XP bar opens today's XP breakdown. */
+  onOpenXpBreakdown?: () => void;
   goalsDone: number;
   goalsTotal: number;
   goalStreak: number;
@@ -41,6 +44,7 @@ export function ProfileSummaryCard({
   xpLabel,
   xpProgress,
   onOpenWardrobe,
+  onOpenXpBreakdown,
   goalsDone,
   goalsTotal,
   goalStreak,
@@ -157,17 +161,36 @@ export function ProfileSummaryCard({
           ))}
         </View>
 
-        {/* Experience: a bar the XP fills from the left, with the XP written inside */}
-        <View className="mt-3">
+        {/* Experience: a bar the XP fills from the left, tappable for today's breakdown */}
+        <Pressable
+          onPress={
+            onOpenXpBreakdown
+              ? () => {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  onOpenXpBreakdown();
+                }
+              : undefined
+          }
+          disabled={!onOpenXpBreakdown}
+          accessibilityRole={onOpenXpBreakdown ? "button" : undefined}
+          accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
+          accessibilityHint={onOpenXpBreakdown ? t("xpBreakdown.openHint") : undefined}
+          className="mt-3 active:opacity-80"
+        >
           <SoftBar
             progress={xpProgress}
             accessibilityLabel={`${t("profile.experience")} ${t("achievements.xpAmount", { xp: xpLabel })}`}
           >
-            <Text numberOfLines={1} className="px-3.5" style={{ fontFamily: Pixelify.bold, fontSize: 13, color: SOFT_BAR.ink }}>
-              {t("achievements.xpAmount", { xp: xpLabel })}
-            </Text>
+            <View className="flex-row items-center justify-between px-3.5">
+              <Text numberOfLines={1} style={{ fontFamily: Pixelify.bold, fontSize: 13, color: SOFT_BAR.ink }}>
+                {t("achievements.xpAmount", { xp: xpLabel })}
+              </Text>
+              {onOpenXpBreakdown ? (
+                <Ionicons name="chevron-forward" size={14} color={SOFT_BAR.ink} style={{ opacity: 0.65 }} />
+              ) : null}
+            </View>
           </SoftBar>
-        </View>
+        </Pressable>
       </LinearGradient>
     </View>
   );

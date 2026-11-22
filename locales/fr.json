@@ -1161,5 +1161,52 @@
       "nearbyMany": "{{name}} +{{count}} sont ici",
       "runningBoost": "Chrono travail coop · 21 XP/h"
     }
+  },
+  "xpBreakdown": {
+    "title": "XP du jour",
+    "openHint": "Appuyez pour voir le détail des XP du jour",
+    "earnedTodayLabel": "Gagné aujourd’hui",
+    "fromYesterdayBadge": "+{{xp}} XP aujourd’hui",
+    "sinceLastCheckBadge": "+{{xp}} XP nouveaux",
+    "toNextReward": "{{xp}} XP avant {{item}}",
+    "upToDate": "À jour",
+    "breakdownTitle": "Détail du jour",
+    "emptyTitle": "Aucun XP gagné aujourd’hui",
+    "emptyBody": "Marchez, validez un objectif ou lancez un minuteur Travail pour remplir votre barre d’XP.",
+    "sources": {
+      "steps": "Pas marchés",
+      "stepGoal": "Objectif quotidien de pas",
+      "goals": "Objectifs validés",
+      "workTimer": "Minuteur Travail",
+      "coopGoal": "Bonus objectif Co-op",
+      "walkTogether": "Bonus Marche ensemble",
+      "cheers": "Encouragements d’amis",
+      "challenges": "Défis hebdomadaires",
+      "sharedStreaks": "Séries partagées",
+      "other": "Autre activité"
+    },
+    "details": {
+      "steps": "+1 XP par {{per}} pas · {{steps}} pas",
+      "stepsFallback": "+1 XP par {{per}} pas",
+      "stepGoal": "Objectif de {{steps}} pas atteint",
+      "goals_one": "{{count}} objectif à pied · +{{xp}} chacun",
+      "goals_other": "{{count}} objectifs à pied · +{{xp}} chacun",
+      "goalsFallback": "+{{xp}} XP par objectif à pied",
+      "workTimer": "Focus solo · {{duration}}",
+      "workTimerFallback": "15 XP/h solo · 21 XP/h coop",
+      "coopGoal": "Objectif atteint ensemble · +{{xp}} chacun",
+      "walkTogether": "Arrivée sous 5 min · +{{xp}} bonus",
+      "cheers": "Bonus d'encouragements · +{{xp}} chacun",
+      "challenges": "Récompense de duel hebdo",
+      "sharedStreaks": "Palier de série partagée",
+      "other": "Activité bonus du jour"
+    },
+    "replay": "Rejouer",
+    "sinceLastChecked": "+{{xp}} depuis votre dernière visite",
+    "newBadge": "+{{xp}} nouv.",
+    "breakdownHeading": "Détail",
+    "totalToday": "Total du jour",
+    "replayAnimation": "Rejouer l’animation",
+    "unlockedMilestone": "{{item}} débloqué !"
   }
 }
