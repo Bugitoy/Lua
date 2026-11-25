@@ -11,6 +11,7 @@ import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory
 import { refreshFriends } from "@/lib/friends";
 import { useGameStatsSelector } from "@/lib/gameStats";
 import i18n from "@/lib/i18n";
+import { setMonitoringUser } from "@/lib/monitoring";
 import { startPushNotifications, usePushNotificationNavigation } from "@/lib/pushNotifications";
 import { useScheduleLoaded } from "@/lib/scheduleStore";
 import { supabase } from "@/lib/supabase";
@@ -126,6 +127,10 @@ export function AccountSync() {
   useEffect(() => {
     startPushNotifications();
   }, []);
+
+  useEffect(() => {
+    setMonitoringUser(status === "signedIn" ? userId : null);
+  }, [status, userId]);
 
   usePushNotificationNavigation(onOpenFriendsFromPush);
 

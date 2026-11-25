@@ -48,3 +48,6 @@ google-services.json
 
 # Supabase CLI cache (linked project, CLI version)
 supabase/.temp/
+
+# Local store screenshots / screen recordings (not bundled with the app)
+assets/images/lua screenshots/

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
+import { supabase } from "@/lib/supabase";
 
 /**
  * Real walking routes (distance, time and the path along streets) from the
@@ -44,7 +45,12 @@ export type RouteProgress = {
   offRouteMeters: number;
 };
 
-type CacheEntry = { route: WalkingRoute | null; failedAtMs: number | null; inFlight: Promise<void> | null };
+type CacheEntry = {
+  route: WalkingRoute | null;
+  failedAtMs: number | null;
+  retryAfterMs: number | null;
+  inFlight: Promise<void> | null;
+};
 
 /** One entry per target, shared by every screen showing a route to it. */
 const cache = new Map<string, CacheEntry>();
@@ -54,13 +60,30 @@ function targetKey(p: LatLngPoint): string {
   return `${p.latitude.toFixed(5)},${p.longitude.toFixed(5)}`;
 }
 
-async function requestRoute(origin: LatLngPoint, destination: LatLngPoint): Promise<WalkingRoute | null> {
-  if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !ANON_KEY) return null;
+async function getBearerToken(): Promise<string> {
+  if (supabase) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) return data.session.access_token;
+    } catch {
+      // Fall back to the anon key for signed-out guests.
+    }
+  }
+  return ANON_KEY;
+}
+
+type RouteFetchResult =
+  | { ok: true; route: WalkingRoute }
+  | { ok: false; retryAfterMs?: number };
+
+async function requestRoute(origin: LatLngPoint, destination: LatLngPoint): Promise<RouteFetchResult> {
+  if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !ANON_KEY) return { ok: false };
+  const bearer = await getBearerToken();
   const res = await fetch(FUNCTION_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${ANON_KEY}`,
+      Authorization: `Bearer ${bearer}`,
       apikey: ANON_KEY,
     },
     body: JSON.stringify({
@@ -68,29 +91,43 @@ async function requestRoute(origin: LatLngPoint, destination: LatLngPoint): Prom
       destination: { latitude: destination.latitude, longitude: destination.longitude },
     }),
   });
-  if (!res.ok) return null;
+  if (res.status === 429) {
+    const header = Number.parseInt(res.headers.get("Retry-After") ?? "", 10);
+    const retryAfterMs =
+      Number.isFinite(header) && header > 0 ? Math.min(header * 1000, 15 * 60_000) : 5 * 60_000;
+    return { ok: false, retryAfterMs };
+  }
+  if (!res.ok) return { ok: false };
   const data = (await res.json()) as Partial<WalkingRoute>;
-  if (!Array.isArray(data.path) || data.path.length < 2 || typeof data.distanceMeters !== "number") return null;
+  if (!Array.isArray(data.path) || data.path.length < 2 || typeof data.distanceMeters !== "number") {
+    return { ok: false };
+  }
   return {
-    path: data.path,
-    distanceMeters: data.distanceMeters,
-    durationSeconds: typeof data.durationSeconds === "number" ? data.durationSeconds : 0,
-    fetchedAtMs: Date.now(),
+    ok: true,
+    route: {
+      path: data.path,
+      distanceMeters: data.distanceMeters,
+      durationSeconds: typeof data.durationSeconds === "number" ? data.durationSeconds : 0,
+      fetchedAtMs: Date.now(),
+    },
   };
 }
 
 function fetchInto(key: string, origin: LatLngPoint, destination: LatLngPoint): void {
-  const entry = cache.get(key) ?? { route: null, failedAtMs: null, inFlight: null };
+  const entry = cache.get(key) ?? { route: null, failedAtMs: null, retryAfterMs: null, inFlight: null };
   if (entry.inFlight) return;
   entry.inFlight = requestRoute(origin, destination)
-    .catch(() => null)
-    .then((route) => {
+    .catch((): RouteFetchResult => ({ ok: false }))
+    .then((result) => {
       entry.inFlight = null;
-      if (route) {
-        entry.route = route;
+      if (result.ok) {
+        entry.route = result.route;
         entry.failedAtMs = null;
+        entry.retryAfterMs = null;
       } else {
-        entry.failedAtMs = Date.now();
+        const now = Date.now();
+        entry.failedAtMs = now;
+        entry.retryAfterMs = result.retryAfterMs != null ? now + result.retryAfterMs : null;
       }
       listeners.forEach((l) => l());
     });
@@ -195,6 +232,7 @@ export function useWalkingRoute(
     if (current?.inFlight) return;
     if (route && !offRoute && !stale) return;
     const waitUntil = Math.max(
+      current?.retryAfterMs ?? 0,
       current?.failedAtMs != null ? current.failedAtMs + FAILURE_COOLDOWN_MS : 0,
       route ? route.fetchedAtMs + MIN_REFETCH_MS : 0,
     );

@@ -21,11 +21,13 @@ import { AccountSync } from "@/lib/AccountSync";
 import { useBackgroundTracking } from "@/lib/backgroundTracking";
 import { startGoalNotifications } from "@/lib/goalNotifications";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
+import { initMonitoring, wrapRootComponent } from "@/lib/monitoring";
 import { ProfileProvider } from "@/lib/ProfileProvider";
 
+initMonitoring();
 void SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootLayout() {
   const mountedRef = useRef(true);
 
   // Counts steps, loads saved health/XP, and grades each day at midnight
@@ -73,3 +75,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default wrapRootComponent(RootLayout);

@@ -51,6 +51,34 @@ export const noopNearbyPlacesProvider: NearbyPlacesProvider = {
 // https://photon.komoot.io
 
 const PHOTON_BASE_URL = "https://photon.komoot.io/api/";
+const PLACES_USER_AGENT = "Luarly/1.0 (https://luarly.com; support@luarly.com)";
+
+const SEARCH_CACHE_TTL_MS = 5 * 60_000;
+const REVERSE_CACHE_TTL_MS = 10 * 60_000;
+const MAX_CACHE_ENTRIES = 40;
+
+type TimedCacheEntry<T> = { value: T; expiresAtMs: number };
+
+const searchCache = new Map<string, TimedCacheEntry<NearbyPlace[]>>();
+const reverseCache = new Map<string, TimedCacheEntry<NearbyPlace | null>>();
+
+function cacheGet<T>(map: Map<string, TimedCacheEntry<T>>, key: string): T | undefined {
+  const entry = map.get(key);
+  if (!entry) return undefined;
+  if (entry.expiresAtMs <= Date.now()) {
+    map.delete(key);
+    return undefined;
+  }
+  return entry.value;
+}
+
+function cacheSet<T>(map: Map<string, TimedCacheEntry<T>>, key: string, value: T, ttlMs: number): void {
+  if (map.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) map.delete(oldestKey);
+  }
+  map.set(key, { value, expiresAtMs: Date.now() + ttlMs });
+}
 
 type PhotonGeometry = {
   type: string;
@@ -158,7 +186,10 @@ export const photonPlacesProvider: NearbyPlacesProvider = {
     try {
       response = await fetch(url, {
         method: "GET",
-        headers: { Accept: "application/json" },
+        headers: {
+          "User-Agent": PLACES_USER_AGENT,
+          Accept: "application/json",
+        },
         signal,
       });
     } catch (err) {
@@ -210,7 +241,7 @@ export const photonPlacesProvider: NearbyPlacesProvider = {
 // `lastRequestAt` promise chain so concurrent callers queue up at 1 req/s.
 
 const NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org/search";
-const NOMINATIM_USER_AGENT = "Lua/1.0 (https://github.com/lua-app)";
+const NOMINATIM_USER_AGENT = PLACES_USER_AGENT;
 const NOMINATIM_MIN_INTERVAL_MS = 1100; // tiny buffer over the 1 req/s policy
 
 let lastRequestAt = 0;
@@ -355,13 +386,28 @@ export const nominatimPlacesProvider: NearbyPlacesProvider = {
  */
 export const schedulePlacesSearchProvider: NearbyPlacesProvider = {
   async getNearbyPlaces(args) {
+    const q = args.query?.trim().toLowerCase() ?? "";
+    if (!q) return [];
+    // Snap bias coordinates to ~1 km so tiny GPS jitter reuses cached suggestions.
+    const cacheKey = `${q}|${args.latitude.toFixed(2)},${args.longitude.toFixed(2)}|${args.worldwide ? "w" : args.radiusMeters}`;
+    const cached = cacheGet(searchCache, cacheKey);
+    if (cached) return cached;
+
     try {
       const fromPhoton = await photonPlacesProvider.getNearbyPlaces(args);
-      if (fromPhoton.length > 0) return fromPhoton;
+      if (fromPhoton.length > 0) {
+        cacheSet(searchCache, cacheKey, fromPhoton, SEARCH_CACHE_TTL_MS);
+        return fromPhoton;
+      }
     } catch {
+      if (args.signal?.aborted) return [];
       // fall through to Nominatim
     }
-    return nominatimPlacesProvider.getNearbyPlaces(args);
+    const fromNominatim = await nominatimPlacesProvider.getNearbyPlaces(args);
+    if (fromNominatim.length > 0) {
+      cacheSet(searchCache, cacheKey, fromNominatim, SEARCH_CACHE_TTL_MS);
+    }
+    return fromNominatim;
   },
 };
 
@@ -381,6 +427,10 @@ async function photonReverse(
     limit: "1",
   });
   const response = await fetch(`${PHOTON_REVERSE_URL}?${params.toString()}`, {
+    headers: {
+      "User-Agent": PLACES_USER_AGENT,
+      Accept: "application/json",
+    },
     signal,
   });
   if (!response.ok) {
@@ -446,15 +496,28 @@ export async function reverseGeocode(
   longitude: number,
   signal?: AbortSignal,
 ): Promise<NearbyPlace | null> {
+  const cacheKey = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+  const cached = cacheGet(reverseCache, cacheKey);
+  if (cached !== undefined) {
+    return cached ? { ...cached, latitude, longitude } : null;
+  }
+
   try {
     const fromPhoton = await photonReverse(latitude, longitude, signal);
-    if (fromPhoton) return fromPhoton;
+    if (fromPhoton) {
+      cacheSet(reverseCache, cacheKey, fromPhoton, REVERSE_CACHE_TTL_MS);
+      return fromPhoton;
+    }
   } catch {
     if (signal?.aborted) return null;
     // fall through to Nominatim
   }
   try {
-    return await nominatimReverse(latitude, longitude, signal);
+    const fromNominatim = await nominatimReverse(latitude, longitude, signal);
+    if (fromNominatim) {
+      cacheSet(reverseCache, cacheKey, fromNominatim, REVERSE_CACHE_TTL_MS);
+    }
+    return fromNominatim;
   } catch (err) {
     if (signal?.aborted) return null;
     throw err;
