@@ -5,6 +5,7 @@ import { AppState } from "react-native";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook } from "@/lib/avatarLook";
+import { startBilling } from "@/lib/billing";
 import { claimIncomingCheers } from "@/lib/cheers";
 import { claimIncomingCoopBonuses, refreshCoop } from "@/lib/coop";
 import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory";
@@ -126,6 +127,7 @@ export function AccountSync() {
 
   useEffect(() => {
     startPushNotifications();
+    startBilling();
   }, []);
 
   useEffect(() => {

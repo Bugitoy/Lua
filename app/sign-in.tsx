@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,15 +20,18 @@ import { LUA_GREEN } from "@/constants/mapAssets";
 import { useKeyboardAwareScroll } from "@/hooks/useKeyboardAwareScroll";
 import {
   isValidUsername,
+  requestPasswordReset,
   signIn,
+  signInWithGoogle,
   signUp,
+  updateAccountProfile,
   usernameFromHandle,
   type AccountError,
 } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
-import { DEFAULT_PROFILE, getProfile } from "@/lib/profileStore";
+import { DEFAULT_PROFILE, getProfile, updateProfile } from "@/lib/profileStore";
 
-type Mode = "create" | "signIn";
+type Mode = "create" | "signIn" | "forgot" | "completeProfile";
 /** What the form can complain about: the server's errors plus a few it checks itself. */
 type FormError = AccountError | "emptyName" | "missingPassword";
 
@@ -94,7 +97,10 @@ function Field({
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
-  const [mode, setMode] = useState<Mode>("create");
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const initialMode: Mode =
+    params.mode === "forgot" ? "forgot" : params.mode === "signIn" ? "signIn" : "create";
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [names] = useState(startingNames);
   const [displayName, setDisplayName] = useState(names.displayName);
   const [username, setUsername] = useState(names.username);
@@ -102,15 +108,27 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const { scrollProps, keyboardHeight, reveal } = useKeyboardAwareScroll();
 
+  const anyBusy = busy || googleBusy;
+
   const fail = useCallback(
-    (error: FormError) =>
+    (error: FormError, customTitleKey?: string) =>
       showAppNotice(
         {
           icon: "alert-circle-outline",
           tone: "danger",
-          title: t(mode === "create" ? "account.errors.createTitle" : "account.errors.signInTitle"),
+          title: t(
+            customTitleKey ??
+              (mode === "create"
+                ? "account.errors.createTitle"
+                : mode === "forgot"
+                  ? "account.errors.resetTitle"
+                  : mode === "completeProfile"
+                    ? "account.errors.genericTitle"
+                    : "account.errors.signInTitle"),
+          ),
           message: t(`account.errors.${error}`, { count: MIN_PASSWORD }),
         },
         t("common.ok"),
@@ -118,9 +136,74 @@ export default function SignInScreen() {
     [mode, t],
   );
 
+  const onGoogleSignIn = useCallback(async () => {
+    setGoogleBusy(true);
+    try {
+      const result = await signInWithGoogle();
+      if (!result.ok) {
+        if (result.error === "cancelled") return;
+        fail(result.error, "account.errors.signInTitle");
+        return;
+      }
+      if (result.needsUsernameSetup) {
+        if (result.suggestedDisplayName) setDisplayName(result.suggestedDisplayName);
+        setUsername("");
+        setMode("completeProfile");
+        return;
+      }
+      router.back();
+    } finally {
+      setGoogleBusy(false);
+    }
+  }, [fail]);
+
   const onSubmit = useCallback(async () => {
     const trimmedEmail = email.trim();
     const cleanUsername = usernameFromHandle(username);
+
+    if (mode === "forgot") {
+      if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) return fail("invalidEmail");
+      setBusy(true);
+      try {
+        const result = await requestPasswordReset(trimmedEmail);
+        if (!result.ok) return fail(result.error);
+        setMode("signIn");
+        showAppNotice(
+          {
+            icon: "mail-outline",
+            tone: "primary",
+            title: t("account.resetSentTitle"),
+            message: t("account.resetSentMessage", { email: trimmedEmail }),
+          },
+          t("common.ok"),
+        );
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    if (mode === "completeProfile") {
+      const cleanName = displayName.trim();
+      if (!cleanName) return fail("emptyName");
+      if (!isValidUsername(cleanUsername)) return fail("invalidUsername");
+      setBusy(true);
+      try {
+        const result = await updateAccountProfile({
+          username: cleanUsername,
+          displayName: cleanName,
+        });
+        if (!result.ok) return fail(result.error);
+        await updateProfile({
+          displayName: cleanName,
+          handle: `@${cleanUsername}`,
+        }).catch(() => {});
+        router.back();
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
 
     if (mode === "create") {
       if (!displayName.trim()) return fail("emptyName");
@@ -166,6 +249,20 @@ export default function SignInScreen() {
   }, [displayName, email, fail, mode, password, t, username]);
 
   const creating = mode === "create";
+  const signingIn = mode === "signIn";
+  const forgot = mode === "forgot";
+  const completing = mode === "completeProfile";
+
+  const headerTitle = completing
+    ? t("account.pickUsernameTitle")
+    : forgot
+      ? t("account.forgotTitle")
+      : t(creating ? "account.createTitle" : "account.signInTitle");
+  const headerSubtitle = completing
+    ? t("account.pickUsernameSubtitle")
+    : forgot
+      ? t("account.forgotSubtitle")
+      : null;
 
   return (
     <View className="flex-1 bg-neutral-100">
@@ -183,7 +280,10 @@ export default function SignInScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => {
+            if (forgot) setMode("signIn");
+            else router.back();
+          }}
           className="mb-4 flex-row items-center gap-1 self-start active:opacity-70"
           hitSlop={8}
         >
@@ -194,19 +294,21 @@ export default function SignInScreen() {
         </Pressable>
 
         <View className="mb-5 items-center">
-          <MySpriteAvatar size={80} ringWidth={3} ringColor={LUA_GREEN} />
-          <Text className="mt-3 text-2xl text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
-            {t(creating ? "account.createTitle" : "account.signInTitle")}
+          <MySpriteAvatar size={80} backdrop="transparent" />
+          <Text className="mt-2 text-center text-2xl text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
+            {headerTitle}
           </Text>
-          <Text
-            className="mt-1 text-center text-sm text-neutral-500"
-            style={{ fontFamily: Pixelify.regular }}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.8}
-          >
-            {t("account.why")}
-          </Text>
+          {headerSubtitle ? (
+            <Text
+              className="mt-1 text-center text-sm text-neutral-500"
+              style={{ fontFamily: Pixelify.regular }}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              {headerSubtitle}
+            </Text>
+          ) : null}
         </View>
 
         <View
@@ -219,28 +321,60 @@ export default function SignInScreen() {
             elevation: 2,
           }}
         >
-          <View className="mb-5 flex-row rounded-xl bg-neutral-100 p-1">
-            {(["create", "signIn"] as const).map((m) => (
-              <Pressable
-                key={m}
-                onPress={() => setMode(m)}
-                disabled={busy}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === m }}
-                className="flex-1 items-center rounded-lg py-2"
-                style={mode === m ? { backgroundColor: "#fff" } : undefined}
-              >
-                <Text
-                  className={mode === m ? "text-sm text-neutral-900" : "text-sm text-neutral-500"}
-                  style={{ fontFamily: Pixelify.semibold }}
-                >
-                  {t(m === "create" ? "account.createTab" : "account.signInTab")}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          {creating || signingIn ? (
+            <>
+              <View className="mb-5 flex-row rounded-xl bg-neutral-100 p-1">
+                {(["create", "signIn"] as const).map((m) => (
+                  <Pressable
+                    key={m}
+                    onPress={() => setMode(m)}
+                    disabled={anyBusy}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: mode === m }}
+                    className="flex-1 items-center rounded-lg py-2"
+                    style={mode === m ? { backgroundColor: "#fff" } : undefined}
+                  >
+                    <Text
+                      className={mode === m ? "text-sm text-neutral-900" : "text-sm text-neutral-500"}
+                      style={{ fontFamily: Pixelify.semibold }}
+                    >
+                      {t(m === "create" ? "account.createTab" : "account.signInTab")}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
 
-          {creating ? (
+              <Pressable
+                onPress={onGoogleSignIn}
+                disabled={anyBusy}
+                accessibilityRole="button"
+                accessibilityLabel={t("account.continueWithGoogle")}
+                className="flex-row items-center justify-center gap-2.5 rounded-xl border border-neutral-200 bg-white py-3 active:bg-neutral-50"
+                style={{ opacity: anyBusy ? 0.7 : 1 }}
+              >
+                {googleBusy ? (
+                  <ActivityIndicator color="#171717" />
+                ) : (
+                  <>
+                    <Ionicons name="logo-google" size={18} color="#171717" />
+                    <Text className="text-sm text-neutral-900" style={{ fontFamily: Pixelify.semibold }}>
+                      {t("account.continueWithGoogle")}
+                    </Text>
+                  </>
+                )}
+              </Pressable>
+
+              <View className="my-4 flex-row items-center gap-3">
+                <View className="h-px flex-1 bg-neutral-200" />
+                <Text className="text-xs uppercase text-neutral-400" style={{ fontFamily: Pixelify.medium }}>
+                  {t("account.orDivider")}
+                </Text>
+                <View className="h-px flex-1 bg-neutral-200" />
+              </View>
+            </>
+          ) : null}
+
+          {creating || completing ? (
             <>
               <Field
                 onReveal={reveal}
@@ -266,56 +400,102 @@ export default function SignInScreen() {
             </>
           ) : null}
 
-          <Field
-            onReveal={reveal}
-            label={t("account.emailLabel")}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t("account.emailPlaceholder")}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            autoComplete="email"
-            textContentType="emailAddress"
-          />
-          <Field
-            onReveal={reveal}
-            label={t("account.passwordLabel")}
-            hint={creating ? t("account.passwordHint", { count: MIN_PASSWORD }) : undefined}
-            value={password}
-            onChangeText={setPassword}
-            placeholder={t("account.passwordPlaceholder")}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete={creating ? "new-password" : "current-password"}
-            textContentType={creating ? "newPassword" : "password"}
-            trailing={
-              <Pressable
-                onPress={() => setShowPassword((v) => !v)}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={t(showPassword ? "account.hidePassword" : "account.showPassword")}
-              >
-                <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color="#737373" />
-              </Pressable>
-            }
-          />
+          {!completing ? (
+            <Field
+              onReveal={reveal}
+              label={t("account.emailLabel")}
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t("account.emailPlaceholder")}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              autoComplete="email"
+              textContentType="emailAddress"
+            />
+          ) : null}
+
+          {creating || signingIn ? (
+            <Field
+              onReveal={reveal}
+              label={t("account.passwordLabel")}
+              hint={creating ? t("account.passwordHint", { count: MIN_PASSWORD }) : undefined}
+              value={password}
+              onChangeText={setPassword}
+              placeholder={t("account.passwordPlaceholder")}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete={creating ? "new-password" : "current-password"}
+              textContentType={creating ? "newPassword" : "password"}
+              trailing={
+                <Pressable
+                  onPress={() => setShowPassword((v) => !v)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(showPassword ? "account.hidePassword" : "account.showPassword")}
+                >
+                  <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color="#737373" />
+                </Pressable>
+              }
+            />
+          ) : null}
+
+          {signingIn ? (
+            <Pressable
+              onPress={() => setMode("forgot")}
+              disabled={anyBusy}
+              hitSlop={8}
+              className="-mt-1 mb-4 self-end active:opacity-70"
+            >
+              <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: LUA_GREEN }}>
+                {t("account.forgotLink")}
+              </Text>
+            </Pressable>
+          ) : null}
 
           <Pressable
             onPress={onSubmit}
-            disabled={busy}
+            disabled={anyBusy}
             className="mt-1 items-center rounded-xl py-3.5 active:opacity-80"
-            style={{ backgroundColor: LUA_GREEN, opacity: busy ? 0.7 : 1 }}
+            style={{ backgroundColor: LUA_GREEN, opacity: anyBusy ? 0.7 : 1 }}
           >
             {busy ? (
               <ActivityIndicator color="#fff" />
             ) : (
               <Text className="text-base text-white" style={{ fontFamily: Pixelify.bold }}>
-                {t(creating ? "account.createButton" : "account.signInButton")}
+                {completing
+                  ? t("account.saveUsernameButton")
+                  : forgot
+                    ? t("account.sendResetButton")
+                    : t(creating ? "account.createButton" : "account.signInButton")}
               </Text>
             )}
           </Pressable>
+
+          {forgot ? (
+            <Pressable
+              onPress={() => setMode("signIn")}
+              disabled={anyBusy}
+              className="mt-4 items-center py-1 active:opacity-70"
+            >
+              <Text className="text-xs text-neutral-500" style={{ fontFamily: Pixelify.semibold }}>
+                {t("account.backToSignIn")}
+              </Text>
+            </Pressable>
+          ) : null}
+
+          {completing ? (
+            <Pressable
+              onPress={() => router.back()}
+              disabled={anyBusy}
+              className="mt-3 items-center py-1 active:opacity-70"
+            >
+              <Text className="text-xs text-neutral-500" style={{ fontFamily: Pixelify.semibold }}>
+                {t("account.skipUsername")}
+              </Text>
+            </Pressable>
+          ) : null}
 
           {creating ? (
             <Text

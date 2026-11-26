@@ -7,7 +7,7 @@
     "achievements": "Customize"
   },
   "common": {
-    "appName": "Lua",
+    "appName": "Luarly",
     "back": "Back",
     "cancel": "Cancel",
     "ok": "OK",
@@ -324,9 +324,10 @@
       "language": "Language",
       "appSettings": "App Settings",
       "appVersion": "App Version",
-      "appVersionValue": "Lua v{{version}}",
+      "appVersionValue": "Luarly v{{version}}",
       "aboutUs": "About Us",
       "helpCenter": "Help Center",
+      "replayOnboarding": "Tutorial",
       "termsConditions": "Terms and Conditions",
       "privacyPolicy": "Privacy Policy",
       "signIn": "Sign in or create account",
@@ -336,6 +337,14 @@
       "friendsSublabel": "Find friends and answer requests",
       "friendsRequests_one": "{{count}} new request",
       "friendsRequests_other": "{{count}} new requests"
+    },
+    "luarlyPlus": {
+      "upgradeTitle": "Upgrade to Luarly+",
+      "upgradeSubtitle": "Try 7 days free · Unlimited goals, Rest Mode, Cloud Sync & more",
+      "winbackTitle": "Welcome back · 50% off Luarly+",
+      "winbackSubtitle": "Get your next month for $2.50, then $4.99/mo",
+      "activeTitle": "Luarly+ Active",
+      "activeSubtitle": "Manage your subscription or restore purchases"
     }
   },
   "aboutUs": {
@@ -510,8 +519,8 @@
     "friendCodeLabel": "Friend code",
     "friendCodeHint": "Share it so friends can add you. Reset it if you want the old code to stop working.",
     "shareCode": "Share friend code",
-    "shareCodeMessage": "Add me on Lua! My friend code is {{code}} (@{{username}}).",
-    "shareLinkMessage": "Add me as a friend on Lua! {{link}} (friend code {{code}})",
+    "shareCodeMessage": "Add me on Luarly! My friend code is {{code}} (@{{username}}).",
+    "shareLinkMessage": "Add me as a friend on Luarly! {{link}} (friend code {{code}})",
     "resetCodeTitle": "Reset friend code?",
     "resetCodeMessage": "You'll get a new code, and the old one will stop working.",
     "resetCodeButton": "Reset code",
@@ -519,13 +528,13 @@
     "deleteMessage": "This deletes your account, username, friend code and synced stats for good. Everything saved on this phone stays.",
     "deleteButton": "Delete account",
     "deletedTitle": "Account deleted",
-    "deletedMessage": "Your account and its data are gone. Lua keeps working on this phone.",
+    "deletedMessage": "Your account and its data are gone. Luarly keeps working on this phone.",
     "errors": {
       "createTitle": "Couldn't create account",
       "signInTitle": "Couldn't sign in",
       "genericTitle": "Something went wrong",
-      "notConfigured": "Accounts aren't set up in this version of Lua.",
-      "network": "Couldn't reach Lua's server. Check your connection and try again.",
+      "notConfigured": "Accounts aren't set up in this version of Luarly.",
+      "network": "Couldn't reach Luarly's server. Check your connection and try again.",
       "invalidCredentials": "Wrong email or password.",
       "emailTaken": "An account with this email already exists. Try signing in.",
       "usernameTaken": "That username is taken. Try another one.",
@@ -536,8 +545,36 @@
       "rateLimited": "Too many tries. Wait a minute and try again.",
       "unknown": "Something went wrong. Please try again.",
       "emptyName": "Please enter a display name.",
-      "missingPassword": "Enter your password."
-    }
+      "missingPassword": "Enter your password.",
+      "resetTitle": "Could not reset password",
+      "resetLinkExpired": "This reset link is invalid or has expired. Request a new one to continue.",
+      "samePassword": "Choose a new password different from your current one.",
+      "passwordMismatch": "Passwords do not match."
+    },
+    "continueWithGoogle": "Continue with Google",
+    "orDivider": "or",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email and we will send you a reset link.",
+    "sendResetButton": "Send reset link",
+    "backToSignIn": "Back to sign in",
+    "resetSentTitle": "Check your email",
+    "resetSentMessage": "If an account exists for {{email}}, we sent a password reset link. Open it on this phone to choose a new password.",
+    "newPasswordTitle": "Choose a new password",
+    "newPasswordSubtitle": "Pick a strong password for your account.",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "confirmPasswordPlaceholder": "Re-enter new password",
+    "updatePasswordButton": "Update password",
+    "verifyingResetLink": "Verifying reset link…",
+    "resetExpiredTitle": "Reset link expired",
+    "requestNewLink": "Request a new link",
+    "passwordUpdatedTitle": "Password updated",
+    "passwordUpdatedMessage": "Your password has been changed. You are signed in and ready to go.",
+    "pickUsernameTitle": "Pick your username",
+    "pickUsernameSubtitle": "Choose how friends will find you.",
+    "saveUsernameButton": "Save & continue",
+    "skipUsername": "Skip for now"
   },
   "friends": {
     "title": "Friends",
@@ -571,10 +608,10 @@
     "requestSent": "Request sent. You'll be friends once {{name}} accepts.",
     "theyAsked": "{{name}} already sent you a request.",
     "cameraTitle": "Scan a friend's code",
-    "cameraMessage": "Lua needs the camera to scan a friend's QR code. It's only used while this screen is open.",
+    "cameraMessage": "Luarly needs the camera to scan a friend's QR code. It's only used while this screen is open.",
     "allowCamera": "Allow camera",
-    "scanHint": "Point the camera at a friend's Lua QR code.",
-    "notLuaCode": "That's not a Lua friend code.",
+    "scanHint": "Point the camera at a friend's Luarly QR code.",
+    "notLuaCode": "That's not a Luarly friend code.",
     "errors": {
       "unavailable": "You can't send this person a request.",
       "limit": "You've sent a lot of requests today. Try again tomorrow.",
@@ -741,7 +778,9 @@
       "using": "Using",
       "buyTitle": "Buy {{name}} skin?",
       "cancel": "Cancel",
-      "buy": "Buy {{price}}"
+      "buy": "Buy {{price}}",
+      "oneTimePurchaseNote": "One-time purchase · Unlocks permanently on your account.",
+      "restoreNote": "Paid costumes restore on Free and Luarly+ accounts."
     },
     "items": {
       "sneakers": "Sneakers",
@@ -979,20 +1018,20 @@
   "notificationSettings": {
     "title": "Notifications",
     "allLabel": "Allow notifications",
-    "allSublabel": "Turn every Lua notification on or off",
-    "allNote": "Lua only sends the ones switched on below.",
+    "allSublabel": "Turn every Luarly notification on or off",
+    "allNote": "Luarly only sends the ones switched on below.",
     "allOffNote": "Notifications are off. Turn them on to choose which ones you get.",
     "goalsTitle": "Goals",
     "checkInsLabel": "Goal check-ins",
     "checkInsSublabel": "When you leave or come back to a place with goals to tick off",
     "eveningLabel": "Evening reminder",
     "eveningSublabel": "At 8 pm, if you reached goals but haven't ticked them off",
-    "goalsNote": "Check-ins are only sent while Lua is closed or in the background.",
+    "goalsNote": "Check-ins are only sent while Luarly is closed or in the background.",
     "trackingTitle": "Tracking",
     "trackingLabel": "Track with screen off",
-    "trackingSublabel": "Counts your walk and notices when you reach goals while Lua is closed",
+    "trackingSublabel": "Counts your walk and notices when you reach goals while Luarly is closed",
     "trackingOnNote": "While it runs, your phone shows a \"{{notice}}\" notice. Android needs it to track with the screen off.",
-    "trackingOffNote": "Your distance and goal arrivals only count while Lua is open, and goal check-ins can't be sent.",
+    "trackingOffNote": "Your distance and goal arrivals only count while Luarly is open, and goal check-ins can't be sent.",
     "socialTitle": "Friends & Social",
     "friendRequestsLabel": "Friend requests",
     "friendRequestsSublabel": "When someone sends you a friend request",
@@ -1004,12 +1043,12 @@
     "challengesSublabel": "When a friend challenges you or finishes one",
     "sharedStreaksLabel": "Shared streaks",
     "sharedStreaksSublabel": "Warnings when a shared streak is about to break",
-    "socialNote": "Requires a signed-in Lua account.",
+    "socialNote": "Requires a signed-in Luarly account.",
     "coopGoalsLabel": "Co-op goals & bonuses",
     "coopGoalsSublabel": "Co-op goal invites and walk-together XP bonuses"
   },
   "backgroundTracking": {
-    "notificationTitle": "Lua is tracking your walk",
+    "notificationTitle": "Luarly is tracking your walk",
     "notificationBody": "Counting your distance and checking you in at goals while the screen is off."
   },
   "units": {
@@ -1208,5 +1247,192 @@
     "totalToday": "Total today",
     "replayAnimation": "Replay animation",
     "unlockedMilestone": "Unlocked {{item}}!"
+  },
+  "onboarding": {
+    "brandName": "Luarly",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "stepBadge": "STEP {{step}} OF {{total}}",
+    "screen1": {
+      "bubble": "Hi, I'm Lua!",
+      "title": "Meet Lua",
+      "body": "Your pixel buddy who walks with you. Keep moving and Lua stays happy, healthy & looking sharp.",
+      "cta": "Show me how it works"
+    },
+    "screen2": {
+      "title": "Add a goal",
+      "body": "Tap Schedule, then +. Give your goal a name, a time and a place to walk to."
+    },
+    "screen3": {
+      "title": "Walk there with Lua",
+      "body": "When it's time, just head out and walk there. Lua walks the map with you, step for step."
+    },
+    "screen4": {
+      "title": "Earn XP, unlock gear",
+      "body": "Reach your goals or hit 6,000 steps to earn XP and unlock hats, shades, and skins for Lua."
+    },
+    "screen5": {
+      "title": "Keep Lua healthy",
+      "body": "Lua loses health on days you miss your goals and steps. Complete them all to keep Lua strong."
+    },
+    "screen6": {
+      "title": "Dress up Lua",
+      "body": "XP unlocks hats, shades and skins. Open Customize and tap an item to put it on Lua."
+    },
+    "screen7": {
+      "title": "Bring your friends",
+      "body": "Share your friend code, then compete on the leaderboard for goals, distance and work time."
+    },
+    "screen8": {
+      "title": "See your progress",
+      "body": "Tap Stats to look back at the goals you finished each day, plus your weekly steps, distance and work time.",
+      "cta": "Let's go"
+    },
+    "screen9": {
+      "bubble": "Hi, {{name}}!",
+      "defaultName": "friend",
+      "title": "What should Lua call you?",
+      "body": "Friends will see this on the map and leaderboard.",
+      "placeholder": "Your name"
+    },
+    "screen10": {
+      "title": "Let Lua walk with you",
+      "body": "Two permissions, so Lua can follow your steps.",
+      "locationTitle": "Location",
+      "locationBody": "To check you in at goals and track walks, even with your screen off",
+      "motionTitle": "Motion",
+      "motionBody": "To count your steps, even indoors",
+      "allowButton": "Allow access",
+      "replaySaveButton": "Done",
+      "maybeLater": "Maybe later"
+    }
+  },
+  "billing": {
+    "errors": {
+      "purchaseTitle": "Purchase couldn't complete",
+      "pendingTitle": "Payment pending",
+      "network": "Check your internet connection and try again.",
+      "paymentPending": "Your payment is pending confirmation from the store. Your purchase will unlock automatically once it completes.",
+      "productUnavailable": "This item isn't available from the store right now. Please try again later.",
+      "offerUnavailable": "This promotional offer isn't available on this store account right now.",
+      "storeUnavailable": "In-app purchases aren't available on this device or build right now. Please try again from Google Play or the App Store.",
+      "unknown": "Something went wrong with the store. Please try again."
+    },
+    "restore": {
+      "button": "Restore purchases",
+      "restoring": "Restoring…",
+      "successTitle": "Purchases restored",
+      "errorTitle": "Couldn't restore purchases",
+      "noneTitle": "Nothing to restore",
+      "noneMessage": "No previous Luarly+ subscription or costume purchases were found on this store account.",
+      "restoredPlus": "Your Luarly+ subscription is active again.",
+      "restoredCostumes_one": "Restored 1 costume skin to your wardrobe.",
+      "restoredCostumes_other": "Restored {{count}} costume skins to your wardrobe.",
+      "restoredBoth_one": "Restored Luarly+ and 1 costume skin.",
+      "restoredBoth_other": "Restored Luarly+ and {{count}} costume skins."
+    }
+  },
+  "luarlyPlus": {
+    "badge": "Luarly+",
+    "adFreePill": "100% ad-free",
+    "heroTitle": "Unlock the full Luarly experience",
+    "heroSubtitle": "Stay consistent with Rest Mode, Cloud Sync, Streak Freezes, Templates & exclusive flair.",
+    "activeHeroTitle": "You're a Luarly+ member",
+    "activeHeroSubtitle": "Thanks for supporting Luarly and keeping the app 100% ad-free.",
+    "welcomeTitle": "Welcome to Luarly+!",
+    "welcomeMessage": "Your Luarly+ membership is active. Enjoy unlimited goals, Cloud Sync, Rest Mode, and more.",
+    "manageSubscription": "Manage subscription",
+    "signInHint": "Sign in to sync Luarly+ perks & glowing flair across devices",
+    "includedHeader": "Everything in Luarly+",
+    "store": {
+      "google": "Google Play",
+      "apple": "App Store"
+    },
+    "offerBanner": {
+      "promoTitle": "Promo applied · 50% off first month",
+      "winbackTitle": "Special offer · 50% off next month",
+      "halfOffBody": "Pay {{discountPrice}} for your first month, then {{price}}/month. Cancel anytime."
+    },
+    "status": {
+      "active": "Luarly+ subscription active",
+      "trialActive": "7-day free trial active",
+      "monthlyActive": "Luarly+ Monthly active",
+      "annualActive": "Luarly+ Annual active",
+      "renewsOn": "Renews on {{date}}",
+      "expiresOn": "Access ends on {{date}}",
+      "devPreview": "Local dev preview enabled"
+    },
+    "plans": {
+      "annual": "Annual",
+      "monthly": "Monthly",
+      "bestValue": "Best value · Save {{percent}}%",
+      "halfOffBadge": "50% off 1st mo",
+      "perYear": "per year",
+      "perMonth": "per month",
+      "trialSubtitle": "{{days}}-day free trial · {{monthlyEq}}/mo billed yearly",
+      "annualEquivalent": "{{monthlyEq}}/mo billed yearly",
+      "trialMonthlySubtitle": "{{days}}-day free trial · Cancel anytime",
+      "thenMonthly": "First month, then {{price}}/mo",
+      "cancelAnytime": "Billed monthly · Cancel anytime"
+    },
+    "cta": {
+      "startTrial": "Start {{days}}-day free trial",
+      "halfOff": "Get 1st month for {{price}}",
+      "subscribeMonthly": "Subscribe · {{price}}/mo",
+      "subscribeAnnual": "Subscribe · {{price}}/yr"
+    },
+    "promo": {
+      "toggle": "Have a promo code?",
+      "placeholder": "Enter code",
+      "apply": "Apply",
+      "remove": "Remove promo code",
+      "appliedInline": "Code {{code}} applied — first month is {{price}}!",
+      "errorEmpty": "Enter a promo code first.",
+      "errorInvalid": "That promo code isn't valid or has expired.",
+      "redeemPlay": "Redeem a Google Play promo code",
+      "redeemApple": "Redeem an App Store offer code"
+    },
+    "disclosure": {
+      "trialMonthly": "{{days}}-day free trial, then {{price}}/month. Subscription automatically renews unless canceled at least 24 hours before the end of the trial or billing period. Manage or cancel anytime in {{store}} account settings.",
+      "trialAnnual": "{{days}}-day free trial, then {{price}}/year. Subscription automatically renews unless canceled at least 24 hours before the end of the trial or billing period. Manage or cancel anytime in {{store}} account settings.",
+      "discountedMonthly": "{{discountPrice}} for the first month, then {{price}}/month. Subscription automatically renews unless canceled at least 24 hours before the end of the billing period. Manage or cancel anytime in {{store}} account settings.",
+      "recurringMonthly": "Billed at {{price}}/month. Subscription automatically renews unless canceled at least 24 hours before the end of the billing period. Manage or cancel anytime in {{store}} account settings.",
+      "recurringAnnual": "Billed at {{price}}/year. Subscription automatically renews unless canceled at least 24 hours before the end of the billing period. Manage or cancel anytime in {{store}} account settings."
+    },
+    "perks": {
+      "unlimitedGoals": {
+        "title": "Unlimited daily goals & custom types",
+        "body": "Schedule as many goals per day and custom goal categories as you want."
+      },
+      "restMode": {
+        "title": "Rest / Sick Day Mode",
+        "body": "Pause health decay and keep your personal streak safe whenever you need a break."
+      },
+      "sharedStreakFreezes": {
+        "title": "Weekly Shared Streak freezes",
+        "body": "1 freeze per Shared Streak every week — protects both you and your friend."
+      },
+      "cloudSync": {
+        "title": "Cloud Backup & Multi-Device Sync",
+        "body": "Keep your schedule, history, XP, health, and wardrobe backed up across phones."
+      },
+      "templatesAndSteps": {
+        "title": "Schedule Templates & custom step goal",
+        "body": "Apply whole day routines in 1 tap and set a daily step goal from 4,000 to 20,000."
+      },
+      "fullHistory": {
+        "title": "Full Stats & Calendar history",
+        "body": "Browse every past day in your Calendar and Stats beyond the 30-day Free window."
+      },
+      "unlimitedSocial": {
+        "title": "Unlimited Challenges & Shared Streaks",
+        "body": "Run multiple 1-on-1 duels and Shared Streaks with friends simultaneously."
+      },
+      "flairAndCostumes": {
+        "title": "Luarly+ flair & 2 exclusive costumes",
+        "body": "Stand out with a Luarly+ badge, glowing username, and your pick of 2 subscriber costumes."
+      }
+    }
   }
 }

@@ -7,7 +7,7 @@
     "achievements": "自定义"
   },
   "common": {
-    "appName": "Lua",
+    "appName": "Luarly",
     "back": "返回",
     "cancel": "取消",
     "ok": "好",
@@ -322,7 +322,7 @@
       "language": "语言",
       "appSettings": "应用设置",
       "appVersion": "应用版本",
-      "appVersionValue": "Lua v{{version}}",
+      "appVersionValue": "Luarly v{{version}}",
       "aboutUs": "关于我们",
       "helpCenter": "帮助中心",
       "termsConditions": "条款与条件",
@@ -334,6 +334,14 @@
       "friendsSublabel": "查找好友并回复请求",
       "friendsRequests_one": "{{count}} 个新请求",
       "friendsRequests_other": "{{count}} 个新请求"
+    },
+    "luarlyPlus": {
+      "upgradeTitle": "升级到 Luarly+",
+      "upgradeSubtitle": "7 天免费试用 · 无限目标、休息模式、云同步等",
+      "winbackTitle": "欢迎回来 · Luarly+ 首月 5 折",
+      "winbackSubtitle": "下个月仅需 $2.50，之后 $4.99/月",
+      "activeTitle": "Luarly+ 已激活",
+      "activeSubtitle": "管理订阅或恢复购买"
     }
   },
   "aboutUs": {
@@ -508,8 +516,8 @@
     "friendCodeLabel": "好友码",
     "friendCodeHint": "分享给好友,他们就能添加你。如果想让旧好友码失效,可以重置。",
     "shareCode": "分享好友码",
-    "shareCodeMessage": "在 Lua 上加我吧!我的好友码是 {{code}}(@{{username}})。",
-    "shareLinkMessage": "在 Lua 上加我为好友吧! {{link}} (好友码 {{code}})",
+    "shareCodeMessage": "在 Luarly 上加我吧!我的好友码是 {{code}}(@{{username}})。",
+    "shareLinkMessage": "在 Luarly 上加我为好友吧! {{link}} (好友码 {{code}})",
     "resetCodeTitle": "重置好友码?",
     "resetCodeMessage": "你会得到一个新好友码,旧的将无法再使用。",
     "resetCodeButton": "重置好友码",
@@ -517,13 +525,13 @@
     "deleteMessage": "你的账号、用户名、好友码和已同步的数据将被永久删除。这部手机上保存的内容会保留。",
     "deleteButton": "删除账号",
     "deletedTitle": "账号已删除",
-    "deletedMessage": "你的账号及其数据已删除。Lua 在这部手机上仍可正常使用。",
+    "deletedMessage": "你的账号及其数据已删除。Luarly 在这部手机上仍可正常使用。",
     "errors": {
       "createTitle": "无法创建账号",
       "signInTitle": "无法登录",
       "genericTitle": "出了点问题",
-      "notConfigured": "此版本的 Lua 尚未设置账号功能。",
-      "network": "无法连接到 Lua 服务器。请检查网络后重试。",
+      "notConfigured": "此版本的 Luarly 尚未设置账号功能。",
+      "network": "无法连接到 Luarly 服务器。请检查网络后重试。",
       "invalidCredentials": "邮箱或密码错误。",
       "emailTaken": "该邮箱已注册账号。请尝试登录。",
       "usernameTaken": "该用户名已被占用。请换一个试试。",
@@ -534,8 +542,36 @@
       "rateLimited": "尝试次数过多。请等一分钟后再试。",
       "unknown": "出了点问题。请重试。",
       "emptyName": "请输入显示名称。",
-      "missingPassword": "请输入密码。"
-    }
+      "missingPassword": "请输入密码。",
+      "resetTitle": "无法重置密码",
+      "resetLinkExpired": "该重置链接无效或已过期，请重新请求链接。",
+      "samePassword": "请设置与当前密码不同的新密码。",
+      "passwordMismatch": "两次输入的密码不一致。"
+    },
+    "continueWithGoogle": "使用 Google 继续",
+    "orDivider": "或",
+    "forgotLink": "忘记密码？",
+    "forgotTitle": "重置密码",
+    "forgotSubtitle": "输入你的邮箱，我们会发送密码重置链接。",
+    "sendResetButton": "发送重置链接",
+    "backToSignIn": "返回登录",
+    "resetSentTitle": "请查收邮件",
+    "resetSentMessage": "如果 {{email}} 对应已有账号，我们已发送重置密码链接。请在此手机上打开以设置新密码。",
+    "newPasswordTitle": "设置新密码",
+    "newPasswordSubtitle": "为你的账号选择一个安全的密码。",
+    "newPasswordLabel": "新密码",
+    "confirmPasswordLabel": "确认新密码",
+    "confirmPasswordPlaceholder": "再次输入新密码",
+    "updatePasswordButton": "更新密码",
+    "verifyingResetLink": "正在验证链接…",
+    "resetExpiredTitle": "链接已失效",
+    "requestNewLink": "重新获取链接",
+    "passwordUpdatedTitle": "密码已更新",
+    "passwordUpdatedMessage": "你的密码已修改，现已登录。",
+    "pickUsernameTitle": "选择你的用户名",
+    "pickUsernameSubtitle": "决定好友如何找到你。",
+    "saveUsernameButton": "保存并继续",
+    "skipUsername": "暂时跳过"
   },
   "friends": {
     "title": "好友",
@@ -569,10 +605,10 @@
     "requestSent": "请求已发送。{{name}} 接受后你们就是好友了。",
     "theyAsked": "{{name}} 已经向你发送了好友请求。",
     "cameraTitle": "扫描好友的二维码",
-    "cameraMessage": "Lua 需要使用相机扫描好友的二维码,仅在此页面打开时使用。",
+    "cameraMessage": "Luarly 需要使用相机扫描好友的二维码,仅在此页面打开时使用。",
     "allowCamera": "允许使用相机",
-    "scanHint": "将相机对准好友的 Lua 二维码。",
-    "notLuaCode": "这不是 Lua 好友码。",
+    "scanHint": "将相机对准好友的 Luarly 二维码。",
+    "notLuaCode": "这不是 Luarly 好友码。",
     "errors": {
       "unavailable": "你无法向此人发送请求。",
       "limit": "你今天发送的请求太多了。请明天再试。",
@@ -739,7 +775,9 @@
       "using": "使用中",
       "buyTitle": "购买{{name}}皮肤？",
       "cancel": "取消",
-      "buy": "购买 {{price}}"
+      "buy": "购买 {{price}}",
+      "oneTimePurchaseNote": "一次性购买 · 在你的账号上永久解锁。",
+      "restoreNote": "已购服装在免费账号和 Luarly+ 账号上均可恢复。"
     },
     "items": {
       "sneakers": "运动鞋",
@@ -977,20 +1015,20 @@
   "notificationSettings": {
     "title": "通知",
     "allLabel": "允许通知",
-    "allSublabel": "开启或关闭 Lua 的所有通知",
-    "allNote": "Lua 只会发送下方已开启的通知。",
+    "allSublabel": "开启或关闭 Luarly 的所有通知",
+    "allNote": "Luarly 只会发送下方已开启的通知。",
     "allOffNote": "通知已关闭。开启后可以选择要接收哪些通知。",
     "goalsTitle": "目标",
     "checkInsLabel": "目标签到",
     "checkInsSublabel": "当你离开或回到有待打勾目标的地点时",
     "eveningLabel": "晚间提醒",
     "eveningSublabel": "晚上 8 点,如果你到达了目标但还没打勾",
-    "goalsNote": "签到只会在 Lua 关闭或在后台时发送。",
+    "goalsNote": "签到只会在 Luarly 关闭或在后台时发送。",
     "trackingTitle": "追踪",
     "trackingLabel": "息屏时追踪",
-    "trackingSublabel": "在 Lua 关闭时也记录步行距离并发现你到达目标",
+    "trackingSublabel": "在 Luarly 关闭时也记录步行距离并发现你到达目标",
     "trackingOnNote": "运行时,手机会显示“{{notice}}”通知。Android 需要它才能在息屏时追踪。",
-    "trackingOffNote": "距离和到达目标只会在 Lua 打开时记录,也无法发送目标签到。",
+    "trackingOffNote": "距离和到达目标只会在 Luarly 打开时记录,也无法发送目标签到。",
     "socialTitle": "好友与社交",
     "friendRequestsLabel": "好友请求",
     "friendRequestsSublabel": "有人向你发送好友请求时",
@@ -1002,12 +1040,12 @@
     "challengesSublabel": "好友发起或完成挑战时",
     "sharedStreaksLabel": "共同连胜",
     "sharedStreaksSublabel": "共同连胜即将中断时的提醒",
-    "socialNote": "需要已登录的 Lua 账号。",
+    "socialNote": "需要已登录的 Luarly 账号。",
     "coopGoalsLabel": "协作目标与奖励",
     "coopGoalsSublabel": "协作目标邀请与同行 XP 奖励"
   },
   "backgroundTracking": {
-    "notificationTitle": "Lua 正在记录你的步行",
+    "notificationTitle": "Luarly 正在记录你的步行",
     "notificationBody": "屏幕关闭时也会统计步行距离，并在到达目标时完成打卡。"
   },
   "units": {
@@ -1206,5 +1244,132 @@
     "totalToday": "今日总计",
     "replayAnimation": "重播动画",
     "unlockedMilestone": "已解锁{{item}}！"
+  },
+  "billing": {
+    "errors": {
+      "purchaseTitle": "无法完成购买",
+      "pendingTitle": "付款处理中",
+      "network": "请检查网络连接后重试。",
+      "paymentPending": "你的付款正在等待商店确认，完成后将自动解锁购买内容。",
+      "productUnavailable": "该商品目前在商店中不可用，请稍后再试。",
+      "offerUnavailable": "此商店账号目前无法使用该优惠活动。",
+      "storeUnavailable": "当前设备或版本暂不支持应用内购买，请通过 Google Play 或 App Store 重试。",
+      "unknown": "商店发生错误，请重试。"
+    },
+    "restore": {
+      "button": "恢复购买",
+      "restoring": "正在恢复…",
+      "successTitle": "已恢复购买",
+      "errorTitle": "无法恢复购买",
+      "noneTitle": "没有可恢复的记录",
+      "noneMessage": "未在此商店账号上找到之前的 Luarly+ 订阅或服装购买记录。",
+      "restoredPlus": "你的 Luarly+ 订阅已重新激活。",
+      "restoredCostumes_one": "已将 1 套服装恢复到你的衣橱。",
+      "restoredCostumes_other": "已将 {{count}} 套服装恢复到你的衣橱。",
+      "restoredBoth_one": "已恢复 Luarly+ 和 1 套服装。",
+      "restoredBoth_other": "已恢复 Luarly+ 和 {{count}} 套服装。"
+    }
+  },
+  "luarlyPlus": {
+    "badge": "Luarly+",
+    "adFreePill": "100% 无广告",
+    "heroTitle": "解锁完整 Luarly 体验",
+    "heroSubtitle": "通过休息模式、云端同步、连胜冻结、日程模板与专属装扮保持专注。",
+    "activeHeroTitle": "你已是 Luarly+ 会员",
+    "activeHeroSubtitle": "感谢支持 Luarly，让应用始终保持 100% 无广告。",
+    "welcomeTitle": "欢迎加入 Luarly+！",
+    "welcomeMessage": "你的 Luarly+ 会员已激活。尽情享受无限目标、云端同步、休息模式等权益。",
+    "manageSubscription": "管理订阅",
+    "signInHint": "登录账号即可在多台设备间同步 Luarly+ 权益与发光用户名",
+    "includedHeader": "Luarly+ 全部权益",
+    "store": {
+      "google": "Google Play",
+      "apple": "App Store"
+    },
+    "offerBanner": {
+      "promoTitle": "优惠码已生效 · 首月 5 折",
+      "winbackTitle": "限时回归礼遇 · 首月 5 折",
+      "halfOffBody": "首月仅需 {{discountPrice}}，之后 {{price}}/月，随时可取消。"
+    },
+    "status": {
+      "active": "Luarly+ 订阅已激活",
+      "trialActive": "7 天免费试用中",
+      "monthlyActive": "Luarly+ 月度订阅已激活",
+      "annualActive": "Luarly+ 年度订阅已激活",
+      "renewsOn": "将于 {{date}} 自动续订",
+      "expiresOn": "权益将于 {{date}} 到期",
+      "devPreview": "本地开发预览已开启"
+    },
+    "plans": {
+      "annual": "年度",
+      "monthly": "月度",
+      "bestValue": "超值推荐 · 省 {{percent}}%",
+      "halfOffBadge": "首月 5 折",
+      "perYear": "每年",
+      "perMonth": "每月",
+      "trialSubtitle": "{{days}} 天免费试用 · 按年计费约 {{monthlyEq}}/月",
+      "annualEquivalent": "按年计费约 {{monthlyEq}}/月",
+      "trialMonthlySubtitle": "{{days}} 天免费试用 · 随时取消",
+      "thenMonthly": "首月优惠，之后 {{price}}/月",
+      "cancelAnytime": "按月计费 · 随时取消"
+    },
+    "cta": {
+      "startTrial": "开始 {{days}} 天免费试用",
+      "halfOff": "首月 {{price}} 开通",
+      "subscribeMonthly": "订阅 · {{price}}/月",
+      "subscribeAnnual": "订阅 · {{price}}/年"
+    },
+    "promo": {
+      "toggle": "有优惠码？",
+      "placeholder": "输入优惠码",
+      "apply": "使用",
+      "remove": "移除优惠码",
+      "appliedInline": "优惠码 {{code}} 已生效 — 首月仅需 {{price}}！",
+      "errorEmpty": "请先输入优惠码。",
+      "errorInvalid": "该优惠码无效或已过期。",
+      "redeemPlay": "兑换 Google Play 促销代码",
+      "redeemApple": "兑换 App Store 优惠代码"
+    },
+    "disclosure": {
+      "trialMonthly": "{{days}} 天免费试用，之后 {{price}}/月。除非在试用期或计费周期结束前至少 24 小时取消，否则订阅将自动续订。可随时在 {{store}} 账号设置中管理或取消。",
+      "trialAnnual": "{{days}} 天免费试用，之后 {{price}}/年。除非在试用期或计费周期结束前至少 24 小时取消，否则订阅将自动续订。可随时在 {{store}} 账号设置中管理或取消。",
+      "discountedMonthly": "首月 {{discountPrice}}，之后 {{price}}/月。除非在计费周期结束前至少 24 小时取消，否则订阅将自动续订。可随时在 {{store}} 账号设置中管理或取消。",
+      "recurringMonthly": "按 {{price}}/月计费。除非在计费周期结束前至少 24 小时取消，否则订阅将自动续订。可随时在 {{store}} 账号设置中管理或取消。",
+      "recurringAnnual": "按 {{price}}/年计费。除非在计费周期结束前至少 24 小时取消，否则订阅将自动续订。可随时在 {{store}} 账号设置中管理或取消。"
+    },
+    "perks": {
+      "unlimitedGoals": {
+        "title": "无限每日目标与自定义分类",
+        "body": "每天安排任意数量的目标，并创建无限个自定义目标分类。"
+      },
+      "restMode": {
+        "title": "休息 / 病假模式",
+        "body": "需要休息时暂停健康值下降并保留个人连胜记录。"
+      },
+      "sharedStreakFreezes": {
+        "title": "每周共享连胜冻结卡",
+        "body": "每个共享连胜每周享 1 次冻结保护 — 同时守护你和好友。"
+      },
+      "cloudSync": {
+        "title": "云端备份与多设备同步",
+        "body": "在多台手机间同步你的日程、历史记录、XP、健康值与衣橱。"
+      },
+      "templatesAndSteps": {
+        "title": "一键日程模板与自定义步数目标",
+        "body": "一键套用整日日程，并可在 4,000 至 20,000 步间自定义每日目标。"
+      },
+      "fullHistory": {
+        "title": "完整统计与日历历史",
+        "body": "突破免费版 30 天限制，随时回顾所有过往记录。"
+      },
+      "unlimitedSocial": {
+        "title": "无限 1v1 挑战与共享连胜",
+        "body": "与多位好友同时进行多场挑战与共享连胜。"
+      },
+      "flairAndCostumes": {
+        "title": "Luarly+ 专属标识与 2 套限定服装",
+        "body": "拥有 Luarly+ 徽章、发光用户名，并可任选 2 套会员专属服装。"
+      }
+    }
   }
 }

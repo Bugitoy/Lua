@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,12 +14,14 @@ import { APP_VERSION } from "@/constants/appVersion";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { signOut, useAccount } from "@/lib/account";
-import { useIncomingCount } from "@/lib/friends";
 import { useAchievements } from "@/lib/achievementsStore";
 import { showAppAlert } from "@/lib/appAlert";
+import { useBilling } from "@/lib/billing";
+import { useIncomingCount } from "@/lib/friends";
 import { useGameStats } from "@/lib/gameStats";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { useLanguagePreference } from "@/lib/i18n/LanguageProvider";
+import { startOnboardingReplay } from "@/lib/onboarding";
 import { useProfile } from "@/lib/profileStore";
 import { useStatsXp } from "@/lib/xp";
 
@@ -103,6 +106,7 @@ export default function ProfileScreen() {
   const statsXp = useStatsXp();
   const { profile } = useProfile();
   const account = useAccount();
+  const billing = useBilling();
   const signedIn = account.status === "signedIn";
   const incomingRequests = useIncomingCount();
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
@@ -170,6 +174,76 @@ export default function ProfileScreen() {
           distanceMiles={stats.distanceMiles}
           hoursWorked={stats.hoursStudied}
         />
+
+        {/* Luarly+ Membership Entry Card */}
+        <Pressable
+          onPress={() => router.push("/luarly-plus")}
+          accessibilityRole="button"
+          accessibilityLabel={
+            billing.isPlus
+              ? t("profile.luarlyPlus.activeTitle")
+              : t("profile.luarlyPlus.upgradeTitle")
+          }
+          className="mb-4 overflow-hidden rounded-2xl active:opacity-85"
+          style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+        >
+          <LinearGradient
+            colors={billing.isPlus ? ["#ffffff", "#f4fbf7"] : ["#ffffff", "#fdfaf0"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
+              borderWidth: 1,
+              borderColor: billing.isPlus ? "#d1fae5" : "#efe6cc",
+              borderRadius: 16,
+            }}
+          >
+            <View
+              className="size-9 items-center justify-center rounded-xl"
+              style={{ backgroundColor: billing.isPlus ? "#ecfdf5" : "#fbf3d5" }}
+            >
+              <Ionicons
+                name="sparkles-outline"
+                size={19}
+                color={billing.isPlus ? LUA_GREEN : "#b4831d"}
+              />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text
+                className="text-sm text-neutral-900"
+                style={{ fontFamily: Pixelify.semibold }}
+              >
+                {billing.isPlus
+                  ? t("profile.luarlyPlus.activeTitle")
+                  : billing.winbackEligible
+                    ? t("profile.luarlyPlus.winbackTitle")
+                    : t("profile.luarlyPlus.upgradeTitle")}
+              </Text>
+              <Text
+                className="mt-0.5 text-xs text-neutral-500"
+                style={{ fontFamily: Pixelify.regular }}
+                numberOfLines={2}
+              >
+                {billing.isPlus
+                  ? t("profile.luarlyPlus.activeSubtitle")
+                  : billing.winbackEligible
+                    ? t("profile.luarlyPlus.winbackSubtitle")
+                    : t("profile.luarlyPlus.upgradeSubtitle")}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
+          </LinearGradient>
+        </Pressable>
 
         <Text
           className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
@@ -279,6 +353,13 @@ export default function ProfileScreen() {
             icon="help-circle-outline"
             label={t("profile.rows.helpCenter")}
             onPress={() => router.push("/help-center")}
+            tintColor="#64748b"
+          />
+          <View className="mx-4 h-px bg-neutral-100" />
+          <SettingRow
+            icon="sparkles-outline"
+            label={t("profile.rows.replayOnboarding")}
+            onPress={startOnboardingReplay}
             tintColor="#64748b"
           />
           <View className="mx-4 h-px bg-neutral-100" />

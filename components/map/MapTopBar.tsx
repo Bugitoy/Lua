@@ -17,7 +17,13 @@ export const MapTopBar = memo(function MapTopBar({ topInset }: MapTopBarProps) {
       <View className="flex-row items-center justify-between px-6 pb-1 pt-2">
         <Text
           className="pl-5"
-          style={{ fontFamily: Pixelify.bold, fontSize: 24, lineHeight: 28, color: "#14532d" }}
+          style={{
+            fontFamily: Pixelify.bold,
+            fontSize: 20,
+            lineHeight: 24,
+            color: "#14532d",
+            transform: [{ translateY: -4 }],
+          }}
           accessibilityRole="header"
         >
           {t("common.appName")}

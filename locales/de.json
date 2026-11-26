@@ -7,7 +7,7 @@
     "achievements": "Anpassen"
   },
   "common": {
-    "appName": "Lua",
+    "appName": "Luarly",
     "back": "Zurück",
     "cancel": "Abbrechen",
     "ok": "OK",
@@ -324,7 +324,7 @@
       "language": "Sprache",
       "appSettings": "App-Einstellungen",
       "appVersion": "App-Version",
-      "appVersionValue": "Lua v{{version}}",
+      "appVersionValue": "Luarly v{{version}}",
       "aboutUs": "Über uns",
       "helpCenter": "Hilfe-Center",
       "termsConditions": "Allgemeine Geschäftsbedingungen",
@@ -336,6 +336,14 @@
       "friendsSublabel": "Freunde finden und Anfragen beantworten",
       "friendsRequests_one": "{{count}} neue Anfrage",
       "friendsRequests_other": "{{count}} neue Anfragen"
+    },
+    "luarlyPlus": {
+      "upgradeTitle": "Auf Luarly+ upgraden",
+      "upgradeSubtitle": "7 Tage kostenlos testen · Unbegrenzte Ziele, Ruhemodus, Cloud-Sync & mehr",
+      "winbackTitle": "Willkommen zurück · 50 % auf Luarly+",
+      "winbackSubtitle": "Nächster Monat für 2,50 $, danach 4,99 $/Monat",
+      "activeTitle": "Luarly+ aktiv",
+      "activeSubtitle": "Abo verwalten oder Käufe wiederherstellen"
     }
   },
   "aboutUs": {
@@ -510,8 +518,8 @@
     "friendCodeLabel": "Freundescode",
     "friendCodeHint": "Teile ihn, damit Freunde dich hinzufügen können. Setze ihn zurück, wenn der alte Code nicht mehr funktionieren soll.",
     "shareCode": "Freundescode teilen",
-    "shareCodeMessage": "Füg mich bei Lua hinzu! Mein Freundescode ist {{code}} (@{{username}}).",
-    "shareLinkMessage": "Füg mich bei Lua als Freund hinzu! {{link}} (Freundescode {{code}})",
+    "shareCodeMessage": "Füg mich bei Luarly hinzu! Mein Freundescode ist {{code}} (@{{username}}).",
+    "shareLinkMessage": "Füg mich bei Luarly als Freund hinzu! {{link}} (Freundescode {{code}})",
     "resetCodeTitle": "Freundescode zurücksetzen?",
     "resetCodeMessage": "Du bekommst einen neuen Code, und der alte funktioniert nicht mehr.",
     "resetCodeButton": "Code zurücksetzen",
@@ -519,12 +527,12 @@
     "deleteMessage": "Dein Konto, dein Benutzername, dein Freundescode und deine synchronisierten Statistiken werden endgültig gelöscht. Alles auf diesem Handy bleibt erhalten.",
     "deleteButton": "Konto löschen",
     "deletedTitle": "Konto gelöscht",
-    "deletedMessage": "Dein Konto und seine Daten sind gelöscht. Lua funktioniert auf diesem Handy weiter.",
+    "deletedMessage": "Dein Konto und seine Daten sind gelöscht. Luarly funktioniert auf diesem Handy weiter.",
     "errors": {
       "createTitle": "Konto konnte nicht erstellt werden",
       "signInTitle": "Anmeldung fehlgeschlagen",
       "genericTitle": "Etwas ist schiefgelaufen",
-      "notConfigured": "Konten sind in dieser Version von Lua nicht eingerichtet.",
+      "notConfigured": "Konten sind in dieser Version von Luarly nicht eingerichtet.",
       "network": "Luas Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
       "invalidCredentials": "E-Mail oder Passwort ist falsch.",
       "emailTaken": "Mit dieser E-Mail gibt es schon ein Konto. Versuche, dich anzumelden.",
@@ -536,8 +544,36 @@
       "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
       "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "emptyName": "Bitte gib einen Anzeigenamen ein.",
-      "missingPassword": "Gib dein Passwort ein."
-    }
+      "missingPassword": "Gib dein Passwort ein.",
+      "resetTitle": "Zurücksetzen fehlgeschlagen",
+      "resetLinkExpired": "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.",
+      "samePassword": "Wähle ein anderes Passwort als dein bisheriges.",
+      "passwordMismatch": "Die Passwörter stimmen nicht überein."
+    },
+    "continueWithGoogle": "Mit Google fortfahren",
+    "orDivider": "oder",
+    "forgotLink": "Passwort vergessen?",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotSubtitle": "Gib deine E-Mail-Adresse ein und wir senden dir einen Link.",
+    "sendResetButton": "Link senden",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "resetSentTitle": "Prüfe deine E-Mails",
+    "resetSentMessage": "Falls ein Konto für {{email}} existiert, haben wir einen Link zum Zurücksetzen gesendet. Öffne ihn auf diesem Handy.",
+    "newPasswordTitle": "Neues Passwort wählen",
+    "newPasswordSubtitle": "Wähle ein sicheres Passwort für dein Konto.",
+    "newPasswordLabel": "Neues Passwort",
+    "confirmPasswordLabel": "Passwort bestätigen",
+    "confirmPasswordPlaceholder": "Neues Passwort wiederholen",
+    "updatePasswordButton": "Passwort aktualisieren",
+    "verifyingResetLink": "Link wird geprüft…",
+    "resetExpiredTitle": "Link abgelaufen",
+    "requestNewLink": "Neuen Link anfordern",
+    "passwordUpdatedTitle": "Passwort aktualisiert",
+    "passwordUpdatedMessage": "Dein Passwort wurde geändert. Du bist jetzt angemeldet.",
+    "pickUsernameTitle": "Benutzernamen wählen",
+    "pickUsernameSubtitle": "Wähle, wie Freunde dich finden können.",
+    "saveUsernameButton": "Speichern & weiter",
+    "skipUsername": "Erstmal überspringen"
   },
   "friends": {
     "title": "Freunde",
@@ -571,10 +607,10 @@
     "requestSent": "Anfrage gesendet. Ihr seid befreundet, sobald {{name}} annimmt.",
     "theyAsked": "{{name}} hat dir schon eine Anfrage gesendet.",
     "cameraTitle": "Code eines Freundes scannen",
-    "cameraMessage": "Lua braucht die Kamera, um den QR-Code eines Freundes zu scannen. Sie wird nur genutzt, solange dieser Bildschirm offen ist.",
+    "cameraMessage": "Luarly braucht die Kamera, um den QR-Code eines Freundes zu scannen. Sie wird nur genutzt, solange dieser Bildschirm offen ist.",
     "allowCamera": "Kamera erlauben",
-    "scanHint": "Richte die Kamera auf den Lua-QR-Code eines Freundes.",
-    "notLuaCode": "Das ist kein Lua-Freundescode.",
+    "scanHint": "Richte die Kamera auf den Luarly-QR-Code eines Freundes.",
+    "notLuaCode": "Das ist kein Luarly-Freundescode.",
     "errors": {
       "unavailable": "Du kannst dieser Person keine Anfrage senden.",
       "limit": "Du hast heute viele Anfragen gesendet. Versuche es morgen wieder.",
@@ -741,7 +777,9 @@
       "using": "Aktiv",
       "buyTitle": "{{name}}-Skin kaufen?",
       "cancel": "Abbrechen",
-      "buy": "{{price}} kaufen"
+      "buy": "{{price}} kaufen",
+      "oneTimePurchaseNote": "Einmalkauf · Dauerhaft für dein Konto freigeschaltet.",
+      "restoreNote": "Gekaufte Kostüme lassen sich auf Free- und Luarly+-Konten wiederherstellen."
     },
     "items": {
       "sneakers": "Sneaker",
@@ -979,20 +1017,20 @@
   "notificationSettings": {
     "title": "Benachrichtigungen",
     "allLabel": "Benachrichtigungen erlauben",
-    "allSublabel": "Alle Lua-Benachrichtigungen ein- oder ausschalten",
-    "allNote": "Lua sendet nur die, die unten eingeschaltet sind.",
+    "allSublabel": "Alle Luarly-Benachrichtigungen ein- oder ausschalten",
+    "allNote": "Luarly sendet nur die, die unten eingeschaltet sind.",
     "allOffNote": "Benachrichtigungen sind aus. Schalte sie ein, um auszuwählen, welche du bekommst.",
     "goalsTitle": "Ziele",
     "checkInsLabel": "Ziel-Check-ins",
     "checkInsSublabel": "Wenn du einen Ort mit noch abzuhakenden Zielen verlässt oder dorthin zurückkehrst",
     "eveningLabel": "Erinnerung am Abend",
     "eveningSublabel": "Um 20 Uhr, wenn du Ziele erreicht, aber nicht abgehakt hast",
-    "goalsNote": "Check-ins werden nur gesendet, während Lua geschlossen oder im Hintergrund ist.",
+    "goalsNote": "Check-ins werden nur gesendet, während Luarly geschlossen oder im Hintergrund ist.",
     "trackingTitle": "Tracking",
     "trackingLabel": "Bei ausgeschaltetem Bildschirm tracken",
-    "trackingSublabel": "Zählt deinen Weg und bemerkt erreichte Ziele, während Lua geschlossen ist",
+    "trackingSublabel": "Zählt deinen Weg und bemerkt erreichte Ziele, während Luarly geschlossen ist",
     "trackingOnNote": "Solange es läuft, zeigt dein Handy den Hinweis „{{notice}}“. Android braucht ihn, um bei ausgeschaltetem Bildschirm zu tracken.",
-    "trackingOffNote": "Deine Strecke und erreichte Ziele zählen nur, während Lua geöffnet ist, und Ziel-Check-ins können nicht gesendet werden.",
+    "trackingOffNote": "Deine Strecke und erreichte Ziele zählen nur, während Luarly geöffnet ist, und Ziel-Check-ins können nicht gesendet werden.",
     "socialTitle": "Freunde & Soziales",
     "friendRequestsLabel": "Freundschaftsanfragen",
     "friendRequestsSublabel": "Wenn dir jemand eine Freundschaftsanfrage schickt",
@@ -1004,12 +1042,12 @@
     "challengesSublabel": "Wenn dich ein Freund herausfordert oder eine abschließt",
     "sharedStreaksLabel": "Gemeinsame Serien",
     "sharedStreaksSublabel": "Warnungen, wenn eine gemeinsame Serie zu reißen droht",
-    "socialNote": "Erfordert ein angemeldetes Lua-Konto.",
+    "socialNote": "Erfordert ein angemeldetes Luarly-Konto.",
     "coopGoalsLabel": "Koop-Ziele & Boni",
     "coopGoalsSublabel": "Koop-Einladungen und Zusammen-gehen-XP-Boni"
   },
   "backgroundTracking": {
-    "notificationTitle": "Lua verfolgt deinen Weg",
+    "notificationTitle": "Luarly verfolgt deinen Weg",
     "notificationBody": "Zählt deine Strecke und hakt Ziele ab, auch wenn der Bildschirm aus ist."
   },
   "units": {
@@ -1208,5 +1246,132 @@
     "totalToday": "Heute gesamt",
     "replayAnimation": "Animation wiederholen",
     "unlockedMilestone": "{{item}} freigeschaltet!"
+  },
+  "billing": {
+    "errors": {
+      "purchaseTitle": "Kauf konnte nicht abgeschlossen werden",
+      "pendingTitle": "Zahlung ausstehend",
+      "network": "Prüfe deine Internetverbindung und versuche es erneut.",
+      "paymentPending": "Deine Zahlung wartet auf die Bestätigung des Stores. Dein Kauf wird automatisch freigeschaltet, sobald er abgeschlossen ist.",
+      "productUnavailable": "Dieser Artikel ist im Store derzeit nicht verfügbar. Bitte versuche es später erneut.",
+      "offerUnavailable": "Dieses Aktionsangebot ist für dieses Store-Konto derzeit nicht verfügbar.",
+      "storeUnavailable": "In-App-Käufe sind auf diesem Gerät oder in dieser Version derzeit nicht verfügbar. Bitte versuche es über Google Play oder den App Store.",
+      "unknown": "Beim Store ist ein Fehler aufgetreten. Bitte versuche es erneut."
+    },
+    "restore": {
+      "button": "Käufe wiederherstellen",
+      "restoring": "Wird wiederhergestellt…",
+      "successTitle": "Käufe wiederhergestellt",
+      "errorTitle": "Wiederherstellung fehlgeschlagen",
+      "noneTitle": "Nichts zum Wiederherstellen",
+      "noneMessage": "Für dieses Store-Konto wurden keine früheren Luarly+-Abos oder Kostümkäufe gefunden.",
+      "restoredPlus": "Dein Luarly+-Abo ist wieder aktiv.",
+      "restoredCostumes_one": "1 Kostüm-Skin in deiner Garderobe wiederhergestellt.",
+      "restoredCostumes_other": "{{count}} Kostüm-Skins in deiner Garderobe wiederhergestellt.",
+      "restoredBoth_one": "Luarly+ und 1 Kostüm-Skin wiederhergestellt.",
+      "restoredBoth_other": "Luarly+ und {{count}} Kostüm-Skins wiederhergestellt."
+    }
+  },
+  "luarlyPlus": {
+    "badge": "Luarly+",
+    "adFreePill": "100 % werbefrei",
+    "heroTitle": "Hol dir das volle Luarly-Erlebnis",
+    "heroSubtitle": "Bleib dran mit Ruhemodus, Cloud-Sync, Serien-Schutz, Vorlagen & exklusivem Flair.",
+    "activeHeroTitle": "Du bist Luarly+-Mitglied",
+    "activeHeroSubtitle": "Danke, dass du Luarly unterstützt und die App 100 % werbefrei hältst.",
+    "welcomeTitle": "Willkommen bei Luarly+!",
+    "welcomeMessage": "Deine Luarly+-Mitgliedschaft ist aktiv. Viel Spaß mit unbegrenzten Zielen, Cloud-Sync, Ruhemodus und mehr.",
+    "manageSubscription": "Abo verwalten",
+    "signInHint": "Melde dich an, um Luarly+-Vorteile & Leucht-Namen geräteübergreifend zu nutzen",
+    "includedHeader": "Alles in Luarly+",
+    "store": {
+      "google": "Google Play",
+      "apple": "App Store"
+    },
+    "offerBanner": {
+      "promoTitle": "Code aktiviert · 50 % auf den 1. Monat",
+      "winbackTitle": "Sonderangebot · 50 % auf den nächsten Monat",
+      "halfOffBody": "Zahle {{discountPrice}} im ersten Monat, danach {{price}}/Monat. Jederzeit kündbar."
+    },
+    "status": {
+      "active": "Luarly+-Abo aktiv",
+      "trialActive": "7-tägige Testphase aktiv",
+      "monthlyActive": "Luarly+ Monatlich aktiv",
+      "annualActive": "Luarly+ Jährlich aktiv",
+      "renewsOn": "Verlängert sich am {{date}}",
+      "expiresOn": "Zugang endet am {{date}}",
+      "devPreview": "Lokale Entwickler-Vorschau aktiv"
+    },
+    "plans": {
+      "annual": "Jährlich",
+      "monthly": "Monatlich",
+      "bestValue": "Bester Wert · {{percent}} % sparen",
+      "halfOffBadge": "50 % im 1. Mon.",
+      "perYear": "pro Jahr",
+      "perMonth": "pro Monat",
+      "trialSubtitle": "{{days}} Tage gratis · {{monthlyEq}}/Mon., jährlich abgerechnet",
+      "annualEquivalent": "{{monthlyEq}}/Mon., jährlich abgerechnet",
+      "trialMonthlySubtitle": "{{days}} Tage gratis · Jederzeit kündbar",
+      "thenMonthly": "Erster Monat, danach {{price}}/Mon.",
+      "cancelAnytime": "Monatlich abgerechnet · Jederzeit kündbar"
+    },
+    "cta": {
+      "startTrial": "{{days}} Tage kostenlos testen",
+      "halfOff": "1. Monat für {{price}} sichern",
+      "subscribeMonthly": "Abonnieren · {{price}}/Mon.",
+      "subscribeAnnual": "Abonnieren · {{price}}/Jahr"
+    },
+    "promo": {
+      "toggle": "Hast du einen Aktionscode?",
+      "placeholder": "Code eingeben",
+      "apply": "Anwenden",
+      "remove": "Aktionscode entfernen",
+      "appliedInline": "Code {{code}} angewendet — erster Monat für {{price}}!",
+      "errorEmpty": "Bitte gib zuerst einen Code ein.",
+      "errorInvalid": "Dieser Aktionscode ist ungültig oder abgelaufen.",
+      "redeemPlay": "Google Play-Aktionscode einlösen",
+      "redeemApple": "App Store-Angebotscode einlösen"
+    },
+    "disclosure": {
+      "trialMonthly": "{{days}} Tage kostenlos testen, danach {{price}}/Monat. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf der Testphase oder des Abrechnungszeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den {{store}}-Kontoeinstellungen.",
+      "trialAnnual": "{{days}} Tage kostenlos testen, danach {{price}}/Jahr. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf der Testphase oder des Abrechnungszeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den {{store}}-Kontoeinstellungen.",
+      "discountedMonthly": "{{discountPrice}} für den ersten Monat, danach {{price}}/Monat. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den {{store}}-Kontoeinstellungen.",
+      "recurringMonthly": "Abrechnung zu {{price}}/Monat. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den {{store}}-Kontoeinstellungen.",
+      "recurringAnnual": "Abrechnung zu {{price}}/Jahr. Das Abo verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf des Zeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den {{store}}-Kontoeinstellungen."
+    },
+    "perks": {
+      "unlimitedGoals": {
+        "title": "Unbegrenzte Tagesziele & eigene Typen",
+        "body": "Plane beliebig viele Ziele pro Tag und erstelle unbegrenzt eigene Kategorien."
+      },
+      "restMode": {
+        "title": "Ruhe- / Krankheitstag-Modus",
+        "body": "Pausiere den Gesundheitsverlust und schütze deine persönliche Serie, wenn du eine Pause brauchst."
+      },
+      "sharedStreakFreezes": {
+        "title": "Wöchentlicher Schutz für gemeinsame Serien",
+        "body": "1 Schutz pro gemeinsamer Serie jede Woche — schützt dich und deinen Freund."
+      },
+      "cloudSync": {
+        "title": "Cloud-Backup & Geräte-Sync",
+        "body": "Halte Zeitplan, Verlauf, XP, Gesundheit und Garderobe auf allen Geräten synchron."
+      },
+      "templatesAndSteps": {
+        "title": "Zeitplan-Vorlagen & eigenes Schrittziel",
+        "body": "Wende ganze Tagesroutinen mit 1 Tipp an und wähle 4.000–20.000 Schritte pro Tag."
+      },
+      "fullHistory": {
+        "title": "Voller Statistik- & Kalenderverlauf",
+        "body": "Sieh dir alle vergangenen Tage über das 30-Tage-Limit hinaus an."
+      },
+      "unlimitedSocial": {
+        "title": "Unbegrenzte Challenges & gemeinsame Serien",
+        "body": "Starte mehrere 1-gegen-1-Duelle und gemeinsame Serien gleichzeitig."
+      },
+      "flairAndCostumes": {
+        "title": "Luarly+-Flair & 2 exklusive Kostüme",
+        "body": "Hebe dich mit Luarly+-Badge, leuchtendem Nutzernamen und 2 exklusiven Abo-Kostümen ab."
+      }
+    }
   }
 }

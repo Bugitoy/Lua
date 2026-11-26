@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { SkImage } from "@shopify/react-native-skia";
+import * as Haptics from "expo-haptics";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
   Dimensions,
   type LayoutChangeEvent,
   Modal,
@@ -24,8 +26,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SpriteStill } from "@/components/achievements/SpriteCell";
 import { ACH, CARD_STYLE } from "@/components/achievements/theme";
+import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { COSTUME_CELLS, COSTUMES, type CostumeId } from "@/constants/luaSprites";
+import { showAppNotice } from "@/lib/appAlert";
+import {
+  purchaseCostume,
+  refreshBillingCatalog,
+  restorePurchases,
+  useBilling,
+  type BillingErrorCode,
+} from "@/lib/billing";
 
 const COLUMNS = 3;
 const GAP = 10;
@@ -42,7 +53,8 @@ type CostumeShopSheetProps = {
   ownedCostumes: CostumeId[];
   using: CostumeId | null;
   onClose: () => void;
-  onBuy: (id: CostumeId) => void;
+  /** Called after a verified store purchase succeeds and unlocks the costume. */
+  onPurchased: (id: CostumeId) => void;
   onUse: (id: CostumeId) => void;
 };
 
@@ -73,21 +85,54 @@ export const CostumeShopSheet = memo(function CostumeShopSheet(props: CostumeSho
   return <CostumeShopContent key={sessionId} {...props} onExited={handleExited} />;
 });
 
+function billingErrorMessageKey(error: BillingErrorCode): string {
+  switch (error) {
+    case "network":
+      return "billing.errors.network";
+    case "paymentPending":
+      return "billing.errors.paymentPending";
+    case "productUnavailable":
+    case "offerUnavailable":
+      return "billing.errors.productUnavailable";
+    case "unconfigured":
+    case "unavailable":
+      return "billing.errors.storeUnavailable";
+    default:
+      return "billing.errors.unknown";
+  }
+}
+
 function CostumeShopContent({
   visible,
   costumeStills,
   ownedCostumes,
   using,
   onClose,
-  onBuy,
+  onPurchased,
   onUse,
   onExited,
 }: CostumeShopSheetProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
+  const billing = useBilling();
   const [confirm, setConfirm] = useState<CostumeId | null>(null);
-  const owned = useMemo(() => new Set(ownedCostumes), [ownedCostumes]);
+  const [purchasing, setPurchasing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const busy = purchasing || restoring;
+
+  const owned = useMemo(
+    () => new Set<CostumeId>([...ownedCostumes, ...billing.ownedCostumes]),
+    [ownedCostumes, billing.ownedCostumes],
+  );
+
+  // Refresh store prices if the sheet opens before catalog products have loaded.
+  useEffect(() => {
+    if (!visible) return;
+    if (billing.configured && Object.keys(billing.costumeProducts).length === 0) {
+      void refreshBillingCatalog();
+    }
+  }, [visible, billing.configured, billing.costumeProducts]);
 
   const fallbackTravel = Math.round(Dimensions.get("window").height * 0.8);
   const sheetHeightRef = useRef(0);
@@ -159,8 +204,103 @@ function CostumeShopContent({
   }));
 
   const close = useCallback(() => {
+    if (busy) return;
     onClose();
-  }, [onClose]);
+  }, [busy, onClose]);
+
+  const priceFor = useCallback(
+    (id: CostumeId): string => {
+      const storePrice = billing.costumeProducts[id]?.priceString;
+      if (storePrice) return storePrice;
+      if (billing.configured && billing.loadingCatalog) return "…";
+      return COSTUMES.find((c) => c.id === id)?.fallbackPrice ?? "";
+    },
+    [billing.costumeProducts, billing.configured, billing.loadingCatalog],
+  );
+
+  const handleConfirmPurchase = useCallback(async () => {
+    if (!confirm || busy) return;
+    const id = confirm;
+    setPurchasing(true);
+    try {
+      const result = await purchaseCostume(id);
+      if (result.ok) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setConfirm(null);
+        onPurchased(id);
+        return;
+      }
+      if (result.cancelled) {
+        return;
+      }
+      showAppNotice(
+        {
+          icon: result.error === "paymentPending" ? "time-outline" : "alert-circle-outline",
+          tone: result.error === "paymentPending" ? "primary" : "danger",
+          title: t(
+            result.error === "paymentPending"
+              ? "billing.errors.pendingTitle"
+              : "billing.errors.purchaseTitle",
+          ),
+          message: t(billingErrorMessageKey(result.error)),
+        },
+        t("common.ok"),
+      );
+    } finally {
+      setPurchasing(false);
+    }
+  }, [busy, confirm, onPurchased, t]);
+
+  const handleRestore = useCallback(async () => {
+    if (busy) return;
+    setRestoring(true);
+    try {
+      const result = await restorePurchases();
+      if (!result.ok) {
+        showAppNotice(
+          {
+            icon: "alert-circle-outline",
+            tone: "danger",
+            title: t("billing.restore.errorTitle"),
+            message: t(billingErrorMessageKey(result.error)),
+          },
+          t("common.ok"),
+        );
+        return;
+      }
+      if (result.foundAny) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        const costumeCount = result.ownedCostumes.length;
+        const message =
+          costumeCount > 0 && result.isPlus
+            ? t("billing.restore.restoredBoth", { count: costumeCount })
+            : costumeCount > 0
+              ? t("billing.restore.restoredCostumes", { count: costumeCount })
+              : t("billing.restore.restoredPlus");
+        showAppNotice(
+          {
+            icon: "checkmark-circle-outline",
+            tone: "primary",
+            title: t("billing.restore.successTitle"),
+            message,
+          },
+          t("common.ok"),
+        );
+      } else {
+        showAppNotice(
+          {
+            icon: "information-circle-outline",
+            tone: "primary",
+            title: t("billing.restore.noneTitle"),
+            message: t("billing.restore.noneMessage"),
+          },
+          t("common.ok"),
+        );
+      }
+    } finally {
+      setRestoring(false);
+    }
+  }, [busy, t]);
 
   return (
     <Modal visible animationType="none" transparent statusBarTranslucent onRequestClose={close}>
@@ -189,7 +329,13 @@ function CostumeShopContent({
               <Text className="text-xl" style={{ fontFamily: Pixelify.bold, color: ACH.text }}>
                 {t("achievements.shop.title")}
               </Text>
-              <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("achievements.a11y.closeShop")}>
+              <Pressable
+                onPress={close}
+                disabled={busy}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t("achievements.a11y.closeShop")}
+              >
                 <Ionicons name="close" size={22} color={ACH.textSecondary} />
               </Pressable>
             </View>
@@ -198,12 +344,14 @@ function CostumeShopContent({
           {confirm ? (
             <ConfirmStep
               id={confirm}
+              price={priceFor(confirm)}
               costumeStills={costumeStills}
-              onCancel={() => setConfirm(null)}
+              purchasing={purchasing}
+              onCancel={() => {
+                if (!purchasing) setConfirm(null);
+              }}
               onBuy={() => {
-                const id = confirm;
-                setConfirm(null);
-                onBuy(id);
+                void handleConfirmPurchase();
               }}
             />
           ) : (
@@ -212,12 +360,46 @@ function CostumeShopContent({
                 costumeStills={costumeStills}
                 owned={owned}
                 using={using}
+                priceFor={priceFor}
+                disabled={busy}
                 onBuy={(id) => setConfirm(id)}
                 onUse={onUse}
               />
+
+              <View className="mt-2 items-center pb-2 pt-1">
+                <Pressable
+                  onPress={() => {
+                    void handleRestore();
+                  }}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("billing.restore.button")}
+                  className="flex-row items-center gap-1.5 rounded-xl px-4 py-2 active:opacity-70"
+                  style={{ backgroundColor: ACH.card }}
+                >
+                  {restoring ? (
+                    <ActivityIndicator size="small" color={ACH.green} />
+                  ) : (
+                    <Ionicons name="refresh-outline" size={15} color={ACH.textSecondary} />
+                  )}
+                  <Text
+                    className="text-xs"
+                    style={{ fontFamily: Pixelify.semibold, color: ACH.textSecondary }}
+                  >
+                    {restoring ? t("billing.restore.restoring") : t("billing.restore.button")}
+                  </Text>
+                </Pressable>
+                <Text
+                  className="mt-1.5 text-center text-[11px]"
+                  style={{ fontFamily: Pixelify.regular, color: ACH.textSecondary }}
+                >
+                  {t("achievements.shop.restoreNote")}
+                </Text>
+              </View>
             </ScrollView>
           )}
         </Animated.View>
+        <AppAlertHost />
       </View>
     </Modal>
   );
@@ -227,12 +409,16 @@ function ShopGrid({
   costumeStills,
   owned,
   using,
+  priceFor,
+  disabled,
   onBuy,
   onUse,
 }: {
   costumeStills: SkImage | null;
   owned: Set<CostumeId>;
   using: CostumeId | null;
+  priceFor: (id: CostumeId) => string;
+  disabled: boolean;
   onBuy: (id: CostumeId) => void;
   onUse: (id: CostumeId) => void;
 }) {
@@ -264,7 +450,7 @@ function ShopGrid({
             ? t("achievements.shop.using")
             : isOwned
               ? t("achievements.shop.use")
-              : costume.price;
+              : priceFor(costume.id);
 
           return (
             <View
@@ -287,7 +473,7 @@ function ShopGrid({
               </Text>
               <Pressable
                 onPress={() => (isOwned ? onUse(costume.id) : onBuy(costume.id))}
-                disabled={isUsing}
+                disabled={isUsing || disabled}
                 accessibilityRole="button"
                 accessibilityLabel={
                   isUsing
@@ -321,17 +507,20 @@ function ShopGrid({
 
 function ConfirmStep({
   id,
+  price,
   costumeStills,
+  purchasing,
   onCancel,
   onBuy,
 }: {
   id: CostumeId;
+  price: string;
   costumeStills: SkImage | null;
+  purchasing: boolean;
   onCancel: () => void;
   onBuy: () => void;
 }) {
   const { t } = useTranslation();
-  const costume = COSTUMES.find((c) => c.id === id)!;
   const name = t(`achievements.costumes.${id}`);
 
   return (
@@ -342,25 +531,39 @@ function ConfirmStep({
       >
         <SpriteStill image={costumeStills} cell={COSTUME_CELLS[id]} size={140} />
       </View>
-      <Text className="mb-6 text-center text-lg" style={{ fontFamily: Pixelify.bold, color: ACH.text }}>
+      <Text className="mb-1.5 text-center text-lg" style={{ fontFamily: Pixelify.bold, color: ACH.text }}>
         {t("achievements.shop.buyTitle", { name })}
+      </Text>
+      <Text
+        className="mb-6 text-center text-xs"
+        style={{ fontFamily: Pixelify.regular, color: ACH.textSecondary }}
+      >
+        {t("achievements.shop.oneTimePurchaseNote")}
       </Text>
       <View className="w-full flex-row gap-3">
         <Pressable
           onPress={onCancel}
-          className="flex-1 items-center rounded-xl py-3 active:opacity-80"
-          style={{ backgroundColor: ACH.card }}
+          disabled={purchasing}
+          className="flex-1 items-center justify-center rounded-xl py-3 active:opacity-80"
+          style={{ backgroundColor: ACH.card, opacity: purchasing ? 0.5 : 1 }}
         >
-          <Text style={{ fontFamily: Pixelify.bold, color: ACH.text }}>{t("achievements.shop.cancel")}</Text>
+          <Text style={{ fontFamily: Pixelify.bold, color: ACH.text }}>
+            {t("achievements.shop.cancel")}
+          </Text>
         </Pressable>
         <Pressable
           onPress={onBuy}
-          className="flex-1 items-center rounded-xl py-3 active:opacity-80"
-          style={{ backgroundColor: ACH.green }}
+          disabled={purchasing}
+          className="flex-1 flex-row items-center justify-center gap-2 rounded-xl py-3 active:opacity-80"
+          style={{ backgroundColor: ACH.green, opacity: purchasing ? 0.85 : 1 }}
         >
-          <Text style={{ fontFamily: Pixelify.bold, color: "#ffffff" }}>
-            {t("achievements.shop.buy", { price: costume.price })}
-          </Text>
+          {purchasing ? (
+            <ActivityIndicator size="small" color="#ffffff" />
+          ) : (
+            <Text style={{ fontFamily: Pixelify.bold, color: "#ffffff" }}>
+              {t("achievements.shop.buy", { price })}
+            </Text>
+          )}
         </Pressable>
       </View>
     </View>

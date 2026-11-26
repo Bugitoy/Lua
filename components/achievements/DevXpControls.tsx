@@ -1,9 +1,11 @@
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { ACH } from "@/components/achievements/theme";
 import { XP_STOPS } from "@/components/achievements/unlockRoute";
 import { Pixelify } from "@/constants/fonts";
 import { resetLook, setDevXpBonus } from "@/lib/achievementsStore";
+import { setDevPreviewPlus, useBilling } from "@/lib/billing";
 
 type DevXpControlsProps = {
   /** XP from game stats, before the dev bonus. */
@@ -11,8 +13,9 @@ type DevXpControlsProps = {
   devXpBonus: number;
 };
 
-/** The prototype's demo buttons, for trying unlocks without playing lessons. */
+/** The prototype's demo buttons, for trying unlocks & Lua+ states locally. */
 export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
+  const billing = useBilling();
   const xp = statsXp + devXpBonus;
   const maxXp = XP_STOPS[XP_STOPS.length - 1];
   const secondary = [
@@ -33,7 +36,7 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
         className="text-center text-[11px]"
         style={{ fontFamily: Pixelify.medium, color: ACH.textSecondary, letterSpacing: 0.3 }}
       >
-        Dev only: simulate earning XP
+        Dev only: simulate XP & Luarly+ billing
       </Text>
       <Pressable
         onPress={() => setDevXpBonus(devXpBonus + 150)}
@@ -60,6 +63,36 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
             </Text>
           </Pressable>
         ))}
+      </View>
+      <View className="flex-row gap-2">
+        <Pressable
+          onPress={() => setDevPreviewPlus(billing.isPlus ? false : true)}
+          className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
+          style={{
+            height: 38,
+            backgroundColor: billing.isPlus ? ACH.greenTile : ACH.card,
+            borderColor: billing.isPlus ? ACH.green : ACH.border,
+          }}
+        >
+          <Text
+            className="text-xs"
+            style={{
+              fontFamily: Pixelify.semibold,
+              color: billing.isPlus ? ACH.green : ACH.text,
+            }}
+          >
+            {billing.isPlus ? "Luarly+: ON (dev)" : "Luarly+: OFF (dev)"}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push({ pathname: "/luarly-plus", params: { offer: "winback" } })}
+          className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
+          style={{ height: 38, backgroundColor: ACH.card, borderColor: ACH.border }}
+        >
+          <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: ACH.text }}>
+            Preview Win-Back
+          </Text>
+        </Pressable>
       </View>
     </View>
   );

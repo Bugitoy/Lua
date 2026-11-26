@@ -68,6 +68,12 @@ const sentryPlugins =
       ]
     : [];
 
+// Optional iOS reversed client ID URL scheme for native Google Sign-In on iOS.
+const googleIosUrlScheme = (process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME ?? "").trim();
+const googleSignInPlugins = googleIosUrlScheme
+  ? [["@react-native-google-signin/google-signin", { iosUrlScheme: googleIosUrlScheme }]]
+  : [];
+
 /** @type {import('expo/config').ExpoConfig} */
 module.exports = {
   expo: {
@@ -86,6 +92,11 @@ module.exports = {
         },
       },
     },
-    plugins: [...appJson.expo.plugins, "./plugins/withAndroidReleaseConfig", ...sentryPlugins],
+    plugins: [
+      ...appJson.expo.plugins,
+      "./plugins/withAndroidReleaseConfig",
+      ...sentryPlugins,
+      ...googleSignInPlugins,
+    ],
   },
 };

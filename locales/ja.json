@@ -7,7 +7,7 @@
     "achievements": "カスタム"
   },
   "common": {
-    "appName": "Lua",
+    "appName": "Luarly",
     "back": "戻る",
     "cancel": "キャンセル",
     "ok": "OK",
@@ -322,7 +322,7 @@
       "language": "言語",
       "appSettings": "アプリ設定",
       "appVersion": "アプリバージョン",
-      "appVersionValue": "Lua v{{version}}",
+      "appVersionValue": "Luarly v{{version}}",
       "aboutUs": "私たちについて",
       "helpCenter": "ヘルプセンター",
       "termsConditions": "利用規約",
@@ -334,6 +334,14 @@
       "friendsSublabel": "フレンドを探してリクエストに応える",
       "friendsRequests_one": "新しいリクエスト{{count}}件",
       "friendsRequests_other": "新しいリクエスト{{count}}件"
+    },
+    "luarlyPlus": {
+      "upgradeTitle": "Luarly+にアップグレード",
+      "upgradeSubtitle": "7日間無料 · 目標無制限、休息モード、クラウド同期など",
+      "winbackTitle": "おかえりなさい · Luarly+が50%オフ",
+      "winbackSubtitle": "次の1か月が$2.50、以降は月額$4.99",
+      "activeTitle": "Luarly+ 有効",
+      "activeSubtitle": "サブスクリプションの管理または購入の復元"
     }
   },
   "aboutUs": {
@@ -508,8 +516,8 @@
     "friendCodeLabel": "フレンドコード",
     "friendCodeHint": "共有するとフレンドに追加してもらえます。古いコードを使えなくしたいときはリセットしてください。",
     "shareCode": "フレンドコードを共有",
-    "shareCodeMessage": "Luaでフレンドになろう!フレンドコードは {{code}} です(@{{username}})。",
-    "shareLinkMessage": "Luaでフレンドになろう! {{link}} (フレンドコード {{code}})",
+    "shareCodeMessage": "Luarlyでフレンドになろう!フレンドコードは {{code}} です(@{{username}})。",
+    "shareLinkMessage": "Luarlyでフレンドになろう! {{link}} (フレンドコード {{code}})",
     "resetCodeTitle": "フレンドコードをリセットしますか?",
     "resetCodeMessage": "新しいコードが発行され、古いコードは使えなくなります。",
     "resetCodeButton": "コードをリセット",
@@ -517,13 +525,13 @@
     "deleteMessage": "アカウント、ユーザー名、フレンドコード、同期された記録が完全に削除されます。このスマホに保存されたデータはそのまま残ります。",
     "deleteButton": "アカウントを削除",
     "deletedTitle": "アカウントを削除しました",
-    "deletedMessage": "アカウントとそのデータは削除されました。このスマホでは引き続きLuaを使えます。",
+    "deletedMessage": "アカウントとそのデータは削除されました。このスマホでは引き続きLuarlyを使えます。",
     "errors": {
       "createTitle": "アカウントを作成できませんでした",
       "signInTitle": "サインインできませんでした",
       "genericTitle": "問題が発生しました",
-      "notConfigured": "このバージョンのLuaではアカウントが設定されていません。",
-      "network": "Luaのサーバーに接続できませんでした。接続を確認してもう一度お試しください。",
+      "notConfigured": "このバージョンのLuarlyではアカウントが設定されていません。",
+      "network": "Luarlyのサーバーに接続できませんでした。接続を確認してもう一度お試しください。",
       "invalidCredentials": "メールアドレスまたはパスワードが違います。",
       "emailTaken": "このメールアドレスのアカウントはすでにあります。サインインしてみてください。",
       "usernameTaken": "このユーザー名はすでに使われています。別の名前をお試しください。",
@@ -534,8 +542,36 @@
       "rateLimited": "試行回数が多すぎます。1分待ってからもう一度お試しください。",
       "unknown": "問題が発生しました。もう一度お試しください。",
       "emptyName": "表示名を入力してください。",
-      "missingPassword": "パスワードを入力してください。"
-    }
+      "missingPassword": "パスワードを入力してください。",
+      "resetTitle": "パスワードをリセットできませんでした",
+      "resetLinkExpired": "このリンクは無効か期限切れです。新しいリンクをリクエストしてください。",
+      "samePassword": "現在とは異なるパスワードを設定してください。",
+      "passwordMismatch": "パスワードが一致しません。"
+    },
+    "continueWithGoogle": "Googleで続ける",
+    "orDivider": "または",
+    "forgotLink": "パスワードをお忘れですか？",
+    "forgotTitle": "パスワードをリセット",
+    "forgotSubtitle": "メールアドレスを入力するとリセット用リンクを送信します。",
+    "sendResetButton": "リセットリンクを送信",
+    "backToSignIn": "ログインに戻る",
+    "resetSentTitle": "メールを確認してください",
+    "resetSentMessage": "{{email}} のアカウントが存在する場合、パスワード再設定用のリンクを送信しました。この端末で開いてください。",
+    "newPasswordTitle": "新しいパスワードを設定",
+    "newPasswordSubtitle": "安全なパスワードを選んでください。",
+    "newPasswordLabel": "新しいパスワード",
+    "confirmPasswordLabel": "新しいパスワード（確認）",
+    "confirmPasswordPlaceholder": "新しいパスワードを再入力",
+    "updatePasswordButton": "パスワードを更新",
+    "verifyingResetLink": "リンクを確認中…",
+    "resetExpiredTitle": "リンクの有効期限切れ",
+    "requestNewLink": "新しいリンクを送信",
+    "passwordUpdatedTitle": "パスワードを更新しました",
+    "passwordUpdatedMessage": "パスワードが変更されました。ログイン済みです。",
+    "pickUsernameTitle": "ユーザー名を選択",
+    "pickUsernameSubtitle": "フレンドに見つけてもらう名前を決めましょう。",
+    "saveUsernameButton": "保存して続ける",
+    "skipUsername": "今はスキップ"
   },
   "friends": {
     "title": "フレンド",
@@ -571,8 +607,8 @@
     "cameraTitle": "フレンドのコードを読み取る",
     "cameraMessage": "フレンドのQRコードを読み取るためにカメラを使います。この画面を開いている間だけ使用します。",
     "allowCamera": "カメラを許可",
-    "scanHint": "フレンドのLua QRコードにカメラを向けてください。",
-    "notLuaCode": "これはLuaのフレンドコードではありません。",
+    "scanHint": "フレンドのLuarly QRコードにカメラを向けてください。",
+    "notLuaCode": "これはLuarlyのフレンドコードではありません。",
     "errors": {
       "unavailable": "この人にはリクエストを送れません。",
       "limit": "今日はたくさんリクエストを送りました。明日もう一度お試しください。",
@@ -739,7 +775,9 @@
       "using": "使用中",
       "buyTitle": "{{name}}スキンを買いますか？",
       "cancel": "キャンセル",
-      "buy": "{{price}} で買う"
+      "buy": "{{price}} で買う",
+      "oneTimePurchaseNote": "買い切り購入 · アカウントに永久にアンロックされます。",
+      "restoreNote": "購入済みコスチュームは無料・Luarly+アカウントの両方で復元できます。"
     },
     "items": {
       "sneakers": "スニーカー",
@@ -977,20 +1015,20 @@
   "notificationSettings": {
     "title": "通知",
     "allLabel": "通知を許可",
-    "allSublabel": "Luaのすべての通知をオン/オフ",
-    "allNote": "Luaは下でオンにした通知だけを送ります。",
+    "allSublabel": "Luarlyのすべての通知をオン/オフ",
+    "allNote": "Luarlyは下でオンにした通知だけを送ります。",
     "allOffNote": "通知はオフです。オンにすると受け取る通知を選べます。",
     "goalsTitle": "目標",
     "checkInsLabel": "目標のチェックイン",
     "checkInsSublabel": "チェックしていない目標がある場所を離れたり戻ったりしたとき",
     "eveningLabel": "夜のリマインダー",
     "eveningSublabel": "午後8時に、到着した目標をチェックしていない場合",
-    "goalsNote": "チェックインはLuaを閉じているときやバックグラウンドのときだけ送られます。",
+    "goalsNote": "チェックインはLuarlyを閉じているときやバックグラウンドのときだけ送られます。",
     "trackingTitle": "トラッキング",
     "trackingLabel": "画面オフでもトラッキング",
-    "trackingSublabel": "Luaを閉じていても歩いた距離を数え、目標への到着を検知します",
+    "trackingSublabel": "Luarlyを閉じていても歩いた距離を数え、目標への到着を検知します",
     "trackingOnNote": "動作中は「{{notice}}」という通知が表示されます。Androidで画面オフ時にトラッキングするために必要です。",
-    "trackingOffNote": "距離と目標への到着はLuaを開いている間だけ記録され、目標のチェックインは送られません。",
+    "trackingOffNote": "距離と目標への到着はLuarlyを開いている間だけ記録され、目標のチェックインは送られません。",
     "socialTitle": "フレンド・ソーシャル",
     "friendRequestsLabel": "フレンド申請",
     "friendRequestsSublabel": "誰かからフレンド申請が届いたとき",
@@ -1002,12 +1040,12 @@
     "challengesSublabel": "フレンドからチャレンジが届いたときや完了したとき",
     "sharedStreaksLabel": "共有ストリーク",
     "sharedStreaksSublabel": "共有ストリークが途切れそうなときの通知",
-    "socialNote": "サインイン済みのLuaアカウントが必要です。",
+    "socialNote": "サインイン済みのLuarlyアカウントが必要です。",
     "coopGoalsLabel": "協力目標・ボーナス",
     "coopGoalsSublabel": "協力目標の招待や一緒に歩いたXPボーナス"
   },
   "backgroundTracking": {
-    "notificationTitle": "Lua が歩行を記録中",
+    "notificationTitle": "Luarly が歩行を記録中",
     "notificationBody": "画面がオフでも歩いた距離を記録し、目標に着いたら達成にします。"
   },
   "units": {
@@ -1206,5 +1244,132 @@
     "totalToday": "今日の合計",
     "replayAnimation": "アニメーションを再生",
     "unlockedMilestone": "{{item}}をアンロック！"
+  },
+  "billing": {
+    "errors": {
+      "purchaseTitle": "購入を完了できませんでした",
+      "pendingTitle": "お支払い保留中",
+      "network": "インターネット接続を確認して、もう一度お試しください。",
+      "paymentPending": "ストアでのお支払い確認待ちです。完了すると自動的にアンロックされます。",
+      "productUnavailable": "現在ストアでこのアイテムは利用できません。しばらくしてからお試しください。",
+      "offerUnavailable": "このストアアカウントでは現在このプロモーションを利用できません。",
+      "storeUnavailable": "この端末またはビルドではアプリ内課金を利用できません。Google PlayまたはApp Store版からお試しください。",
+      "unknown": "ストアでエラーが発生しました。もう一度お試しください。"
+    },
+    "restore": {
+      "button": "購入を復元",
+      "restoring": "復元中…",
+      "successTitle": "購入を復元しました",
+      "errorTitle": "復元できませんでした",
+      "noneTitle": "復元できる購入がありません",
+      "noneMessage": "このストアアカウントで過去のLuarly+登録やコスチューム購入は見つかりませんでした。",
+      "restoredPlus": "Luarly+のサブスクリプションが再び有効になりました。",
+      "restoredCostumes_one": "コスチューム1着をワードローブに復元しました。",
+      "restoredCostumes_other": "コスチューム{{count}}着をワードローブに復元しました。",
+      "restoredBoth_one": "Luarly+とコスチューム1着を復元しました。",
+      "restoredBoth_other": "Luarly+とコスチューム{{count}}着を復元しました。"
+    }
+  },
+  "luarlyPlus": {
+    "badge": "Luarly+",
+    "adFreePill": "広告完全なし",
+    "heroTitle": "Luarlyのすべてを解放しよう",
+    "heroSubtitle": "休息モード、クラウド同期、連続記録フリーズ、テンプレート、限定スタイルで習慣を続けよう。",
+    "activeHeroTitle": "Luarly+メンバーです",
+    "activeHeroSubtitle": "Luarlyの応援ありがとうございます。アプリを100%広告なしに保てています。",
+    "welcomeTitle": "Luarly+へようこそ！",
+    "welcomeMessage": "Luarly+メンバーシップが有効になりました。無制限の目標、クラウド同期、休息モードなどをお楽しみください。",
+    "manageSubscription": "サブスクリプションを管理",
+    "signInHint": "サインインするとLuarly+特典と輝くユーザー名を複数端末で同期できます",
+    "includedHeader": "Luarly+に含まれるすべての機能",
+    "store": {
+      "google": "Google Play",
+      "apple": "App Store"
+    },
+    "offerBanner": {
+      "promoTitle": "コード適用済み · 初月50%オフ",
+      "winbackTitle": "特別オファー · 次の1か月50%オフ",
+      "halfOffBody": "最初の1か月は{{discountPrice}}、以降は月額{{price}}。いつでも解約可能。"
+    },
+    "status": {
+      "active": "Luarly+サブスクリプション有効",
+      "trialActive": "7日間無料トライアル中",
+      "monthlyActive": "Luarly+ 月額プラン有効",
+      "annualActive": "Luarly+ 年額プラン有効",
+      "renewsOn": "{{date}}に自動更新",
+      "expiresOn": "{{date}}に終了",
+      "devPreview": "ローカル開発プレビュー有効"
+    },
+    "plans": {
+      "annual": "年額",
+      "monthly": "月額",
+      "bestValue": "おすすめ · {{percent}}%オフ",
+      "halfOffBadge": "初月50%オフ",
+      "perYear": "/ 年",
+      "perMonth": "/ 月",
+      "trialSubtitle": "{{days}}日間無料 · 年払いで月あたり{{monthlyEq}}",
+      "annualEquivalent": "年払いで月あたり{{monthlyEq}}",
+      "trialMonthlySubtitle": "{{days}}日間無料 · いつでも解約可能",
+      "thenMonthly": "初月のみ、以降は{{price}}/月",
+      "cancelAnytime": "毎月請求 · いつでも解約可能"
+    },
+    "cta": {
+      "startTrial": "{{days}}日間の無料トライアルを開始",
+      "halfOff": "初月{{price}}で始める",
+      "subscribeMonthly": "登録する · {{price}}/月",
+      "subscribeAnnual": "登録する · {{price}}/年"
+    },
+    "promo": {
+      "toggle": "プロモコードをお持ちですか？",
+      "placeholder": "コードを入力",
+      "apply": "適用",
+      "remove": "プロモコードを削除",
+      "appliedInline": "コード {{code}} を適用しました — 初月は {{price}} です！",
+      "errorEmpty": "先にプロモコードを入力してください。",
+      "errorInvalid": "このプロモコードは無効または期限切れです。",
+      "redeemPlay": "Google Playプロモコードを利用",
+      "redeemApple": "App Storeオファーコードを利用"
+    },
+    "disclosure": {
+      "trialMonthly": "{{days}}日間の無料トライアル後、{{price}}/月で自動更新されます。トライアルまたは契約期間終了の24時間前までに解約しない限り更新されます。管理・解約は{{store}}のアカウント設定からいつでも行えます。",
+      "trialAnnual": "{{days}}日間の無料トライアル後、{{price}}/年で自動更新されます。トライアルまたは契約期間終了の24時間前までに解約しない限り更新されます。管理・解約は{{store}}のアカウント設定からいつでも行えます。",
+      "discountedMonthly": "最初の1か月は{{discountPrice}}、以降は{{price}}/月で自動更新されます。期間終了の24時間前までに解約しない限り更新されます。管理・解約は{{store}}のアカウント設定からいつでも行えます。",
+      "recurringMonthly": "{{price}}/月で自動更新されます。期間終了の24時間前までに解約しない限り更新されます。管理・解約は{{store}}のアカウント設定からいつでも行えます。",
+      "recurringAnnual": "{{price}}/年で自動更新されます。期間終了の24時間前までに解約しない限り更新されます。管理・解約は{{store}}のアカウント設定からいつでも行えます。"
+    },
+    "perks": {
+      "unlimitedGoals": {
+        "title": "1日の目標とカスタム分類が無制限",
+        "body": "1日に何個でも目標を登録でき、カスタム分類も無制限に作成できます。"
+      },
+      "restMode": {
+        "title": "休息・体調不良モード",
+        "body": "休みたい日はLuaの体力減少と個人連続記録を一時停止して守れます。"
+      },
+      "sharedStreakFreezes": {
+        "title": "毎週の共有連続記録フリーズ",
+        "body": "共有連続記録ごとに週1回のフリーズで、あなたとフレンドの両方を守ります。"
+      },
+      "cloudSync": {
+        "title": "クラウドバックアップ＆複数端末同期",
+        "body": "予定・履歴・XP・体力・ワードローブを端末間で安全に同期します。"
+      },
+      "templatesAndSteps": {
+        "title": "予定テンプレート＆歩数目標カスタム",
+        "body": "1タップで1日のルーティンを適用し、1日の歩数目標を4,000〜20,000歩で設定。"
+      },
+      "fullHistory": {
+        "title": "統計＆カレンダー全履歴を解放",
+        "body": "無料版の30日間制限を超えて過去の全記録を振り返れます。"
+      },
+      "unlimitedSocial": {
+        "title": "チャレンジ＆共有連続記録が無制限",
+        "body": "複数の1対1チャレンジや共有連続記録を同時に進められます。"
+      },
+      "flairAndCostumes": {
+        "title": "Luarly+スタイル＆限定コスチューム2着",
+        "body": "Luarly+バッジ、輝くユーザー名、メンバー限定の2着から選べます。"
+      }
+    }
   }
 }

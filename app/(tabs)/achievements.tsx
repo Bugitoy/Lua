@@ -44,7 +44,6 @@ import {
 } from "@/constants/luaSprites";
 import { useIsOnScreen } from "@/hooks/useIsOnScreen";
 import {
-  acquireCostume,
   getSeenXp,
   markShopOpened,
   setSeenXp,
@@ -266,8 +265,7 @@ export default function AchievementsScreen() {
     setShopOpen(false);
   }, []);
 
-  const onBuyCostume = useCallback((id: CostumeId) => {
-    acquireCostume(id);
+  const onPurchasedCostume = useCallback((_id: CostumeId) => {
     setShopOpen(false);
     avatar.current?.celebrateLook();
   }, []);
@@ -444,7 +442,7 @@ export default function AchievementsScreen() {
         ownedCostumes={ownedCostumes}
         using={costume}
         onClose={closeShop}
-        onBuy={onBuyCostume}
+        onPurchased={onPurchasedCostume}
         onUse={onUseCostume}
       />
     </View>

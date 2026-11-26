@@ -102,24 +102,28 @@ export const PALETTE_SKINS: { id: PaletteSkinId; unlockXp: number }[] = [
   ...REWARDS.flatMap((r) => (r.kind === "skin" ? [{ id: r.id, unlockXp: r.xp }] : [])),
 ];
 
-/** Costume skins sold in the shop. Prices are placeholders. */
-export const COSTUMES: { id: CostumeId; price: string }[] = [
-  { id: "soldier", price: "$1.99" },
-  { id: "samurai", price: "$2.99" },
-  { id: "office", price: "$0.99" },
-  { id: "ninja", price: "$2.99" },
-  { id: "spy", price: "$2.49" },
-  { id: "student", price: "$0.99" },
-  { id: "astronaut", price: "$2.99" },
-  { id: "knight", price: "$2.49" },
-  { id: "pirate", price: "$1.99" },
-  { id: "chef", price: "$0.99" },
-  { id: "firefighter", price: "$1.99" },
-  { id: "doctor", price: "$1.49" },
-  { id: "cowboy", price: "$1.99" },
-  { id: "robot", price: "$2.49" },
-  { id: "viking", price: "$2.49" },
-  { id: "hero", price: "$2.99" },
+/**
+ * Costume skins sold in the shop as non-consumable in-app purchases.
+ * Store-localized `priceString` values from Google Play / App Store always take
+ * precedence at runtime; `fallbackPrice` is only used before store metadata loads.
+ */
+export const COSTUMES: { id: CostumeId; productId: `costume_${CostumeId}`; fallbackPrice: string }[] = [
+  { id: "soldier", productId: "costume_soldier", fallbackPrice: "$1.99" },
+  { id: "samurai", productId: "costume_samurai", fallbackPrice: "$2.99" },
+  { id: "office", productId: "costume_office", fallbackPrice: "$0.99" },
+  { id: "ninja", productId: "costume_ninja", fallbackPrice: "$2.99" },
+  { id: "spy", productId: "costume_spy", fallbackPrice: "$2.49" },
+  { id: "student", productId: "costume_student", fallbackPrice: "$0.99" },
+  { id: "astronaut", productId: "costume_astronaut", fallbackPrice: "$2.99" },
+  { id: "knight", productId: "costume_knight", fallbackPrice: "$2.49" },
+  { id: "pirate", productId: "costume_pirate", fallbackPrice: "$1.99" },
+  { id: "chef", productId: "costume_chef", fallbackPrice: "$0.99" },
+  { id: "firefighter", productId: "costume_firefighter", fallbackPrice: "$1.99" },
+  { id: "doctor", productId: "costume_doctor", fallbackPrice: "$1.49" },
+  { id: "cowboy", productId: "costume_cowboy", fallbackPrice: "$1.99" },
+  { id: "robot", productId: "costume_robot", fallbackPrice: "$2.49" },
+  { id: "viking", productId: "costume_viking", fallbackPrice: "$2.49" },
+  { id: "hero", productId: "costume_hero", fallbackPrice: "$2.99" },
 ];
 
 type Cell = [row: number, col: number];

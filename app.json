@@ -58,7 +58,7 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Lua uses your location while the screen is off to count the distance you walk and check you in at your scheduled goals.",
+          "locationAlwaysAndWhenInUsePermission": "Luarly uses your location while the screen is off to count the distance you walk and check you in at your scheduled goals.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
         }
@@ -73,13 +73,13 @@
       [
         "expo-sensors",
         {
-          "motionPermission": "Lua counts your steps so the walking you do earns XP and keeps Lua healthy."
+          "motionPermission": "Luarly counts your steps so the walking you do earns XP and keeps Lua healthy."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Lua uses the camera to scan a friend's QR code so you can add them.",
+          "cameraPermission": "Luarly uses the camera to scan a friend's QR code so you can add them.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

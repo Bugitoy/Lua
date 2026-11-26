@@ -41,9 +41,9 @@ export function captureException(error: unknown, context?: Record<string, unknow
   }
 }
 
-/** Wraps the root Expo Router layout component with Sentry's touch/error boundary. */
+/** Wraps the root Expo Router layout component with Sentry's touch/error boundary when active. */
 export function wrapRootComponent<P extends Record<string, unknown>>(
   Component: ComponentType<P>,
 ): ComponentType<P> {
-  return Sentry.wrap(Component);
+  return initialized ? Sentry.wrap(Component) : Component;
 }

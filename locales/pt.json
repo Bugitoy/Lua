@@ -7,7 +7,7 @@
     "achievements": "Personalizar"
   },
   "common": {
-    "appName": "Lua",
+    "appName": "Luarly",
     "back": "Voltar",
     "cancel": "Cancelar",
     "ok": "OK",
@@ -324,7 +324,7 @@
       "language": "Idioma",
       "appSettings": "Configurações do app",
       "appVersion": "Versão do app",
-      "appVersionValue": "Lua v{{version}}",
+      "appVersionValue": "Luarly v{{version}}",
       "aboutUs": "Sobre nós",
       "helpCenter": "Central de ajuda",
       "termsConditions": "Termos e condições",
@@ -336,6 +336,14 @@
       "friendsSublabel": "Encontre amigos e responda pedidos",
       "friendsRequests_one": "{{count}} pedido novo",
       "friendsRequests_other": "{{count}} pedidos novos"
+    },
+    "luarlyPlus": {
+      "upgradeTitle": "Assinar o Luarly+",
+      "upgradeSubtitle": "Teste 7 dias grátis · Metas ilimitadas, Modo Descanso, nuvem e mais",
+      "winbackTitle": "Bem-vindo de volta · 50% no Luarly+",
+      "winbackSubtitle": "Próximo mês por $2.50, depois $4.99/mês",
+      "activeTitle": "Luarly+ ativo",
+      "activeSubtitle": "Gerenciar assinatura ou restaurar compras"
     }
   },
   "aboutUs": {
@@ -510,8 +518,8 @@
     "friendCodeLabel": "Código de amigo",
     "friendCodeHint": "Compartilhe para que seus amigos possam adicionar você. Redefina se quiser que o código antigo pare de funcionar.",
     "shareCode": "Compartilhar código de amigo",
-    "shareCodeMessage": "Me adicione no Lua! Meu código de amigo é {{code}} (@{{username}}).",
-    "shareLinkMessage": "Me adicione como amigo no Lua! {{link}} (código de amigo {{code}})",
+    "shareCodeMessage": "Me adicione no Luarly! Meu código de amigo é {{code}} (@{{username}}).",
+    "shareLinkMessage": "Me adicione como amigo no Luarly! {{link}} (código de amigo {{code}})",
     "resetCodeTitle": "Redefinir código de amigo?",
     "resetCodeMessage": "Você receberá um novo código e o antigo vai parar de funcionar.",
     "resetCodeButton": "Redefinir código",
@@ -519,13 +527,13 @@
     "deleteMessage": "Sua conta, nome de usuário, código de amigo e estatísticas sincronizadas serão excluídos para sempre. Tudo o que está salvo neste celular continua.",
     "deleteButton": "Excluir conta",
     "deletedTitle": "Conta excluída",
-    "deletedMessage": "Sua conta e os dados dela foram excluídos. O Lua continua funcionando neste celular.",
+    "deletedMessage": "Sua conta e os dados dela foram excluídos. O Luarly continua funcionando neste celular.",
     "errors": {
       "createTitle": "Não foi possível criar a conta",
       "signInTitle": "Não foi possível entrar",
       "genericTitle": "Algo deu errado",
-      "notConfigured": "As contas não estão configuradas nesta versão do Lua.",
-      "network": "Não foi possível conectar ao servidor do Lua. Verifique sua conexão e tente de novo.",
+      "notConfigured": "As contas não estão configuradas nesta versão do Luarly.",
+      "network": "Não foi possível conectar ao servidor do Luarly. Verifique sua conexão e tente de novo.",
       "invalidCredentials": "E-mail ou senha incorretos.",
       "emailTaken": "Já existe uma conta com este e-mail. Tente entrar.",
       "usernameTaken": "Esse nome de usuário já está em uso. Tente outro.",
@@ -536,8 +544,36 @@
       "rateLimited": "Tentativas demais. Espere um minuto e tente de novo.",
       "unknown": "Algo deu errado. Tente de novo.",
       "emptyName": "Digite um nome de exibição.",
-      "missingPassword": "Digite sua senha."
-    }
+      "missingPassword": "Digite sua senha.",
+      "resetTitle": "Não foi possível redefinir",
+      "resetLinkExpired": "Este link é inválido ou expirou. Solicite um novo link para continuar.",
+      "samePassword": "Escolha uma senha diferente da atual.",
+      "passwordMismatch": "As senhas não coincidem."
+    },
+    "continueWithGoogle": "Continuar com o Google",
+    "orDivider": "ou",
+    "forgotLink": "Esqueceu a senha?",
+    "forgotTitle": "Redefinir senha",
+    "forgotSubtitle": "Digite seu e-mail e enviaremos um link de redefinição.",
+    "sendResetButton": "Enviar link",
+    "backToSignIn": "Voltar ao login",
+    "resetSentTitle": "Verifique seu e-mail",
+    "resetSentMessage": "Se existir uma conta para {{email}}, enviamos um link de redefinição de senha. Abra-o neste celular.",
+    "newPasswordTitle": "Escolha uma nova senha",
+    "newPasswordSubtitle": "Escolha uma senha forte para sua conta.",
+    "newPasswordLabel": "Nova senha",
+    "confirmPasswordLabel": "Confirmar nova senha",
+    "confirmPasswordPlaceholder": "Digite a nova senha novamente",
+    "updatePasswordButton": "Atualizar senha",
+    "verifyingResetLink": "Verificando link…",
+    "resetExpiredTitle": "Link expirado",
+    "requestNewLink": "Solicitar novo link",
+    "passwordUpdatedTitle": "Senha atualizada",
+    "passwordUpdatedMessage": "Sua senha foi alterada. Você já está conectado.",
+    "pickUsernameTitle": "Escolha seu nome de usuário",
+    "pickUsernameSubtitle": "Escolha como seus amigos vão encontrar você.",
+    "saveUsernameButton": "Salvar e continuar",
+    "skipUsername": "Pular por enquanto"
   },
   "friends": {
     "title": "Amigos",
@@ -571,10 +607,10 @@
     "requestSent": "Pedido enviado. Vocês serão amigos quando {{name}} aceitar.",
     "theyAsked": "{{name}} já enviou um pedido para você.",
     "cameraTitle": "Ler o código de um amigo",
-    "cameraMessage": "O Lua precisa da câmera para ler o código QR de um amigo. Ela só é usada enquanto esta tela está aberta.",
+    "cameraMessage": "O Luarly precisa da câmera para ler o código QR de um amigo. Ela só é usada enquanto esta tela está aberta.",
     "allowCamera": "Permitir câmera",
-    "scanHint": "Aponte a câmera para o código QR do Lua de um amigo.",
-    "notLuaCode": "Esse não é um código de amigo do Lua.",
+    "scanHint": "Aponte a câmera para o código QR do Luarly de um amigo.",
+    "notLuaCode": "Esse não é um código de amigo do Luarly.",
     "errors": {
       "unavailable": "Você não pode enviar um pedido para esta pessoa.",
       "limit": "Você enviou muitos pedidos hoje. Tente de novo amanhã.",
@@ -741,7 +777,9 @@
       "using": "Em uso",
       "buyTitle": "Comprar a skin {{name}}?",
       "cancel": "Cancelar",
-      "buy": "Comprar {{price}}"
+      "buy": "Comprar {{price}}",
+      "oneTimePurchaseNote": "Compra única · Desbloqueia permanentemente na sua conta.",
+      "restoreNote": "Fantasias compradas são restauradas em contas Grátis e Luarly+."
     },
     "items": {
       "sneakers": "Tênis",
@@ -979,20 +1017,20 @@
   "notificationSettings": {
     "title": "Notificações",
     "allLabel": "Permitir notificações",
-    "allSublabel": "Ative ou desative todas as notificações do Lua",
-    "allNote": "O Lua só envia as que estão ativadas abaixo.",
+    "allSublabel": "Ative ou desative todas as notificações do Luarly",
+    "allNote": "O Luarly só envia as que estão ativadas abaixo.",
     "allOffNote": "As notificações estão desativadas. Ative-as para escolher quais receber.",
     "goalsTitle": "Metas",
     "checkInsLabel": "Check-ins de metas",
     "checkInsSublabel": "Quando você sai ou volta a um lugar com metas para marcar",
     "eveningLabel": "Lembrete da noite",
     "eveningSublabel": "Às 20h, se você chegou a metas mas não as marcou",
-    "goalsNote": "Os check-ins só são enviados enquanto o Lua está fechado ou em segundo plano.",
+    "goalsNote": "Os check-ins só são enviados enquanto o Luarly está fechado ou em segundo plano.",
     "trackingTitle": "Rastreamento",
     "trackingLabel": "Rastrear com a tela desligada",
-    "trackingSublabel": "Conta sua caminhada e percebe quando você chega às metas com o Lua fechado",
+    "trackingSublabel": "Conta sua caminhada e percebe quando você chega às metas com o Luarly fechado",
     "trackingOnNote": "Enquanto está ativo, seu celular mostra o aviso \"{{notice}}\". O Android precisa dele para rastrear com a tela desligada.",
-    "trackingOffNote": "Sua distância e chegadas às metas só contam com o Lua aberto, e os check-ins de metas não podem ser enviados.",
+    "trackingOffNote": "Sua distância e chegadas às metas só contam com o Luarly aberto, e os check-ins de metas não podem ser enviados.",
     "socialTitle": "Amigos e social",
     "friendRequestsLabel": "Pedidos de amizade",
     "friendRequestsSublabel": "Quando alguém envia um pedido de amizade",
@@ -1004,12 +1042,12 @@
     "challengesSublabel": "Quando um amigo desafia você ou conclui um desafio",
     "sharedStreaksLabel": "Sequências compartilhadas",
     "sharedStreaksSublabel": "Avisos quando uma sequência compartilhada está prestes a acabar",
-    "socialNote": "Requer uma conta Lua conectada.",
+    "socialNote": "Requer uma conta Luarly conectada.",
     "coopGoalsLabel": "Metas co-op e bônus",
     "coopGoalsSublabel": "Convites de metas co-op e bônus de XP caminhando juntos"
   },
   "backgroundTracking": {
-    "notificationTitle": "Lua está registrando sua caminhada",
+    "notificationTitle": "Luarly está registrando sua caminhada",
     "notificationBody": "Contando sua distância e concluindo suas metas enquanto a tela está desligada."
   },
   "units": {
@@ -1208,5 +1246,132 @@
     "totalToday": "Total de hoje",
     "replayAnimation": "Repetir animação",
     "unlockedMilestone": "{{item}} desbloqueado!"
+  },
+  "billing": {
+    "errors": {
+      "purchaseTitle": "Não foi possível concluir a compra",
+      "pendingTitle": "Pagamento pendente",
+      "network": "Verifique sua conexão com a internet e tente novamente.",
+      "paymentPending": "Seu pagamento aguarda confirmação da loja. Sua compra será desbloqueada automaticamente assim que for concluída.",
+      "productUnavailable": "Este item não está disponível na loja no momento. Tente novamente mais tarde.",
+      "offerUnavailable": "Esta oferta promocional não está disponível nesta conta da loja agora.",
+      "storeUnavailable": "Compras no app não estão disponíveis neste dispositivo ou versão. Tente pelo Google Play ou App Store.",
+      "unknown": "Algo deu errado com a loja. Tente novamente."
+    },
+    "restore": {
+      "button": "Restaurar compras",
+      "restoring": "Restaurando…",
+      "successTitle": "Compras restauradas",
+      "errorTitle": "Não foi possível restaurar as compras",
+      "noneTitle": "Nada para restaurar",
+      "noneMessage": "Nenhuma assinatura Luarly+ ou fantasia comprada anteriormente foi encontrada nesta conta.",
+      "restoredPlus": "Sua assinatura Luarly+ está ativa novamente.",
+      "restoredCostumes_one": "1 fantasia restaurada no seu guarda-roupa.",
+      "restoredCostumes_other": "{{count}} fantasias restauradas no seu guarda-roupa.",
+      "restoredBoth_one": "Luarly+ e 1 fantasia restaurados.",
+      "restoredBoth_other": "Luarly+ e {{count}} fantasias restaurados."
+    }
+  },
+  "luarlyPlus": {
+    "badge": "Luarly+",
+    "adFreePill": "100% sem anúncios",
+    "heroTitle": "Desbloqueie a experiência Luarly completa",
+    "heroSubtitle": "Mantenha a consistência com Modo Descanso, nuvem, congelamentos, modelos e estilo exclusivo.",
+    "activeHeroTitle": "Você é membro Luarly+",
+    "activeHeroSubtitle": "Obrigado por apoiar o Luarly e manter o app 100% sem anúncios.",
+    "welcomeTitle": "Bem-vindo ao Luarly+!",
+    "welcomeMessage": "Sua assinatura Luarly+ está ativa. Aproveite metas ilimitadas, backup na nuvem, Modo Descanso e muito mais.",
+    "manageSubscription": "Gerenciar assinatura",
+    "signInHint": "Entre na conta para sincronizar vantagens Luarly+ entre dispositivos",
+    "includedHeader": "Tudo no Luarly+",
+    "store": {
+      "google": "Google Play",
+      "apple": "App Store"
+    },
+    "offerBanner": {
+      "promoTitle": "Código aplicado · 50% no 1º mês",
+      "winbackTitle": "Oferta especial · 50% no próximo mês",
+      "halfOffBody": "Pague {{discountPrice}} no primeiro mês, depois {{price}}/mês. Cancele quando quiser."
+    },
+    "status": {
+      "active": "Assinatura Luarly+ ativa",
+      "trialActive": "Teste grátis de 7 dias ativo",
+      "monthlyActive": "Luarly+ Mensal ativo",
+      "annualActive": "Luarly+ Anual ativo",
+      "renewsOn": "Renova em {{date}}",
+      "expiresOn": "Acesso termina em {{date}}",
+      "devPreview": "Prévia local de desenvolvimento ativa"
+    },
+    "plans": {
+      "annual": "Anual",
+      "monthly": "Mensal",
+      "bestValue": "Melhor valor · Economize {{percent}}%",
+      "halfOffBadge": "50% no 1º mês",
+      "perYear": "por ano",
+      "perMonth": "por mês",
+      "trialSubtitle": "{{days}} dias grátis · {{monthlyEq}}/mês cobrado anualmente",
+      "annualEquivalent": "{{monthlyEq}}/mês cobrado anualmente",
+      "trialMonthlySubtitle": "{{days}} dias grátis · Cancele quando quiser",
+      "thenMonthly": "Primeiro mês, depois {{price}}/mês",
+      "cancelAnytime": "Cobrança mensal · Cancele quando quiser"
+    },
+    "cta": {
+      "startTrial": "Iniciar teste grátis de {{days}} dias",
+      "halfOff": "1º mês por {{price}}",
+      "subscribeMonthly": "Assinar · {{price}}/mês",
+      "subscribeAnnual": "Assinar · {{price}}/ano"
+    },
+    "promo": {
+      "toggle": "Tem um código promocional?",
+      "placeholder": "Digite o código",
+      "apply": "Aplicar",
+      "remove": "Remover código",
+      "appliedInline": "Código {{code}} aplicado — primeiro mês por {{price}}!",
+      "errorEmpty": "Digite um código promocional primeiro.",
+      "errorInvalid": "Este código promocional é inválido ou expirou.",
+      "redeemPlay": "Resgatar código do Google Play",
+      "redeemApple": "Resgatar código de oferta da App Store"
+    },
+    "disclosure": {
+      "trialMonthly": "Teste grátis de {{days}} dias e depois {{price}}/mês. A assinatura renova automaticamente, salvo cancelamento até 24 horas antes do fim do teste ou período. Gerencie ou cancele nas configurações da {{store}}.",
+      "trialAnnual": "Teste grátis de {{days}} dias e depois {{price}}/ano. A assinatura renova automaticamente, salvo cancelamento até 24 horas antes do fim do teste ou período. Gerencie ou cancele nas configurações da {{store}}.",
+      "discountedMonthly": "{{discountPrice}} no primeiro mês e depois {{price}}/mês. A assinatura renova automaticamente, salvo cancelamento até 24 horas antes do fim do período. Gerencie ou cancele nas configurações da {{store}}.",
+      "recurringMonthly": "Cobrado a {{price}}/mês. A assinatura renova automaticamente, salvo cancelamento até 24 horas antes do fim do período. Gerencie ou cancele nas configurações da {{store}}.",
+      "recurringAnnual": "Cobrado a {{price}}/ano. A assinatura renova automaticamente, salvo cancelamento até 24 horas antes do fim do período. Gerencie ou cancele nas configurações da {{store}}."
+    },
+    "perks": {
+      "unlimitedGoals": {
+        "title": "Metas diárias e tipos ilimitados",
+        "body": "Crie quantas metas por dia e categorias personalizadas quiser."
+      },
+      "restMode": {
+        "title": "Modo Descanso / Dia de doença",
+        "body": "Pause a perda de saúde e proteja sua sequência pessoal quando precisar descansar."
+      },
+      "sharedStreakFreezes": {
+        "title": "Congelamentos semanais de sequência",
+        "body": "1 congelamento por semana em cada sequência compartilhada — protege você e seu amigo."
+      },
+      "cloudSync": {
+        "title": "Backup na nuvem e vários dispositivos",
+        "body": "Mantenha agenda, histórico, XP, saúde e guarda-roupa sincronizados entre celulares."
+      },
+      "templatesAndSteps": {
+        "title": "Modelos de agenda e meta de passos",
+        "body": "Aplique rotinas inteiras com 1 toque e ajuste a meta entre 4.000 e 20.000 passos."
+      },
+      "fullHistory": {
+        "title": "Histórico completo de Estatísticas",
+        "body": "Navegue por todos os dias anteriores além da janela gratuita de 30 dias."
+      },
+      "unlimitedSocial": {
+        "title": "Desafios e sequências compartilhadas ilimitados",
+        "body": "Participe de vários duelos 1x1 e sequências compartilhadas ao mesmo tempo."
+      },
+      "flairAndCostumes": {
+        "title": "Estilo Luarly+ e 2 fantasias exclusivas",
+        "body": "Destaque-se com selo Luarly+, nome brilhante e 2 fantasias exclusivas para assinantes."
+      }
+    }
   }
 }

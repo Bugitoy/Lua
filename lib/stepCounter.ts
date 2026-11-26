@@ -3,6 +3,7 @@ import { AppState, Platform } from "react-native";
 
 import { startOfDay, startOfNextDay } from "@/lib/dayKey";
 import { getGameStats, updateGameStats } from "@/lib/gameStats";
+import { isPermissionPromptDeferred } from "@/lib/onboarding";
 import { METERS_PER_STEP } from "@/lib/walkingRules";
 
 /**
@@ -76,7 +77,7 @@ async function canUsePedometer(): Promise<boolean> {
   try {
     if (!(await Pedometer.isAvailableAsync())) return false;
     let permission = await Pedometer.getPermissionsAsync();
-    if (!permission.granted && permission.canAskAgain) {
+    if (!permission.granted && permission.canAskAgain && !isPermissionPromptDeferred()) {
       permission = await Pedometer.requestPermissionsAsync();
     }
     return permission.granted;

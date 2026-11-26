@@ -183,12 +183,38 @@ export function addOwnedCostume(id: CostumeId) {
   commit({ ownedCostumes: COSTUMES.map((c) => c.id).filter((c) => owned.has(c)) });
 }
 
-/** Marks a costume owned and puts it on, for the simulated shop purchase. */
-export function acquireCostume(id: CostumeId) {
-  const owned = new Set([...state.ownedCostumes, id]);
-  commit({
-    ownedCostumes: COSTUMES.map((c) => c.id).filter((c) => owned.has(c)),
-    costume: id,
+/**
+ * Merges verified store-purchased costumes (from RevenueCat CustomerInfo / Restore Purchases
+ * or Supabase entitlements) into the local wardrobe without overwriting existing items.
+ * Awaits local hydration first so saved clothes/skins are never clobbered on cold start.
+ * Works on both Free and Lua+ accounts.
+ */
+export function syncOwnedCostumesFromBilling(ids: readonly CostumeId[]) {
+  if (ids.length === 0) return;
+  void loadState().then(() => {
+    const current = new Set(state.ownedCostumes);
+    let added = false;
+    for (const id of ids) {
+      if (!current.has(id)) {
+        current.add(id);
+        added = true;
+      }
+    }
+    if (!added) return;
+    commit({ ownedCostumes: COSTUMES.map((c) => c.id).filter((c) => current.has(c)) });
+  });
+}
+
+/**
+ * Marks a costume owned and immediately equips it after a verified store purchase completes.
+ */
+export function grantPurchasedCostume(id: CostumeId) {
+  void loadState().then(() => {
+    const owned = new Set([...state.ownedCostumes, id]);
+    commit({
+      ownedCostumes: COSTUMES.map((c) => c.id).filter((c) => owned.has(c)),
+      costume: id,
+    });
   });
 }
 

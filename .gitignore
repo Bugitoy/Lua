@@ -51,3 +51,6 @@ supabase/.temp/
 
 # Local store screenshots / screen recordings (not bundled with the app)
 assets/images/lua screenshots/
+
+# Local onboarding design prototype folder
+Luarly-onboarding-v2/
