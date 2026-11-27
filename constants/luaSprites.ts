@@ -108,22 +108,22 @@ export const PALETTE_SKINS: { id: PaletteSkinId; unlockXp: number }[] = [
  * precedence at runtime; `fallbackPrice` is only used before store metadata loads.
  */
 export const COSTUMES: { id: CostumeId; productId: `costume_${CostumeId}`; fallbackPrice: string }[] = [
-  { id: "soldier", productId: "costume_soldier", fallbackPrice: "$1.99" },
-  { id: "samurai", productId: "costume_samurai", fallbackPrice: "$2.99" },
-  { id: "office", productId: "costume_office", fallbackPrice: "$0.99" },
-  { id: "ninja", productId: "costume_ninja", fallbackPrice: "$2.99" },
-  { id: "spy", productId: "costume_spy", fallbackPrice: "$2.49" },
-  { id: "student", productId: "costume_student", fallbackPrice: "$0.99" },
-  { id: "astronaut", productId: "costume_astronaut", fallbackPrice: "$2.99" },
-  { id: "knight", productId: "costume_knight", fallbackPrice: "$2.49" },
-  { id: "pirate", productId: "costume_pirate", fallbackPrice: "$1.99" },
-  { id: "chef", productId: "costume_chef", fallbackPrice: "$0.99" },
-  { id: "firefighter", productId: "costume_firefighter", fallbackPrice: "$1.99" },
-  { id: "doctor", productId: "costume_doctor", fallbackPrice: "$1.49" },
-  { id: "cowboy", productId: "costume_cowboy", fallbackPrice: "$1.99" },
-  { id: "robot", productId: "costume_robot", fallbackPrice: "$2.49" },
-  { id: "viking", productId: "costume_viking", fallbackPrice: "$2.49" },
-  { id: "hero", productId: "costume_hero", fallbackPrice: "$2.99" },
+  { id: "soldier", productId: "costume_soldier", fallbackPrice: "$5.99" },
+  { id: "samurai", productId: "costume_samurai", fallbackPrice: "$6.99" },
+  { id: "office", productId: "costume_office", fallbackPrice: "$4.99" },
+  { id: "ninja", productId: "costume_ninja", fallbackPrice: "$6.99" },
+  { id: "spy", productId: "costume_spy", fallbackPrice: "$5.99" },
+  { id: "student", productId: "costume_student", fallbackPrice: "$4.99" },
+  { id: "astronaut", productId: "costume_astronaut", fallbackPrice: "$6.99" },
+  { id: "knight", productId: "costume_knight", fallbackPrice: "$5.99" },
+  { id: "pirate", productId: "costume_pirate", fallbackPrice: "$5.99" },
+  { id: "chef", productId: "costume_chef", fallbackPrice: "$4.99" },
+  { id: "firefighter", productId: "costume_firefighter", fallbackPrice: "$4.99" },
+  { id: "doctor", productId: "costume_doctor", fallbackPrice: "$4.99" },
+  { id: "cowboy", productId: "costume_cowboy", fallbackPrice: "$4.99" },
+  { id: "robot", productId: "costume_robot", fallbackPrice: "$5.99" },
+  { id: "viking", productId: "costume_viking", fallbackPrice: "$5.99" },
+  { id: "hero", productId: "costume_hero", fallbackPrice: "$6.99" },
 ];
 
 type Cell = [row: number, col: number];
