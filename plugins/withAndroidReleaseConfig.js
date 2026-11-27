@@ -2,9 +2,34 @@ const fs = require("fs");
 const path = require("path");
 const {
   withAndroidManifest,
+  withAppBuildGradle,
   withDangerousMod,
   withGradleProperties,
+  withMainApplication,
 } = require("expo/config-plugins");
+
+const CRONET_DEPENDENCY = 'implementation("com.google.android.gms:play-services-cronet:18.1.1")';
+const CRONET_MARKER = "CronetProviderInstaller.installProvider";
+const CRONET_IMPORTS = [
+  "import android.util.Log",
+  "import com.google.android.gms.net.CronetProviderInstaller",
+  "import org.chromium.net.CronetEngine",
+  "import java.net.URL",
+];
+const CRONET_INIT_SNIPPET = `    // Route Java HttpURLConnection (used by Google Maps SDK's fallback networking)
+    // through Play Services' native Cronet stack so Happy Eyeballs falls back to IPv4
+    // on campus/eduroam Wi-Fi networks with broken IPv6 routes.
+    CronetProviderInstaller.installProvider(this).addOnSuccessListener {
+      try {
+        val engine = CronetEngine.Builder(this)
+          .enableHttp2(true)
+          .enableQuic(true)
+          .build()
+        URL.setURLStreamHandlerFactory(engine.createURLStreamHandlerFactory())
+      } catch (e: Throwable) {
+        Log.w("LuarlyCronet", "Skipped Cronet URLStreamHandlerFactory: \${e.message}")
+      }
+    }`;
 
 const RELEASE_GRADLE_PROPERTIES = [
   { key: "android.enableMinifyInReleaseBuilds", value: "true" },
@@ -23,6 +48,10 @@ ${PROGUARD_MARKER}
 -dontwarn com.google.android.gms.common.**
 -keep class com.google.maps.android.** { *; }
 -dontwarn com.google.maps.android.**
+-keep class org.chromium.net.** { *; }
+-dontwarn org.chromium.net.**
+-keep class com.google.android.gms.net.** { *; }
+-dontwarn com.google.android.gms.net.**
 `;
 
 const RESOURCE_KEEP_XML = `<?xml version="1.0" encoding="utf-8"?>
@@ -42,10 +71,42 @@ const REMOVED_METADATA = new Set([
 /**
  * Configures production-ready Android release settings during `expo prebuild` / EAS Build:
  * 1. Enables R8 code shrinking and resource shrinking in release builds.
- * 2. Preserves react-native-maps & Play Services Maps classes/resources from R8 stripping.
- * 3. Strips dev-only permissions (SYSTEM_ALERT_WINDOW) and stale metadata from the main manifest.
+ * 2. Preserves react-native-maps, Play Services Maps, and Cronet classes/resources from R8 stripping.
+ * 3. Adds Play Services Cronet & routes HttpURLConnection through it for Happy Eyeballs IPv4 fallback
+ *    on dual-stack networks with blackholed IPv6 (e.g. university eduroam Wi-Fi).
+ * 4. Strips dev-only permissions (SYSTEM_ALERT_WINDOW) and stale metadata from the main manifest.
  */
 function withAndroidReleaseConfig(config) {
+  config = withAppBuildGradle(config, (cfg) => {
+    if (!cfg.modResults.contents.includes("play-services-cronet")) {
+      cfg.modResults.contents = cfg.modResults.contents.replace(
+        'implementation("com.facebook.react:react-android")',
+        `implementation("com.facebook.react:react-android")\n    ${CRONET_DEPENDENCY}`,
+      );
+    }
+    return cfg;
+  });
+
+  config = withMainApplication(config, (cfg) => {
+    let contents = cfg.modResults.contents;
+    for (const imp of CRONET_IMPORTS) {
+      if (!contents.includes(imp)) {
+        contents = contents.replace(
+          "import expo.modules.ReactNativeHostWrapper",
+          `import expo.modules.ReactNativeHostWrapper\n${imp}`,
+        );
+      }
+    }
+    if (!contents.includes(CRONET_MARKER)) {
+      contents = contents.replace(
+        /(\s*override fun onCreate\(\) \{\r?\n\s*super\.onCreate\(\))/,
+        `$1\n${CRONET_INIT_SNIPPET}`,
+      );
+    }
+    cfg.modResults.contents = contents;
+    return cfg;
+  });
+
   config = withGradleProperties(config, (cfg) => {
     for (const { key, value } of RELEASE_GRADLE_PROPERTIES) {
       const existing = cfg.modResults.find(
@@ -84,13 +145,13 @@ function withAndroidReleaseConfig(config) {
     (cfg) => {
       const appDir = path.join(cfg.modRequest.platformProjectRoot, "app");
 
-      // Preserve react-native-maps and Google Play Services Maps classes under R8.
+      // Preserve react-native-maps, Play Services Maps, and Cronet classes under R8.
       const proguardPath = path.join(appDir, "proguard-rules.pro");
       if (fs.existsSync(proguardPath)) {
         const current = fs.readFileSync(proguardPath, "utf8");
-        if (!current.includes(PROGUARD_MARKER)) {
-          fs.writeFileSync(proguardPath, `${current.trimEnd()}\n${PROGUARD_EXTRA_RULES}`, "utf8");
-        }
+        const markerIdx = current.indexOf(PROGUARD_MARKER);
+        const base = (markerIdx >= 0 ? current.slice(0, markerIdx) : current).trimEnd();
+        fs.writeFileSync(proguardPath, `${base}\n${PROGUARD_EXTRA_RULES}`, "utf8");
       }
 
       // Preserve dynamically referenced Google Play Services resources under shrinkResources.

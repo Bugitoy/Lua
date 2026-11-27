@@ -542,7 +542,7 @@ export function startBilling(): void {
   setState({ status: "loading", configured: true });
 
   try {
-    void Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.WARN).catch(() => {});
+    void Purchases.setLogLevel(LOG_LEVEL.WARN).catch(() => {});
     const account = getAccount();
     const initialUserId =
       account.status === "signedIn" && account.userId ? account.userId : undefined;
