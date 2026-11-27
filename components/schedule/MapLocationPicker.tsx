@@ -147,6 +147,7 @@ export function MapLocationPicker({
         resolved?.id ??
         `pin:${center.latitude.toFixed(5)},${center.longitude.toFixed(5)}`,
       title: resolved?.title ?? t("schedule.mapPicker.droppedPin"),
+      address: resolved?.address,
       latitude: center.latitude,
       longitude: center.longitude,
     });

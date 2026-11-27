@@ -4,12 +4,9 @@ import type { HomeAddress } from "@/lib/profileStore";
 /** Id of the "Home" place, so goals set there can be told apart. */
 export const HOME_PLACE_ID = "home";
 
-/** A picked place as a home address: its name plus the area under it, when there is one. */
+/** A picked place as a home address: its clean formatted address, or its title. */
 export function homeFromPlace(place: NearbyPlace): HomeAddress {
-  const address =
-    place.subtitle && !place.title.includes(place.subtitle)
-      ? `${place.title}, ${place.subtitle}`
-      : place.title;
+  const address = place.address?.trim() || place.title;
   return {
     address,
     latitude: place.latitude,
@@ -24,6 +21,7 @@ export function homeAsPlace(home: HomeAddress, label: string): NearbyPlace {
     id: HOME_PLACE_ID,
     title: label,
     subtitle: home.address,
+    address: home.address,
     latitude: home.latitude,
     longitude: home.longitude,
   };

@@ -1,3 +1,6 @@
+import * as Location from "expo-location";
+import { Platform } from "react-native";
+
 import { haversineMeters, metersPerDegLng } from "@/lib/geo";
 
 export type NearbyPlace = {
@@ -6,6 +9,8 @@ export type NearbyPlace = {
   latitude: number;
   longitude: number;
   subtitle?: string;
+  /** Clean, distance-free formatted address suitable for saving (e.g. "57 East 11th Avenue, Columbus, Ohio"). */
+  address?: string;
   /** Distance from the searching user, in metres. Populated when the search was GPS-anchored. */
   distanceMeters?: number;
 };
@@ -108,6 +113,152 @@ function pointFromPhotonGeometry(
   return { latitude: lat, longitude: lon };
 }
 
+const LOCAL_HOUSE_MATCH_RADIUS_METERS = 50_000;
+const NOMINATIM_SOFT_BIAS_RADIUS_METERS = 35_000;
+
+function formatDistance(distanceMeters: number): string {
+  return distanceMeters >= 1000
+    ? `${(distanceMeters / 1000).toFixed(1)} km`
+    : `${Math.round(distanceMeters)} m`;
+}
+
+const ROAD_VALUES = new Set([
+  "motorway",
+  "trunk",
+  "primary",
+  "secondary",
+  "tertiary",
+  "unclassified",
+  "residential",
+  "living_street",
+  "service",
+  "pedestrian",
+  "footway",
+  "path",
+  "track",
+  "road",
+  "street",
+]);
+
+const GENERIC_OSM_VALUES = new Set([
+  "yes",
+  "house",
+  "detached",
+  "semidetached_house",
+  "terrace",
+  "apartments",
+  "residential",
+  "building",
+  "address",
+  "place",
+  "locality",
+]);
+
+function humanizeTag(raw: string): string {
+  const cleaned = raw.replace(/_/g, " ").trim();
+  if (!cleaned) return "";
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
+/**
+ * Formats an OSM key/value pair into a clean label for subtitles, returning ""
+ * for generic address/building tags so houses show just "City, State · 18 m".
+ */
+function prettyOsmCategory(key: string, val: string): string {
+  const k = key.toLowerCase();
+  const v = val.toLowerCase();
+  if (k === "highway") {
+    return ROAD_VALUES.has(v) || !v ? "Street" : humanizeTag(v);
+  }
+  if (k === "building" || k === "place" || k === "boundary") {
+    return "";
+  }
+  if (v && !GENERIC_OSM_VALUES.has(v)) {
+    return humanizeTag(v);
+  }
+  if (k && !GENERIC_OSM_VALUES.has(k)) {
+    return humanizeTag(k);
+  }
+  return "";
+}
+
+function joinCleanAddress(title: string, region: string): string {
+  if (!region) return title;
+  const lowerTitle = title.toLowerCase();
+  const lowerRegion = region.toLowerCase();
+  if (lowerTitle.includes(lowerRegion)) return title;
+  const cityPart = region.split(",")[0]?.trim().toLowerCase();
+  if (cityPart && lowerTitle.endsWith(cityPart)) return title;
+  return `${title}, ${region}`;
+}
+
+function formatPlaceSubtitle(
+  category: string,
+  region: string,
+  distanceMeters: number,
+): string {
+  const dist = formatDistance(distanceMeters);
+  return [category, region, dist].filter(Boolean).join(" · ");
+}
+
+/**
+ * True when a query looks like a street address with a house number
+ * (e.g. "57 E 11th Ave", "221B Baker St London", "Unter den Linden 77").
+ */
+function looksLikeStreetAddress(query: string): boolean {
+  const q = query.trim();
+  if (q.length < 6) return false;
+  // Leading house number ("57 E 11th Ave", "55-61 East 11th", "221B Baker St")
+  // Single optional trailing letter avoids matching ordinals ("1st", "2nd", "4th").
+  if (/^\d{1,6}[a-z]?(?:-\d{1,6}[a-z]?)?\s+[a-zA-Z\u00C0-\u024F]/i.test(q)) {
+    return true;
+  }
+  // Trailing house number after a multi-word street ("Unter den Linden 77")
+  if (
+    /^[a-zA-Z\u00C0-\u024F]{2,}(?:\s+[a-zA-Z\u00C0-\u024F.]{2,})+\s+\d{1,5}[a-z]?(?:\s*,|\s+[a-zA-Z\u00C0-\u024F]|$)/i.test(
+      q,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function queryMentionsRegion(
+  query: string,
+  city?: string | null,
+  state?: string | null,
+): boolean {
+  const q = query.toLowerCase();
+  const c = city?.trim().toLowerCase();
+  if (c && c.length >= 3 && q.includes(c)) return true;
+  const s = state?.trim().toLowerCase();
+  if (s && s.length >= 2) {
+    if (s.length >= 4 && q.includes(s)) return true;
+    const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`\\b${escaped}\\b`, "i").test(q)) return true;
+  }
+  return false;
+}
+
+function isTargetedHouseMatch(
+  query: string,
+  distanceMeters: number,
+  city?: string | null,
+  state?: string | null,
+): boolean {
+  return (
+    distanceMeters <= LOCAL_HOUSE_MATCH_RADIUS_METERS ||
+    queryMentionsRegion(query, city, state)
+  );
+}
+
+function photonRegion(props: Record<string, unknown>): string {
+  const city = typeof props.city === "string" ? props.city.trim() : "";
+  const state = typeof props.state === "string" ? props.state.trim() : "";
+  return [city, state].filter(Boolean).join(", ");
+}
+
 function photonTitle(props: Record<string, unknown>): string {
   const name = typeof props.name === "string" ? props.name.trim() : "";
   if (name) return name;
@@ -115,9 +266,8 @@ function photonTitle(props: Record<string, unknown>): string {
   const hn =
     typeof props.housenumber === "string" ? props.housenumber.trim() : "";
   const line1 = [hn, street].filter(Boolean).join(" ");
-  const city = typeof props.city === "string" ? props.city.trim() : "";
-  if (line1 && city) return `${line1}, ${city}`;
   if (line1) return line1;
+  const city = typeof props.city === "string" ? props.city.trim() : "";
   if (city) return city;
   const locality =
     typeof props.locality === "string" ? props.locality.trim() : "";
@@ -131,16 +281,10 @@ function photonSubtitle(
 ): string {
   const key = typeof props.osm_key === "string" ? props.osm_key : "";
   const val = typeof props.osm_value === "string" ? props.osm_value : "";
-  const kind =
-    key && val ? `${key} · ${val}` : key || val || "place";
-  const city = typeof props.city === "string" ? props.city : "";
-  const state = typeof props.state === "string" ? props.state : "";
-  const region = [city, state].filter(Boolean).join(", ");
-  const dist =
-    distanceMeters >= 1000
-      ? `${(distanceMeters / 1000).toFixed(1)} km`
-      : `${Math.round(distanceMeters)} m`;
-  return region ? `${kind} · ${dist} · ${region}` : `${kind} · ${dist}`;
+  const hasHouseNumber =
+    typeof props.housenumber === "string" && props.housenumber.trim().length > 0;
+  const category = hasHouseNumber ? "" : prettyOsmCategory(key, val);
+  return formatPlaceSubtitle(category, photonRegion(props), distanceMeters);
 }
 
 function photonStableId(
@@ -159,76 +303,216 @@ function photonStableId(
   return `photon:${lat.toFixed(5)},${lng.toFixed(5)}`;
 }
 
-export const photonPlacesProvider: NearbyPlacesProvider = {
-  async getNearbyPlaces({
-    latitude,
-    longitude,
-    radiusMeters,
-    query,
-    signal,
-    worldwide = false,
-  }: NearbyPlacesQuery) {
-    const q = query?.trim();
-    if (!q) return [];
+type ProviderSearchResult = {
+  places: NearbyPlace[];
+  hasTargetedHouseMatch: boolean;
+};
 
-    const params = new URLSearchParams({
-      q,
-      limit: worldwide ? "20" : "15",
+async function queryPhoton({
+  latitude,
+  longitude,
+  radiusMeters,
+  query,
+  signal,
+  worldwide = false,
+}: NearbyPlacesQuery): Promise<ProviderSearchResult> {
+  const q = query?.trim();
+  if (!q) return { places: [], hasTargetedHouseMatch: false };
+
+  const params = new URLSearchParams({
+    q,
+    limit: worldwide ? "20" : "15",
+  });
+  // Location bias helps disambiguate ("Springfield") without clipping results
+  // when `worldwide` is true — only the client-side distance filter is dropped.
+  params.set("lat", String(latitude));
+  params.set("lon", String(longitude));
+
+  const url = `${PHOTON_BASE_URL}?${params.toString()}`;
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "User-Agent": PLACES_USER_AGENT,
+        Accept: "application/json",
+      },
+      signal,
     });
-    // Location bias helps disambiguate ("Springfield") without clipping results
-    // when `worldwide` is true — only the client-side distance filter is dropped.
-    params.set("lat", String(latitude));
-    params.set("lon", String(longitude));
+  } catch (err) {
+    if (signal?.aborted) return { places: [], hasTargetedHouseMatch: false };
+    throw err;
+  }
 
-    const url = `${PHOTON_BASE_URL}?${params.toString()}`;
+  if (!response.ok) {
+    throw new Error(`Photon request failed: ${response.status}`);
+  }
 
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "User-Agent": PLACES_USER_AGENT,
-          Accept: "application/json",
-        },
-        signal,
-      });
-    } catch (err) {
-      if (signal?.aborted) return [];
-      throw err;
+  const data = (await response.json()) as PhotonResponse;
+  const features = data.features ?? [];
+  const origin = { latitude, longitude };
+  const maxDist = worldwide
+    ? Number.POSITIVE_INFINITY
+    : Math.max(radiusMeters * 1.35, radiusMeters + 500);
+
+  const mapped: NearbyPlace[] = [];
+  let hasTargetedHouseMatch = false;
+
+  for (const f of features) {
+    const props = f.properties ?? {};
+    const pt = pointFromPhotonGeometry(f.geometry);
+    if (!pt) continue;
+    const distance = haversineMeters(origin, pt);
+    if (!worldwide && distance > maxDist) continue;
+    const title = photonTitle(props);
+    const region = photonRegion(props);
+    const hn =
+      typeof props.housenumber === "string" ? props.housenumber.trim() : "";
+    const city = typeof props.city === "string" ? props.city.trim() : "";
+    const state = typeof props.state === "string" ? props.state.trim() : "";
+    if (hn && isTargetedHouseMatch(q, distance, city, state)) {
+      hasTargetedHouseMatch = true;
     }
+    mapped.push({
+      id: photonStableId(props, pt.latitude, pt.longitude),
+      title,
+      latitude: pt.latitude,
+      longitude: pt.longitude,
+      subtitle: photonSubtitle(props, distance),
+      address: joinCleanAddress(title, region),
+      distanceMeters: distance,
+    });
+  }
 
-    if (!response.ok) {
-      throw new Error(`Photon request failed: ${response.status}`);
-    }
+  mapped.sort((a, b) => (a.distanceMeters ?? 0) - (b.distanceMeters ?? 0));
+  return { places: mapped.slice(0, 10), hasTargetedHouseMatch };
+}
 
-    const data = (await response.json()) as PhotonResponse;
-    const features = data.features ?? [];
-    const origin = { latitude, longitude };
-    const maxDist = worldwide
-      ? Number.POSITIVE_INFINITY
-      : Math.max(radiusMeters * 1.35, radiusMeters + 500);
-
-    const mapped: NearbyPlace[] = [];
-    for (const f of features) {
-      const props = f.properties ?? {};
-      const pt = pointFromPhotonGeometry(f.geometry);
-      if (!pt) continue;
-      const distance = haversineMeters(origin, pt);
-      if (!worldwide && distance > maxDist) continue;
-      mapped.push({
-        id: photonStableId(props, pt.latitude, pt.longitude),
-        title: photonTitle(props),
-        latitude: pt.latitude,
-        longitude: pt.longitude,
-        subtitle: photonSubtitle(props, distance),
-        distanceMeters: distance,
-      });
-    }
-
-    mapped.sort((a, b) => (a.distanceMeters ?? 0) - (b.distanceMeters ?? 0));
-    return mapped.slice(0, 10);
+export const photonPlacesProvider: NearbyPlacesProvider = {
+  async getNearbyPlaces(args: NearbyPlacesQuery) {
+    return (await queryPhoton(args)).places;
   },
 };
+
+// ─── Native device geocoder (Android Google / iOS Apple Maps) ────────────────
+//
+// Free, on-device geocoding via `expo-location`. Used as a street-address
+// fallback when Photon misses house numbers (e.g. OSM address ranges like
+// "55-61" or unmapped US TIGER house numbers).
+
+function formatNativeAddress(
+  addr: Location.LocationGeocodedAddress,
+): { title: string; region: string; hasHouseNumber: boolean } | null {
+  const rawNum = addr.streetNumber?.trim() ?? "";
+  const street = addr.street?.trim() ?? "";
+  const name = addr.name?.trim() ?? "";
+  const nameIsJustNumber = /^\d{1,6}[a-z]?(?:-\d{1,6}[a-z]?)?$/i.test(name);
+  const nameStartsWithNumber =
+    /^\d{1,6}[a-z]?(?:-\d{1,6}[a-z]?)?\s+\S/i.test(name);
+
+  const hasHouseNumber =
+    Boolean(rawNum) || (nameIsJustNumber && Boolean(street)) || nameStartsWithNumber;
+
+  const title =
+    rawNum && street
+      ? `${rawNum} ${street}`
+      : nameIsJustNumber && street
+        ? `${name} ${street}`
+        : name || street;
+
+  if (!title) return null;
+  const city = addr.city?.trim() || addr.subregion?.trim() || "";
+  const state = addr.region?.trim() || "";
+  const region = [city, state].filter(Boolean).join(", ");
+  return { title, region, hasHouseNumber };
+}
+
+async function nativeGeocodeAddress({
+  latitude,
+  longitude,
+  radiusMeters,
+  query,
+  signal,
+  worldwide = false,
+}: NearbyPlacesQuery): Promise<ProviderSearchResult> {
+  if (Platform.OS !== "ios" && Platform.OS !== "android") {
+    return { places: [], hasTargetedHouseMatch: false };
+  }
+  const q = query?.trim();
+  if (!q || signal?.aborted) {
+    return { places: [], hasTargetedHouseMatch: false };
+  }
+
+  let coords: Location.LocationGeocodedLocation[];
+  try {
+    coords = await Location.geocodeAsync(q);
+  } catch {
+    return { places: [], hasTargetedHouseMatch: false };
+  }
+  if (signal?.aborted || coords.length === 0) {
+    return { places: [], hasTargetedHouseMatch: false };
+  }
+
+  const origin = { latitude, longitude };
+  const maxDist = worldwide
+    ? Number.POSITIVE_INFINITY
+    : Math.max(radiusMeters * 1.35, radiusMeters + 500);
+
+  const candidates = coords
+    .filter(
+      (c) =>
+        Number.isFinite(c.latitude) &&
+        Number.isFinite(c.longitude),
+    )
+    .map((c) => ({
+      latitude: c.latitude,
+      longitude: c.longitude,
+      distance: haversineMeters(origin, c),
+    }))
+    .filter((c) => worldwide || c.distance <= maxDist)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 2);
+
+  const places: NearbyPlace[] = [];
+  let hasTargetedHouseMatch = false;
+
+  for (const pt of candidates) {
+    if (signal?.aborted) break;
+    let formatted: ReturnType<typeof formatNativeAddress> = null;
+    try {
+      const reversed = await Location.reverseGeocodeAsync({
+        latitude: pt.latitude,
+        longitude: pt.longitude,
+      });
+      if (signal?.aborted) break;
+      if (reversed[0]) {
+        formatted = formatNativeAddress(reversed[0]);
+      }
+    } catch {
+      // Ignore reverse error; fall through below.
+    }
+
+    if (!formatted || !formatted.hasHouseNumber) continue;
+
+    const [city, state] = formatted.region.split(",").map((s) => s.trim());
+    const targeted = isTargetedHouseMatch(q, pt.distance, city, state);
+    if (!targeted) continue;
+
+    hasTargetedHouseMatch = true;
+    places.push({
+      id: `native:${pt.latitude.toFixed(5)},${pt.longitude.toFixed(5)}`,
+      title: formatted.title,
+      latitude: pt.latitude,
+      longitude: pt.longitude,
+      subtitle: formatPlaceSubtitle("", formatted.region, pt.distance),
+      address: joinCleanAddress(formatted.title, formatted.region),
+      distanceMeters: pt.distance,
+    });
+  }
+
+  return { places, hasTargetedHouseMatch };
+}
 
 // ─── Nominatim (OpenStreetMap) ───────────────────────────────────────────────
 //
@@ -267,6 +551,7 @@ type NominatimRawResult = {
   name?: string;
   type?: string;
   class?: string;
+  category?: string;
   address?: Record<string, string>;
 };
 
@@ -286,18 +571,44 @@ function metersToBoundingBox(
   };
 }
 
-function formatSubtitle(
+function nominatimRegion(address?: Record<string, string>): string {
+  if (!address) return "";
+  const city =
+    address.city ||
+    address.town ||
+    address.village ||
+    address.hamlet ||
+    address.municipality ||
+    "";
+  const state = address.state || "";
+  return [city.trim(), state.trim()].filter(Boolean).join(", ");
+}
+
+function nominatimTitle(entry: Partial<NominatimRawResult>): string {
+  const name = entry.name?.trim();
+  if (name) return name;
+  const addr = entry.address;
+  const line1 = [addr?.house_number, addr?.road]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  if (line1) return line1;
+  return entry.display_name?.split(",")[0]?.trim() || "Unnamed place";
+}
+
+function nominatimSubtitle(
   result: NominatimRawResult,
   distanceMeters: number,
 ): string {
-  const kind =
-    result.type ?? result.class ?? result.address?.amenity ?? "place";
-  const prettyKind = kind.replace(/_/g, " ");
-  const distance =
-    distanceMeters >= 1000
-      ? `${(distanceMeters / 1000).toFixed(1)} km`
-      : `${Math.round(distanceMeters)} m`;
-  return `${prettyKind} · ${distance}`;
+  const hasHouseNumber = Boolean(result.address?.house_number?.trim());
+  const key = result.category ?? result.class ?? "";
+  const val = result.type ?? result.address?.amenity ?? "";
+  const category = hasHouseNumber ? "" : prettyOsmCategory(key, val);
+  return formatPlaceSubtitle(
+    category,
+    nominatimRegion(result.address),
+    distanceMeters,
+  );
 }
 
 export const nominatimPlacesProvider: NearbyPlacesProvider = {
@@ -319,7 +630,18 @@ export const nominatimPlacesProvider: NearbyPlacesProvider = {
       limit: "10",
     });
     if (worldwide) {
-      // Global search — no viewbox / bounded (those force local-only matches).
+      // Soft bias toward the user's metro area without `bounded=1`, so local
+      // street addresses rank first even if the city is omitted, while explicit
+      // queries for other cities still return worldwide results.
+      const box = metersToBoundingBox(
+        latitude,
+        longitude,
+        NOMINATIM_SOFT_BIAS_RADIUS_METERS,
+      );
+      params.set(
+        "viewbox",
+        `${box.west},${box.north},${box.east},${box.south}`,
+      );
     } else {
       const box = metersToBoundingBox(latitude, longitude, radiusMeters);
       params.set("bounded", "1");
@@ -331,6 +653,7 @@ export const nominatimPlacesProvider: NearbyPlacesProvider = {
     const url = `${NOMINATIM_BASE_URL}?${params.toString()}`;
 
     await waitForRateLimit();
+    if (signal?.aborted) return [];
 
     let response: Response;
     try {
@@ -361,10 +684,8 @@ export const nominatimPlacesProvider: NearbyPlacesProvider = {
         latitude: lat,
         longitude: lng,
       });
-      const title =
-        entry.name?.trim() ||
-        entry.display_name.split(",")[0]?.trim() ||
-        "Unnamed place";
+      const title = nominatimTitle(entry);
+      const region = nominatimRegion(entry.address);
       const id = String(
         entry.osm_id ?? entry.place_id ?? `${entry.lat},${entry.lon}`,
       );
@@ -373,36 +694,102 @@ export const nominatimPlacesProvider: NearbyPlacesProvider = {
         title,
         latitude: lat,
         longitude: lng,
-        subtitle: formatSubtitle(entry, distance),
+        subtitle: nominatimSubtitle(entry, distance),
+        address: joinCleanAddress(title, region),
         distanceMeters: distance,
       };
     });
   },
 };
 
+function mergePlaces(
+  priority: NearbyPlace[],
+  secondary: NearbyPlace[],
+  limit = 10,
+): NearbyPlace[] {
+  const merged: NearbyPlace[] = [];
+  const seenIds = new Set<string>();
+
+  const pushIfUnique = (place: NearbyPlace) => {
+    if (merged.length >= limit) return;
+    if (seenIds.has(place.id)) return;
+    const normTitle = place.title.trim().toLowerCase();
+    const nearDup = merged.some(
+      (existing) =>
+        existing.title.trim().toLowerCase() === normTitle &&
+        haversineMeters(existing, place) <= 50,
+    );
+    if (nearDup) return;
+    seenIds.add(place.id);
+    merged.push(place);
+  };
+
+  for (const p of priority) pushIfUnique(p);
+  for (const p of secondary) pushIfUnique(p);
+  return merged;
+}
+
 /**
- * Schedule / map search: Photon first (fuzzy, fast), Nominatim if Photon is
- * empty or errors (e.g. instance down).
+ * Schedule / map / home address search:
+ * - Photon first for fast, fuzzy POI and place search.
+ * - When the query looks like a street address with a house number and Photon
+ *   didn't return a local/targeted house match (e.g. OSM house-number ranges
+ *   like "55-61" or unmapped US TIGER addresses), falls back to the native
+ *   device geocoder and Nominatim (soft-biased to the user's area) and puts
+ *   the exact address match at the top.
  */
 export const schedulePlacesSearchProvider: NearbyPlacesProvider = {
   async getNearbyPlaces(args) {
-    const q = args.query?.trim().toLowerCase() ?? "";
+    const rawQuery = args.query?.trim() ?? "";
+    const q = rawQuery.toLowerCase();
     if (!q) return [];
     // Snap bias coordinates to ~1 km so tiny GPS jitter reuses cached suggestions.
     const cacheKey = `${q}|${args.latitude.toFixed(2)},${args.longitude.toFixed(2)}|${args.worldwide ? "w" : args.radiusMeters}`;
     const cached = cacheGet(searchCache, cacheKey);
     if (cached) return cached;
 
+    let photon: ProviderSearchResult = {
+      places: [],
+      hasTargetedHouseMatch: false,
+    };
     try {
-      const fromPhoton = await photonPlacesProvider.getNearbyPlaces(args);
-      if (fromPhoton.length > 0) {
-        cacheSet(searchCache, cacheKey, fromPhoton, SEARCH_CACHE_TTL_MS);
-        return fromPhoton;
-      }
+      photon = await queryPhoton(args);
     } catch {
       if (args.signal?.aborted) return [];
-      // fall through to Nominatim
+      // fall through to address / Nominatim fallbacks
     }
+
+    if (args.signal?.aborted) return [];
+
+    if (looksLikeStreetAddress(rawQuery) && !photon.hasTargetedHouseMatch) {
+      const native = await nativeGeocodeAddress(args);
+      if (args.signal?.aborted) return [];
+
+      let nominatimMatches: NearbyPlace[] = [];
+      if (!native.hasTargetedHouseMatch) {
+        try {
+          nominatimMatches = await nominatimPlacesProvider.getNearbyPlaces(args);
+        } catch {
+          if (args.signal?.aborted) return [];
+          // Keep whatever Photon / native already returned.
+        }
+      }
+
+      const priority = [...native.places, ...nominatimMatches];
+      if (priority.length > 0 || photon.places.length > 0) {
+        const combined = mergePlaces(priority, photon.places);
+        if (combined.length > 0) {
+          cacheSet(searchCache, cacheKey, combined, SEARCH_CACHE_TTL_MS);
+        }
+        return combined;
+      }
+    }
+
+    if (photon.places.length > 0) {
+      cacheSet(searchCache, cacheKey, photon.places, SEARCH_CACHE_TTL_MS);
+      return photon.places;
+    }
+
     const fromNominatim = await nominatimPlacesProvider.getNearbyPlaces(args);
     if (fromNominatim.length > 0) {
       cacheSet(searchCache, cacheKey, fromNominatim, SEARCH_CACHE_TTL_MS);
@@ -441,9 +828,11 @@ async function photonReverse(
   if (!props) return null;
   const title = photonTitle(props);
   if (title === "Unnamed place") return null;
+  const region = photonRegion(props);
   return {
     id: photonStableId(props, latitude, longitude),
     title,
+    address: joinCleanAddress(title, region),
     latitude,
     longitude,
   };
@@ -458,9 +847,11 @@ async function nominatimReverse(
     lat: String(latitude),
     lon: String(longitude),
     format: "jsonv2",
+    addressdetails: "1",
     zoom: "18",
   });
   await waitForRateLimit();
+  if (signal?.aborted) return null;
   const response = await fetch(
     `${NOMINATIM_REVERSE_URL}?${params.toString()}`,
     {
@@ -475,12 +866,13 @@ async function nominatimReverse(
     throw new Error(`Nominatim reverse failed: ${response.status}`);
   }
   const entry = (await response.json()) as Partial<NominatimRawResult>;
-  const title =
-    entry.name?.trim() || entry.display_name?.split(",")[0]?.trim() || "";
-  if (!title) return null;
+  const title = nominatimTitle(entry);
+  if (!title || title === "Unnamed place") return null;
+  const region = nominatimRegion(entry.address);
   return {
     id: String(entry.osm_id ?? entry.place_id ?? `${latitude},${longitude}`),
     title,
+    address: joinCleanAddress(title, region),
     latitude,
     longitude,
   };
