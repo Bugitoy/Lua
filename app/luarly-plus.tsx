@@ -408,9 +408,9 @@ export default function LuarlyPlusScreen() {
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
-              paddingHorizontal: 20,
-              paddingTop: 16,
-              paddingBottom: billing.isPlus ? 16 : 18,
+              paddingHorizontal: 22,
+              paddingTop: 18,
+              paddingBottom: 24,
               alignItems: "center",
             }}
           >
@@ -438,17 +438,13 @@ export default function LuarlyPlusScreen() {
               </Text>
             </LinearGradient>
 
-            <View className="-my-1">
-              <MySpriteAvatar size={billing.isPlus ? 96 : 104} backdrop="transparent" />
+            <View className="mt-2 mb-3">
+              <MySpriteAvatar size={100} backdrop="transparent" />
             </View>
 
             <Text
-              className={
-                billing.isPlus
-                  ? "text-center text-lg text-neutral-900"
-                  : "text-center text-xl text-neutral-900"
-              }
-              style={{ fontFamily: Pixelify.bold }}
+              className="text-center text-base text-neutral-900"
+              style={{ fontFamily: Pixelify.bold, letterSpacing: 0.2 }}
               numberOfLines={1}
               adjustsFontSizeToFit
             >
@@ -456,9 +452,8 @@ export default function LuarlyPlusScreen() {
             </Text>
             {!billing.isPlus ? (
               <Text
-                className="mt-1 text-center text-xs leading-4 text-neutral-600"
+                className="mt-2.5 max-w-[270px] text-center text-[12px] leading-[18px] text-neutral-500"
                 style={{ fontFamily: Pixelify.regular }}
-                numberOfLines={2}
               >
                 {t("luarlyPlus.heroSubtitle")}
               </Text>
