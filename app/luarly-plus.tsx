@@ -407,7 +407,12 @@ export default function LuarlyPlusScreen() {
             locations={[0, 0.5, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20, alignItems: "center" }}
+            style={{
+              paddingHorizontal: 20,
+              paddingTop: 16,
+              paddingBottom: billing.isPlus ? 16 : 18,
+              alignItems: "center",
+            }}
           >
             <LinearGradient
               colors={ACH.shopGold}
@@ -434,21 +439,30 @@ export default function LuarlyPlusScreen() {
             </LinearGradient>
 
             <View className="-my-1">
-              <MySpriteAvatar size={118} backdrop="transparent" />
+              <MySpriteAvatar size={billing.isPlus ? 96 : 104} backdrop="transparent" />
             </View>
 
             <Text
-              className="text-center text-2xl text-neutral-900"
+              className={
+                billing.isPlus
+                  ? "text-center text-lg text-neutral-900"
+                  : "text-center text-xl text-neutral-900"
+              }
               style={{ fontFamily: Pixelify.bold }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
             >
               {billing.isPlus ? t("luarlyPlus.activeHeroTitle") : t("luarlyPlus.heroTitle")}
             </Text>
-            <Text
-              className="mt-1.5 text-center text-sm leading-5 text-neutral-600"
-              style={{ fontFamily: Pixelify.regular }}
-            >
-              {billing.isPlus ? t("luarlyPlus.activeHeroSubtitle") : t("luarlyPlus.heroSubtitle")}
-            </Text>
+            {!billing.isPlus ? (
+              <Text
+                className="mt-1 text-center text-xs leading-4 text-neutral-600"
+                style={{ fontFamily: Pixelify.regular }}
+                numberOfLines={2}
+              >
+                {t("luarlyPlus.heroSubtitle")}
+              </Text>
+            ) : null}
           </LinearGradient>
         </View>
 

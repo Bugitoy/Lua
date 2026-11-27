@@ -5,6 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.luarly.app",
       "sha256_cert_fingerprints": [
+        "0E:EE:6E:37:31:AA:D4:56:E6:3B:B4:69:A9:3A:D4:D8:26:F0:EB:C9:7A:B7:F3:1E:45:F7:5B:AE:9F:CF:60:45",
+        "6C:C6:B8:D4:6E:4C:6C:CC:B0:3E:29:F4:0C:5A:FB:FD:EB:89:3F:66:44:FE:C0:8C:53:1E:D1:A0:81:1E:13:A9",
+        "B6:D4:D0:88:8D:A8:C2:EE:52:C1:FB:EC:EA:04:33:FD:2D:F1:59:2E:B8:3D:38:F3:35:CD:2C:39:AE:15:A7:5B",
         "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
       ]
     }

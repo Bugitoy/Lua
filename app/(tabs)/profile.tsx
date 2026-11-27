@@ -232,7 +232,7 @@ export default function ProfileScreen() {
               <Text
                 className="mt-0.5 text-xs text-neutral-500"
                 style={{ fontFamily: Pixelify.regular }}
-                numberOfLines={2}
+                numberOfLines={1}
               >
                 {billing.isPlus
                   ? t("profile.luarlyPlus.activeSubtitle")
