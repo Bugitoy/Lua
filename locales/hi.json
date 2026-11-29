@@ -115,7 +115,13 @@
       "hint": "हटाने के लिए देर तक दबाएँ",
       "repeatMessage": "\"{{title}}\" दोहराया जाता है। सिर्फ़ इसे हटाएँ, या इसे और इसके बाद वाले सभी को?",
       "thisOnly": "सिर्फ़ यह लक्ष्य",
-      "thisAndFuture": "यह और आगे के लक्ष्य"
+      "thisAndFuture": "यह और आगे के लक्ष्य",
+      "multiTitle": "{{count}} लक्ष्य हटाएं?",
+      "multiMessage": "इस दिन से {{count}} चुने हुए लक्ष्य हटाएं?",
+      "multiRepeatMessage": "कुछ चुने लक्ष्य दोहराते हैं। केवल इस दिन हटाएं या भविष्य के दोहराव भी?",
+      "thisDayOnly": "केवल इस दिन",
+      "thisAndFutureMulti": "इस दिन और भविष्य के",
+      "multiConfirm": "{{count}} लक्ष्य हटाएं"
     },
     "scope": {
       "editTitle": "दोहराए जाने वाला लक्ष्य बदलें",
@@ -341,6 +347,12 @@
         "gymDay": "जिम डे",
         "studyDay": "अध्ययन दिन"
       }
+    },
+    "select": {
+      "count": "{{count}} चयनित",
+      "selectAll": "सभी चुनें",
+      "deselectAll": "चयन हटाएं",
+      "deleteButton": "हटाएं"
     }
   },
   "checkIn": {

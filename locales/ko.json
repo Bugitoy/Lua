@@ -115,7 +115,13 @@
       "hint": "길게 눌러 삭제",
       "repeatMessage": "\"{{title}}\"은(는) 반복되는 목표입니다. 이번 것만 삭제할까요, 아니면 이후의 것도 모두 삭제할까요?",
       "thisOnly": "이 목표만",
-      "thisAndFuture": "이 목표와 이후 목표"
+      "thisAndFuture": "이 목표와 이후 목표",
+      "multiTitle": "목표 {{count}}개를 삭제할까요?",
+      "multiMessage": "선택한 목표 {{count}}개를 이 날짜에서 삭제할까요?",
+      "multiRepeatMessage": "반복 목표가 포함되어 있습니다. 오늘만 삭제할까요, 이후 반복도 중단할까요?",
+      "thisDayOnly": "이 날짜만",
+      "thisAndFutureMulti": "이 날짜 및 이후 반복",
+      "multiConfirm": "목표 {{count}}개 삭제"
     },
     "scope": {
       "editTitle": "반복 목표 변경",
@@ -340,6 +346,12 @@
         "gymDay": "운동 날",
         "studyDay": "공부 날"
       }
+    },
+    "select": {
+      "count": "{{count}}개 선택됨",
+      "selectAll": "전체 선택",
+      "deselectAll": "선택 해제",
+      "deleteButton": "삭제"
     }
   },
   "checkIn": {

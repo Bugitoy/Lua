@@ -115,7 +115,13 @@
       "hint": "Lange drücken zum Entfernen",
       "repeatMessage": "„{{title}}“ wiederholt sich. Nur dieses entfernen oder dieses und alle folgenden?",
       "thisOnly": "Nur dieses Ziel",
-      "thisAndFuture": "Dieses und alle folgenden"
+      "thisAndFuture": "Dieses und alle folgenden",
+      "multiTitle": "{{count}} Ziele entfernen?",
+      "multiMessage": "Die {{count}} ausgewählten Ziele von diesem Tag entfernen?",
+      "multiRepeatMessage": "Einige ausgewählte Ziele wiederholen sich. Nur für diesen Tag oder auch zukünftige entfernen?",
+      "thisDayOnly": "Nur dieser Tag",
+      "thisAndFutureMulti": "Dieser Tag & zukünftige",
+      "multiConfirm": "{{count}} Ziele entfernen"
     },
     "scope": {
       "editTitle": "Wiederkehrendes Ziel ändern",
@@ -341,6 +347,12 @@
         "gymDay": "Trainingstag",
         "studyDay": "Lerntag"
       }
+    },
+    "select": {
+      "count": "{{count}} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "deselectAll": "Auswahl aufheben",
+      "deleteButton": "Löschen"
     }
   },
   "checkIn": {

@@ -115,7 +115,13 @@
       "hint": "Toque e segure para remover",
       "repeatMessage": "\"{{title}}\" se repete. Remover só esta ou esta e todas as seguintes?",
       "thisOnly": "Só esta meta",
-      "thisAndFuture": "Esta e as seguintes"
+      "thisAndFuture": "Esta e as seguintes",
+      "multiTitle": "Remover {{count}} metas?",
+      "multiMessage": "Remover as {{count}} metas selecionadas deste dia?",
+      "multiRepeatMessage": "Algumas metas se repetem. Remover só deste dia ou também repetições futuras?",
+      "thisDayOnly": "Só este dia",
+      "thisAndFutureMulti": "Este dia e futuras",
+      "multiConfirm": "Remover {{count}} metas"
     },
     "scope": {
       "editTitle": "Alterar uma meta que se repete",
@@ -341,6 +347,12 @@
         "gymDay": "Dia de treino",
         "studyDay": "Dia de estudo"
       }
+    },
+    "select": {
+      "count": "{{count}} selecionados",
+      "selectAll": "Selecionar tudo",
+      "deselectAll": "Desmarcar tudo",
+      "deleteButton": "Excluir"
     }
   },
   "checkIn": {

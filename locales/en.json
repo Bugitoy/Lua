@@ -115,7 +115,13 @@
       "hint": "Long-press to remove",
       "repeatMessage": "\"{{title}}\" repeats. Remove just this one, or this one and every one after it?",
       "thisOnly": "This goal only",
-      "thisAndFuture": "This and future goals"
+      "thisAndFuture": "This and future goals",
+      "multiTitle": "Remove {{count}} goals?",
+      "multiMessage": "Remove the {{count}} selected goals from this day?",
+      "multiRepeatMessage": "Some selected goals repeat. Remove them for this day only, or stop future repeats too?",
+      "thisDayOnly": "This day only",
+      "thisAndFutureMulti": "This day & future repeats",
+      "multiConfirm": "Remove {{count}} goals"
     },
     "scope": {
       "editTitle": "Change a repeating goal",
@@ -341,6 +347,12 @@
         "gymDay": "Gym day",
         "studyDay": "Study day"
       }
+    },
+    "select": {
+      "count": "{{count}} selected",
+      "selectAll": "Select all",
+      "deselectAll": "Deselect all",
+      "deleteButton": "Delete"
     }
   },
   "checkIn": {

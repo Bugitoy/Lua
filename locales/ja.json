@@ -115,7 +115,13 @@
       "hint": "長押しで削除",
       "repeatMessage": "「{{title}}」は繰り返しの目標です。この回だけ削除しますか？それとも今後の分もすべて削除しますか？",
       "thisOnly": "この目標のみ",
-      "thisAndFuture": "この目標と今後の目標"
+      "thisAndFuture": "この目標と今後の目標",
+      "multiTitle": "{{count}}件の目標を削除しますか？",
+      "multiMessage": "選択した{{count}}件の目標をこの日から削除しますか？",
+      "multiRepeatMessage": "繰り返しの目標が含まれています。この日のみ削除しますか、以降も削除しますか？",
+      "thisDayOnly": "この日のみ",
+      "thisAndFutureMulti": "この日と今後の繰り返し",
+      "multiConfirm": "{{count}}件を削除"
     },
     "scope": {
       "editTitle": "繰り返しの目標を変更",
@@ -340,6 +346,12 @@
         "gymDay": "ジムの日",
         "studyDay": "勉強の日"
       }
+    },
+    "select": {
+      "count": "{{count}}件を選択中",
+      "selectAll": "すべて選択",
+      "deselectAll": "選択解除",
+      "deleteButton": "削除"
     }
   },
   "checkIn": {

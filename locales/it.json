@@ -115,7 +115,13 @@
       "hint": "Tieni premuto per rimuovere",
       "repeatMessage": "\"{{title}}\" si ripete. Rimuovere solo questo o questo e tutti i successivi?",
       "thisOnly": "Solo questo obiettivo",
-      "thisAndFuture": "Questo e i successivi"
+      "thisAndFuture": "Questo e i successivi",
+      "multiTitle": "Rimuovere {{count}} obiettivi?",
+      "multiMessage": "Rimuovere i {{count}} obiettivi selezionati da questo giorno?",
+      "multiRepeatMessage": "Alcuni obiettivi si ripetono. Rimuoverli solo per questo giorno o anche i futuri?",
+      "thisDayOnly": "Solo questo giorno",
+      "thisAndFutureMulti": "Questo giorno e futuri",
+      "multiConfirm": "Rimuovi {{count}} obiettivi"
     },
     "scope": {
       "editTitle": "Modifica un obiettivo ricorrente",
@@ -341,6 +347,12 @@
         "gymDay": "Palestra",
         "studyDay": "Studio"
       }
+    },
+    "select": {
+      "count": "{{count}} selezionati",
+      "selectAll": "Seleziona tutto",
+      "deselectAll": "Deseleziona tutto",
+      "deleteButton": "Elimina"
     }
   },
   "checkIn": {

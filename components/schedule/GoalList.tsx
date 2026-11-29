@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { Fragment, memo } from "react";
+import { Fragment, memo, useRef } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { RoundedCheckmark } from "@/components/achievements/RoundedCheckmark";
 import type { PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { PixelReactionIcon } from "@/components/map/PixelReactionIcon";
 import { Pixelify } from "@/constants/fonts";
@@ -110,6 +111,8 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
   const {
     status,
     onTickOff,
+    selectionMode = false,
+    selected = false,
     isPrivate = false,
     isNew = false,
   } = goal;
@@ -128,33 +131,87 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
               ? { text: t("schedule.card.planned"), color: MUTED }
               : { text: t("schedule.card.notReached"), color: MUTED };
 
-  const canTick = status === "reached" && onTickOff != null;
-  const hint = goal.onPress ? t("schedule.card.editHint") : goal.onLongPress ? t("schedule.remove.hint") : undefined;
-  const handleLongPress = goal.onLongPress
-    ? () => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        goal.onLongPress?.();
-      }
-    : undefined;
+  const suppressNextPressRef = useRef(false);
+
+  const canTick = !selectionMode && status === "reached" && onTickOff != null;
+  const hint = selectionMode
+    ? undefined
+    : goal.onPress
+      ? t("schedule.card.editHint")
+      : goal.onLongPress
+        ? t("schedule.remove.hint")
+        : undefined;
+
+  const handleLongPress = () => {
+    if (selectionMode || !goal.onLongPress) return;
+    // Prevent the finger-lift `onPress` after entering selection mode from immediately deselecting this row.
+    suppressNextPressRef.current = true;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    goal.onLongPress();
+  };
+
+  const handlePress = () => {
+    if (suppressNextPressRef.current) {
+      suppressNextPressRef.current = false;
+      return;
+    }
+    goal.onPress?.();
+  };
+
+  const canLongPress = selectionMode || goal.onLongPress != null;
 
   return (
     <Pressable
-      onPress={goal.onPress}
-      onLongPress={handleLongPress}
+      onPress={goal.onPress ? handlePress : undefined}
+      onLongPress={canLongPress ? handleLongPress : undefined}
+      onPressOut={() => {
+        // Clear the suppression guard shortly after release in case Pressability suppresses onPress itself.
+        if (suppressNextPressRef.current) {
+          setTimeout(() => {
+            suppressNextPressRef.current = false;
+          }, 50);
+        }
+      }}
       disabled={!goal.onPress && !goal.onLongPress}
+      accessibilityRole={selectionMode ? "checkbox" : undefined}
+      accessibilityState={selectionMode ? { checked: selected } : undefined}
       accessibilityHint={hint}
       className="px-4 py-3.5 active:bg-neutral-50"
+      style={
+        selected
+          ? { backgroundColor: "#FEF2F2" }
+          : isNew
+            ? { backgroundColor: "#F7FEF9" }
+            : undefined
+      }
     >
       <View className="flex-row items-center gap-3">
-        <Pressable
-          onPress={canTick ? onTickOff : undefined}
-          disabled={!canTick}
-          hitSlop={8}
-          accessibilityRole={canTick ? "button" : undefined}
-          accessibilityLabel={canTick ? t("schedule.card.tickOffLabel", { title: goal.title }) : undefined}
-        >
-          <StatusCircle status={status} />
-        </Pressable>
+        {selectionMode ? (
+          <View
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              borderWidth: 2,
+              borderColor: selected ? MISSED_RED : "#D4D4D4",
+              backgroundColor: selected ? MISSED_RED : "#FFFFFF",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {selected ? <RoundedCheckmark size={12} color="#FFFFFF" /> : null}
+          </View>
+        ) : (
+          <Pressable
+            onPress={canTick ? onTickOff : undefined}
+            disabled={!canTick}
+            hitSlop={8}
+            accessibilityRole={canTick ? "button" : undefined}
+            accessibilityLabel={canTick ? t("schedule.card.tickOffLabel", { title: goal.title }) : undefined}
+          >
+            <StatusCircle status={status} />
+          </Pressable>
+        )}
 
         <View className="min-w-0 flex-1">
           <View className="flex-row flex-wrap items-center gap-1.5">
@@ -242,7 +299,7 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
         </View>
       ) : null}
 
-      {goal.coopWith || goal.onInvite ? (
+      {goal.coopWith || (!selectionMode && goal.onInvite) ? (
         <View className="mt-2 flex-row flex-wrap items-center gap-1.5" style={{ marginLeft: 38 }}>
           {goal.coopWith ? (
             <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5">
@@ -252,7 +309,7 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
               </Text>
             </View>
           ) : null}
-          {goal.onInvite ? (
+          {!selectionMode && goal.onInvite ? (
             <Pressable
               onPress={() => {
                 void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

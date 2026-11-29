@@ -3,7 +3,7 @@ import { useIsFocused } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { Link } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { BackHandler, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -480,26 +480,105 @@ export default function ScheduleScreen() {
     [isPlus, selectDay, sheetTarget, t, today],
   );
 
-  /** The goal being removed, while "Remove goal?" is open. */
-  const [removing, setRemoving] = useState<{ target: GoalTarget; title: string } | null>(null);
-  const confirmRemove = useCallback((target: GoalTarget, title: string) => {
-    setRemoving({ target, title });
+  // ─── Multi-select deletion ──────────────────────────────────────────────────
+
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const selectionMode = selectedKeys.length > 0;
+
+  useEffect(() => {
+    setSelectedKeys([]);
+  }, [selectedDay, filter]);
+
+  useEffect(() => {
+    if (!selectionMode) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setSelectedKeys([]);
+      return true;
+    });
+    return () => sub.remove();
+  }, [selectionMode]);
+
+  const selectableCards = useMemo(
+    () => shownCards.filter((c) => c.target != null),
+    [shownCards],
+  );
+
+  // Drop keys that no longer exist if goals changed underneath.
+  useEffect(() => {
+    setSelectedKeys((prev) => {
+      if (prev.length === 0) return prev;
+      const valid = new Set(selectableCards.map((c) => c.key));
+      const next = prev.filter((k) => valid.has(k));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [selectableCards]);
+
+  const startSelection = useCallback((key: string) => {
+    setSelectedKeys([key]);
   }, []);
+
+  const toggleSelection = useCallback((key: string) => {
+    void Haptics.selectionAsync();
+    setSelectedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  }, []);
+
+  const allSelected =
+    selectableCards.length > 0 && selectedKeys.length === selectableCards.length;
+
+  const toggleSelectAll = useCallback(() => {
+    void Haptics.selectionAsync();
+    if (allSelected) {
+      setSelectedKeys([]);
+    } else {
+      setSelectedKeys(selectableCards.map((c) => c.key));
+    }
+  }, [allSelected, selectableCards]);
+
+  const cancelSelection = useCallback(() => {
+    setSelectedKeys([]);
+  }, []);
+
+  /** The goal(s) being removed, while "Remove goal?" is open. */
+  const [removing, setRemoving] = useState<{ target: GoalTarget; title: string }[] | null>(null);
+  const promptRemoveSelected = useCallback(() => {
+    const selectedSet = new Set(selectedKeys);
+    const items = selectableCards
+      .filter((c) => selectedSet.has(c.key) && c.target != null)
+      .map((c) => ({ target: c.target!, title: c.title }));
+    if (items.length === 0) return;
+    setRemoving(items);
+  }, [selectableCards, selectedKeys]);
+
   const finishRemove = useCallback(
     (scope: RepeatScope) => {
-      if (removing) removeGoal(removing.target, scope, today);
+      if (removing) {
+        for (const entry of removing) {
+          removeGoal(entry.target, scope, today);
+        }
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
       setRemoving(null);
+      setSelectedKeys([]);
     },
     [removing, today],
   );
-  const removingDay = removing
-    ? formatAppDate(startOfDay(removing.target.kind === "planned" ? removing.target.day : today), {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      })
-    : "";
 
+  const removingHasRepeating = removing ? removing.some((r) => isRepeating(r.target)) : false;
+  const removingDay =
+    removing && removing.length > 0
+      ? formatAppDate(
+          startOfDay(removing[0].target.kind === "planned" ? removing[0].target.day : today),
+          {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          },
+        )
+      : "";
+
+  const selectedKeySet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
   const newGoalIdSet = useMemo(
     () =>
       appliedToast && appliedToast.day === selectedDay
@@ -517,6 +596,7 @@ export default function ScheduleScreen() {
           (card.status === "reached" || card.status === "complete")
             ? findMyPinForGoal(myArrivalPins, target.item)
             : undefined;
+        const isSelected = selectedKeySet.has(card.key);
         return {
           key: card.key,
           time: card.time,
@@ -529,20 +609,38 @@ export default function ScheduleScreen() {
           status: card.status,
           xpEarned: card.xpEarned,
           coopWith: card.coopWith,
-          onInvite: card.invitePayload
-            ? () => setInviteTarget(card.invitePayload!)
-            : undefined,
+          selectionMode,
+          selected: isSelected,
+          onInvite:
+            !selectionMode && card.invitePayload
+              ? () => setInviteTarget(card.invitePayload!)
+              : undefined,
           arrivalPin,
-          onShowReactors: setReactorsTarget,
-          onPress: target && card.status !== "complete" ? () => openEdit(target) : undefined,
-          onLongPress: target ? () => confirmRemove(target, card.title) : undefined,
+          onShowReactors: selectionMode ? undefined : setReactorsTarget,
+          onPress: selectionMode
+            ? target
+              ? () => toggleSelection(card.key)
+              : undefined
+            : target && card.status !== "complete"
+              ? () => openEdit(target)
+              : undefined,
+          onLongPress: !selectionMode && target ? () => startSelection(card.key) : undefined,
           onTickOff:
-            target?.kind === "today" && card.status === "reached"
+            !selectionMode && target?.kind === "today" && card.status === "reached"
               ? () => tickOffGoal(target.item.id)
               : undefined,
         };
       }),
-    [confirmRemove, myArrivalPins, openEdit, shownCards],
+    [
+      myArrivalPins,
+      newGoalIdSet,
+      openEdit,
+      selectedKeySet,
+      selectionMode,
+      shownCards,
+      startSelection,
+      toggleSelection,
+    ],
   );
 
   const tabBarClearance = Platform.OS === "ios" ? 88 : 72;
@@ -717,7 +815,73 @@ export default function ScheduleScreen() {
         )}
       </ScrollView>
 
-      {appliedToast && appliedToast.day === selectedDay ? (
+      {selectionMode ? (
+        <View
+          className="absolute left-5 right-5 z-20 flex-row items-center justify-between gap-2 rounded-2xl bg-white px-3.5 py-2.5"
+          style={{
+            bottom: fabBottom,
+            borderWidth: 1.5,
+            borderColor: "#E5E7EB",
+            shadowColor: "#111827",
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.14,
+            shadowRadius: 14,
+            elevation: 12,
+          }}
+        >
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={cancelSelection}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={t("common.cancel")}
+              style={({ pressed }) => ({
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                backgroundColor: "#F3F4F6",
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: pressed ? 0.7 : 1,
+              })}
+            >
+              <Ionicons name="close" size={18} color="#374151" />
+            </Pressable>
+            <View>
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 13.5, color: "#111827" }}>
+                {t("schedule.select.count", { count: selectedKeys.length })}
+              </Text>
+              {selectableCards.length > 1 ? (
+                <Pressable onPress={toggleSelectAll} hitSlop={6} accessibilityRole="button">
+                  <Text style={{ fontFamily: Pixelify.semibold, fontSize: 11.5, color: LUA_GREEN }}>
+                    {allSelected ? t("schedule.select.deselectAll") : t("schedule.select.selectAll")}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+
+          <Pressable
+            onPress={promptRemoveSelected}
+            accessibilityRole="button"
+            accessibilityLabel={t("schedule.select.deleteButton")}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              height: 40,
+              paddingHorizontal: 14,
+              borderRadius: 13,
+              backgroundColor: pressed ? "#B91C1C" : "#DC2626",
+            })}
+          >
+            <Ionicons name="trash-outline" size={16} color="#FFFFFF" />
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 13.5, color: "#FFFFFF" }}>
+              {t("schedule.select.deleteButton")}
+            </Text>
+          </Pressable>
+        </View>
+      ) : appliedToast && appliedToast.day === selectedDay ? (
         <View
           className="absolute left-4 right-4 z-20 flex-row items-center gap-3.5 rounded-2xl px-4 py-3"
           style={{
@@ -862,40 +1026,63 @@ export default function ScheduleScreen() {
       />
 
       <Modal
-        visible={removing != null}
+        visible={removing != null && removing.length > 0}
         transparent
         animationType="fade"
         statusBarTranslucent
         onRequestClose={closeRemoving}
       >
-        {removing ? (
+        {removing && removing.length > 0 ? (
           <ChoicePrompt
             icon="trash-outline"
             tone="danger"
-            title={t("schedule.remove.title")}
+            title={
+              removing.length === 1
+                ? t("schedule.remove.title")
+                : t("schedule.remove.multiTitle", { count: removing.length })
+            }
             message={
-              isRepeating(removing.target)
-                ? t("schedule.remove.repeatMessage", { title: removing.title })
-                : t("schedule.remove.message", { title: removing.title })
+              removing.length === 1
+                ? removingHasRepeating
+                  ? t("schedule.remove.repeatMessage", { title: removing[0].title })
+                  : t("schedule.remove.message", { title: removing[0].title })
+                : removingHasRepeating
+                  ? t("schedule.remove.multiRepeatMessage", { count: removing.length })
+                  : t("schedule.remove.multiMessage", { count: removing.length })
             }
             onCancel={closeRemoving}
             choices={
-              isRepeating(removing.target)
+              removingHasRepeating
                 ? [
                     {
-                      label: t("schedule.remove.thisOnly"),
+                      label:
+                        removing.length === 1
+                          ? t("schedule.remove.thisOnly")
+                          : t("schedule.remove.thisDayOnly"),
                       detail: t("schedule.scope.onlyDay", { date: removingDay }),
                       tone: "neutral",
                       onPress: () => finishRemove("this"),
                     },
                     {
-                      label: t("schedule.remove.thisAndFuture"),
+                      label:
+                        removing.length === 1
+                          ? t("schedule.remove.thisAndFuture")
+                          : t("schedule.remove.thisAndFutureMulti"),
                       detail: t("schedule.scope.fromDay", { date: removingDay }),
                       tone: "danger",
                       onPress: () => finishRemove("future"),
                     },
                   ]
-                : [{ label: t("schedule.remove.confirm"), tone: "danger", onPress: () => finishRemove("this") }]
+                : [
+                    {
+                      label:
+                        removing.length === 1
+                          ? t("schedule.remove.confirm")
+                          : t("schedule.remove.multiConfirm", { count: removing.length }),
+                      tone: "danger",
+                      onPress: () => finishRemove("this"),
+                    },
+                  ]
             }
           />
         ) : null}

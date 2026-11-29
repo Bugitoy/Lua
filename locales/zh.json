@@ -115,7 +115,13 @@
       "hint": "长按删除",
       "repeatMessage": "“{{title}}”是重复目标。只删除这一次，还是删除这一次及之后的所有目标？",
       "thisOnly": "仅此目标",
-      "thisAndFuture": "此目标及之后的目标"
+      "thisAndFuture": "此目标及之后的目标",
+      "multiTitle": "删除 {{count}} 个目标？",
+      "multiMessage": "从当天移除所选的 {{count}} 个目标？",
+      "multiRepeatMessage": "所选目标中包含重复项。仅移除当天，还是同时停止后续重复？",
+      "thisDayOnly": "仅当天",
+      "thisAndFutureMulti": "当天及后续重复",
+      "multiConfirm": "删除 {{count}} 个目标"
     },
     "scope": {
       "editTitle": "更改重复目标",
@@ -340,6 +346,12 @@
         "gymDay": "健身日",
         "studyDay": "学习日"
       }
+    },
+    "select": {
+      "count": "已选 {{count}} 项",
+      "selectAll": "全选",
+      "deselectAll": "取消全选",
+      "deleteButton": "删除"
     }
   },
   "checkIn": {
