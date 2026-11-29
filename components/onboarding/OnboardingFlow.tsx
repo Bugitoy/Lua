@@ -49,6 +49,7 @@ import { Pixelify } from "@/constants/fonts";
 import { ensureForegroundLocationPermission } from "@/lib/locationPermission";
 import { setPermissionPromptDeferred } from "@/lib/onboarding";
 import { DEFAULT_PROFILE, getProfile, loadProfile, updateProfile } from "@/lib/profileStore";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 type OnboardingFlowProps = {
   /** `"firstLaunch"` runs on initial install; `"replay"` opens from Profile with a close control. */
@@ -156,6 +157,7 @@ function OnboardingFlowInner({
   onFinished,
 }: OnboardingFlowProps) {
   const { width: vw, height: vh } = useWindowDimensions();
+  const { gutter } = useScreenLayout();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
 
@@ -823,10 +825,10 @@ function OnboardingFlowInner({
         </View>
       </GestureDetector>
 
-      {/* Bottom Tour Dots & 56px Primary Button */}
+      {/* Bottom Tour Dots & 56px Primary Button (a centred 480 dp column on tablets) */}
       <View
         style={{
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter(24, 480),
           paddingBottom: bottomInset + (step === PERMISSIONS_SCREEN_INDEX ? 6 : 22),
           paddingTop: 6,
           gap: 18,
