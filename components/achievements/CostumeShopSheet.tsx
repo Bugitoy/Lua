@@ -37,7 +37,7 @@ import {
   useBilling,
   type BillingErrorCode,
 } from "@/lib/billing";
-import { useSheetFrame } from "@/lib/screenLayout";
+import { screenClassFor, sheetWidthFor, useSheetFrame } from "@/lib/screenLayout";
 
 const COLUMNS = 3;
 const GAP = 10;
@@ -426,10 +426,12 @@ function ShopGrid({
 }) {
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
-  // Sized from the grid's measured width, so the tiles fill the card whether the shop
-  // is a phone's bottom sheet or a wider tablet dialog. The estimate covers the first frame.
-  const [gridWidth, setGridWidth] = useState<number | null>(null);
-  const inner = gridWidth ?? Math.min(windowWidth - 40, 430) - 2 * CARD_PADDING;
+  // Worked out from the sheet's known width rather than measured, so the tiles are the right
+  // size on the first frame and nothing re-renders while the sheet slides in.
+  const sheetInner = sheetWidthFor(windowWidth) - 40; // the sheet's px-5
+  // Phones keep their 430 dp cap; the tablet dialog is already capped by its own width.
+  const cardWidth = screenClassFor(windowWidth) === "compact" ? Math.min(sheetInner, 430) : sheetInner;
+  const inner = cardWidth - 2 * CARD_PADDING;
   const tileWidth = Math.floor((inner - (COLUMNS - 1) * GAP) / COLUMNS);
 
   return (
@@ -446,11 +448,7 @@ function ShopGrid({
           {t("achievements.shop.hint")}
         </Text>
       </View>
-      <View
-        className="flex-row flex-wrap"
-        style={{ gap: GAP }}
-        onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
-      >
+      <View className="flex-row flex-wrap" style={{ gap: GAP }}>
         {COSTUMES.map((costume) => {
           const name = t(`achievements.costumes.${costume.id}`);
           const isOwned = owned.has(costume.id);

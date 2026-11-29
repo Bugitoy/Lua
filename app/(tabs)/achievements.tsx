@@ -115,7 +115,6 @@ export default function AchievementsScreen() {
   const reduceMotion = useReducedMotion();
   const isFocused = useIsFocused();
   const onScreen = useIsOnScreen();
-  const active = isFocused && onScreen;
 
   const { equipped, hydrated, devXpBonus, skin, costume: rawCostume, ownedCostumes, shopOpened } =
     useAchievements();
@@ -132,6 +131,9 @@ export default function AchievementsScreen() {
   /** False until saved outfit is loaded, so the avatar mounts already dressed. */
   const [ready, setReady] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  // Lua, the milestones path and the Shop button stop animating while the shop covers them,
+  // so the shop's slide-in and its 16 costume previews get the frames to themselves.
+  const active = isFocused && onScreen && !shopOpen;
 
   const xpCounter = useSharedValue(xp);
   const xpFlashWhite = useSharedValue(xp);

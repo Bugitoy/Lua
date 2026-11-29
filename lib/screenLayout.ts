@@ -19,6 +19,19 @@ export const CONTENT_MAX_WIDTH = 720;
 export const WIDE_MAX_WIDTH = 1120;
 /** Widest a sheet or pop-up gets once it's shown as a centred dialog. */
 export const DIALOG_MAX_WIDTH = 560;
+/** Space kept between a tablet dialog and the screen edges. */
+export const DIALOG_SCREEN_MARGIN = 24;
+
+/**
+ * Width of a sheet on screen: the full window on phones, the centred dialog on tablets.
+ * For content that must size itself before the first layout (so it doesn't re-render
+ * while the sheet animates in).
+ */
+export function sheetWidthFor(windowWidth: number): number {
+  return screenClassFor(windowWidth) === "compact"
+    ? windowWidth
+    : Math.min(windowWidth - 2 * DIALOG_SCREEN_MARGIN, DIALOG_MAX_WIDTH);
+}
 
 export function screenClassFor(width: number): ScreenClass {
   if (width >= EXPANDED_MIN_WIDTH) return "expanded";
@@ -72,7 +85,12 @@ export type SheetFrame = {
 
 const PHONE_SHEET_FRAME: SheetFrame = { container: undefined, sheet: undefined };
 const WIDE_SHEET_FRAME: SheetFrame = {
-  container: { justifyContent: "center", alignItems: "center", paddingHorizontal: 24, paddingVertical: 32 },
+  container: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: DIALOG_SCREEN_MARGIN,
+    paddingVertical: 32,
+  },
   sheet: {
     width: "100%",
     maxWidth: DIALOG_MAX_WIDTH,
