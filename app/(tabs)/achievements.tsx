@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { type LayoutChangeEvent, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { type LayoutChangeEvent, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -66,6 +66,8 @@ import { useScreenLayout } from "@/lib/screenLayout";
 
 const MAX_COLUMN_WIDTH = 430;
 const SIDE_MARGIN = 16;
+/** Space between the Lua pane and the wardrobe pane on landscape tablets. */
+const PANE_GAP = 48;
 const COUNT_UP = { duration: 1100, easing: Easing.out(Easing.cubic) };
 /** How far the white and bright-green tile flashes trail the counting XP. */
 const FLASH_WHITE_MS = 140;
@@ -86,8 +88,11 @@ export default function AchievementsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const { contentAreaWidth } = useScreenLayout();
-  const columnWidth = Math.min(contentAreaWidth - 2 * SIDE_MARGIN, MAX_COLUMN_WIDTH);
+  const { contentAreaWidth, isExpanded } = useScreenLayout();
+  // Landscape tablets show Lua and the wardrobe side by side, one column each.
+  const columnWidth = isExpanded
+    ? Math.min((contentAreaWidth - 2 * SIDE_MARGIN - PANE_GAP) / 2, MAX_COLUMN_WIDTH)
+    : Math.min(contentAreaWidth - 2 * SIDE_MARGIN, MAX_COLUMN_WIDTH);
   const scrollY = useSharedValue(0);
   const unlockPathTop = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({
@@ -327,151 +332,187 @@ export default function AchievementsScreen() {
       ? t("achievements.a11y.avatarWearing", { items: wornNames.join(", ") })
       : t("achievements.a11y.avatar");
 
+  // Built once, then placed in one column (phones, portrait tablets) or two panes.
+  const luaPane = (
+    <>
+      <View className="mb-4 flex-row items-center justify-between gap-3">
+        <Text
+          className="min-w-0 flex-1 text-3xl"
+          style={{ fontFamily: Pixelify.bold, color: ACH.text }}
+        >
+          {t("achievements.title")}
+        </Text>
+        {/* The free build sells nothing, so it has no Costume Shop. */}
+        {MONETIZATION_ENABLED ? (
+          <ShopButton
+            showNew={!shopOpened}
+            active={active}
+            reduceMotion={reduceMotion}
+            onPress={openShop}
+            label={t("achievements.shop.button")}
+            newLabel={t("achievements.shop.new")}
+            accessibilityLabel={t("achievements.a11y.shop")}
+            accessibilityHint={t("achievements.a11y.shopHint")}
+          />
+        ) : null}
+      </View>
+
+      <Pressable
+        onPress={openXpBreakdown}
+        accessibilityRole="button"
+        accessibilityLabel={t("achievements.xpBarLabel", {
+          xp: formatXp(xp, locale),
+          next: formatXp(nextStopXp(xp), locale),
+        })}
+        accessibilityHint={t("xpBreakdown.openHint")}
+        className="active:opacity-85"
+        style={{ zIndex: 2 }}
+      >
+        <XpBar
+          width={columnWidth}
+          xp={xpCounter}
+          separator={thousandsSeparator(locale)}
+          amountPrefix={amountPrefix}
+          amountSuffix={amountSuffix}
+          accessibilityLabel={t("achievements.xpBarLabel", {
+            xp: formatXp(xp, locale),
+            next: formatXp(nextStopXp(xp), locale),
+          })}
+        />
+      </Pressable>
+
+      {ready ? (
+        <LuaAvatarStage
+          ref={avatar}
+          width={columnWidth}
+          sheets={sheets}
+          skin={skin}
+          equipped={worn}
+          costume={costume}
+          scrollY={isExpanded ? undefined : scrollY}
+          active={active}
+          reduceMotion={reduceMotion}
+          accessibilityLabel={avatarLabel}
+          accessibilityHint={t("achievements.a11y.avatarHint")}
+        />
+      ) : (
+        <View style={{ height: Math.round(columnWidth * STAGE_HEIGHT_RATIO) }} />
+      )}
+
+      <Text
+        className="mb-2 text-center text-2xl"
+        style={{ fontFamily: Pixelify.bold, color: ACH.text }}
+      >
+        {headline}
+      </Text>
+      <Text
+        className="mb-5 text-center text-sm leading-relaxed"
+        style={{ fontFamily: Pixelify.regular, color: ACH.textSecondary }}
+      >
+        {nextReward ? (
+          <Trans
+            i18nKey="achievements.nextUnlock"
+            values={{
+              xp: formatXp(nextReward.xp - xp, locale),
+              item: t(rewardI18nKey(nextReward)),
+            }}
+            components={{
+              bold: <Text style={{ fontFamily: Pixelify.bold, color: ACH.text }} />,
+            }}
+          />
+        ) : (
+          t("achievements.allUnlocked")
+        )}
+      </Text>
+    </>
+  );
+  const wardrobePane = (
+    <>
+      <Wardrobe
+        width={columnWidth}
+        icons={sheets.icons}
+        iconsLocked={sheets.iconsLocked}
+        skinIcons={sheets.skinIcons}
+        costumeStills={sheets.costumeStills}
+        unlockedCount={unlockedCount}
+        equipped={worn}
+        skin={skin}
+        costume={costume}
+        ownedCostumes={ownedCostumes}
+        onPressItem={onPressItem}
+        onPressSkin={onPressSkin}
+        onPressCostume={onPressCostume}
+      />
+
+      <View onLayout={onUnlockPathLayout}>
+        <UnlockPath
+          width={columnWidth}
+          sheets={sheets}
+          skin={skin}
+          isPlus={isPlus}
+          equippedCostume={costume}
+          onSelectPlusCostume={onSelectPlusCostume}
+          unlockedCount={unlockedCount}
+          xp={xpCounter}
+          xpFlashWhite={xpFlashWhite}
+          xpFlashGreen={xpFlashGreen}
+          scrollY={scrollY}
+          sectionTop={unlockPathTop}
+          viewportHeight={windowHeight}
+          active={active}
+          reduceMotion={reduceMotion}
+        />
+      </View>
+
+      {SHOW_DEV_XP_CONTROLS ? <DevXpControls statsXp={statsXp} devXpBonus={devXpBonus} /> : null}
+    </>
+  );
+
   return (
     <View className="flex-1 bg-white">
       <StatusBar style="dark" />
-      <Animated.ScrollView
-        className="flex-1"
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        contentContainerStyle={{
-          paddingTop: insets.top + 12,
-          paddingBottom: 32,
-          paddingHorizontal: SIDE_MARGIN,
-          alignItems: "center",
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={{ width: columnWidth }}>
-          <View className="mb-4 flex-row items-center justify-between gap-3">
-            <Text
-              className="min-w-0 flex-1 text-3xl"
-              style={{ fontFamily: Pixelify.bold, color: ACH.text }}
-            >
-              {t("achievements.title")}
-            </Text>
-            {/* The free build sells nothing, so it has no Costume Shop. */}
-            {MONETIZATION_ENABLED ? (
-              <ShopButton
-                showNew={!shopOpened}
-                active={active}
-                reduceMotion={reduceMotion}
-                onPress={openShop}
-                label={t("achievements.shop.button")}
-                newLabel={t("achievements.shop.new")}
-                accessibilityLabel={t("achievements.a11y.shop")}
-                accessibilityHint={t("achievements.a11y.shopHint")}
-              />
-            ) : null}
-          </View>
-
-          <Pressable
-            onPress={openXpBreakdown}
-            accessibilityRole="button"
-            accessibilityLabel={t("achievements.xpBarLabel", {
-              xp: formatXp(xp, locale),
-              next: formatXp(nextStopXp(xp), locale),
-            })}
-            accessibilityHint={t("xpBreakdown.openHint")}
-            className="active:opacity-85"
-            style={{ zIndex: 2 }}
+      {isExpanded ? (
+        <View
+          className="flex-1 flex-row justify-center"
+          style={{ paddingHorizontal: SIDE_MARGIN, gap: PANE_GAP }}
+        >
+          <ScrollView
+            style={{ flexGrow: 0, width: columnWidth }}
+            contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
           >
-            <XpBar
-              width={columnWidth}
-              xp={xpCounter}
-              separator={thousandsSeparator(locale)}
-              amountPrefix={amountPrefix}
-              amountSuffix={amountSuffix}
-              accessibilityLabel={t("achievements.xpBarLabel", {
-                xp: formatXp(xp, locale),
-                next: formatXp(nextStopXp(xp), locale),
-              })}
-            />
-          </Pressable>
-
-          {ready ? (
-            <LuaAvatarStage
-              ref={avatar}
-              width={columnWidth}
-              sheets={sheets}
-              skin={skin}
-              equipped={worn}
-              costume={costume}
-              scrollY={scrollY}
-              active={active}
-              reduceMotion={reduceMotion}
-              accessibilityLabel={avatarLabel}
-              accessibilityHint={t("achievements.a11y.avatarHint")}
-            />
-          ) : (
-            <View style={{ height: Math.round(columnWidth * STAGE_HEIGHT_RATIO) }} />
-          )}
-
-          <Text
-            className="mb-2 text-center text-2xl"
-            style={{ fontFamily: Pixelify.bold, color: ACH.text }}
+            <View>{luaPane}</View>
+          </ScrollView>
+          <Animated.ScrollView
+            style={{ flexGrow: 0, width: columnWidth }}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32 }}
+            showsVerticalScrollIndicator={false}
           >
-            {headline}
-          </Text>
-          <Text
-            className="mb-5 text-center text-sm leading-relaxed"
-            style={{ fontFamily: Pixelify.regular, color: ACH.textSecondary }}
-          >
-            {nextReward ? (
-              <Trans
-                i18nKey="achievements.nextUnlock"
-                values={{
-                  xp: formatXp(nextReward.xp - xp, locale),
-                  item: t(rewardI18nKey(nextReward)),
-                }}
-                components={{
-                  bold: <Text style={{ fontFamily: Pixelify.bold, color: ACH.text }} />,
-                }}
-              />
-            ) : (
-              t("achievements.allUnlocked")
-            )}
-          </Text>
-
-          <Wardrobe
-            width={columnWidth}
-            icons={sheets.icons}
-            iconsLocked={sheets.iconsLocked}
-            skinIcons={sheets.skinIcons}
-            costumeStills={sheets.costumeStills}
-            unlockedCount={unlockedCount}
-            equipped={worn}
-            skin={skin}
-            costume={costume}
-            ownedCostumes={ownedCostumes}
-            onPressItem={onPressItem}
-            onPressSkin={onPressSkin}
-            onPressCostume={onPressCostume}
-          />
-
-          <View onLayout={onUnlockPathLayout}>
-            <UnlockPath
-              width={columnWidth}
-              sheets={sheets}
-              skin={skin}
-              isPlus={isPlus}
-              equippedCostume={costume}
-              onSelectPlusCostume={onSelectPlusCostume}
-              unlockedCount={unlockedCount}
-              xp={xpCounter}
-              xpFlashWhite={xpFlashWhite}
-              xpFlashGreen={xpFlashGreen}
-              scrollY={scrollY}
-              sectionTop={unlockPathTop}
-              viewportHeight={windowHeight}
-              active={active}
-              reduceMotion={reduceMotion}
-            />
-          </View>
-
-          {SHOW_DEV_XP_CONTROLS ? <DevXpControls statsXp={statsXp} devXpBonus={devXpBonus} /> : null}
+            {/* Wrapped so the milestones path measures its offset as in the single column. */}
+            <View>{wardrobePane}</View>
+          </Animated.ScrollView>
         </View>
-      </Animated.ScrollView>
+      ) : (
+        <Animated.ScrollView
+          className="flex-1"
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            paddingTop: insets.top + 12,
+            paddingBottom: 32,
+            paddingHorizontal: SIDE_MARGIN,
+            alignItems: "center",
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ width: columnWidth }}>
+            {luaPane}
+            {wardrobePane}
+          </View>
+        </Animated.ScrollView>
+      )}
 
       {MONETIZATION_ENABLED ? (
         <CostumeShopSheet
