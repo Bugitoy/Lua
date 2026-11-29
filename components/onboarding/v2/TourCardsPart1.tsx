@@ -35,6 +35,7 @@ import {
   V2,
 } from "@/components/onboarding/v2/shared";
 import { Pixelify } from "@/constants/fonts";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 
 // ─── SCREEN 1: MEET LUA ───────────────────────────────────────────────────────
 
@@ -1151,22 +1152,25 @@ export const EarnXpAndCustomizeCard = memo(function EarnXpAndCustomizeCard({
         }}
       >
         <Text style={{ fontFamily: Pixelify.bold, fontSize: 18, color: V2.ink }}>Customize</Text>
-        <View
-          style={{
-            height: 24,
-            paddingHorizontal: 9,
-            borderRadius: 9,
-            backgroundColor: "#FBBF24",
-            borderWidth: 2,
-            borderColor: "#4B5563",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          <Ionicons name="lock-closed-outline" size={10} color={V2.ink} />
-          <Text style={{ fontFamily: Pixelify.bold, fontSize: 9.5, color: V2.ink }}>SHOP</Text>
-        </View>
+        {/* Mirrors the real screen: the free build has no Costume Shop. */}
+        {MONETIZATION_ENABLED ? (
+          <View
+            style={{
+              height: 24,
+              paddingHorizontal: 9,
+              borderRadius: 9,
+              backgroundColor: "#FBBF24",
+              borderWidth: 2,
+              borderColor: "#4B5563",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Ionicons name="lock-closed-outline" size={10} color={V2.ink} />
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 9.5, color: V2.ink }}>SHOP</Text>
+          </View>
+        ) : null}
       </View>
 
       {/* Live XP bar */}
