@@ -47,11 +47,11 @@ const MARKER_ANIM_FIRST_FIX_DURATION_MS = 500;
 /** Hide GPS accuracy ring when zoomed out past this — fixed-meter circle shrinks on-screen and looks odd vs the sprite. */
 const ACCURACY_CIRCLE_HIDE_WHEN_LAT_DELTA_GT = 0.002;
 const GOAL_GLOW_RADIUS_METERS = 30;
-const GOAL_PENDING_FILL = "rgba(250, 204, 21, 0.22)";
-const GOAL_PENDING_STROKE = "rgba(250, 204, 21, 0.85)";
+const GOAL_PENDING_FILL = "rgba(250, 204, 21, 0.07)";
+const GOAL_PENDING_STROKE = "rgba(250, 204, 21, 0.24)";
 const GOAL_PENDING_PIN = "#facc15";
-const GOAL_COMPLETED_FILL = "rgba(22, 163, 74, 0.22)";
-const GOAL_COMPLETED_STROKE = "rgba(22, 163, 74, 0.9)";
+const GOAL_COMPLETED_FILL = "rgba(22, 163, 74, 0.07)";
+const GOAL_COMPLETED_STROKE = "rgba(22, 163, 74, 0.26)";
 
 /** What the user tapped on the map; the screen shows a card for it. */
 export type MapSelection =
@@ -412,8 +412,8 @@ function GeoMapViewImpl({
               longitude: currentLocation.longitude,
             }}
             radius={accuracyRadius!}
-            strokeColor="rgba(22, 163, 74, 0.45)"
-            fillColor="rgba(22, 163, 74, 0.12)"
+            strokeColor="rgba(22, 163, 74, 0.26)"
+            fillColor="rgba(22, 163, 74, 0.07)"
             strokeWidth={1}
           />
         ) : null}
@@ -429,7 +429,7 @@ function GeoMapViewImpl({
             strokeColor={
               item.completed ? GOAL_COMPLETED_STROKE : GOAL_PENDING_STROKE
             }
-            strokeWidth={2}
+            strokeWidth={1.5}
           />
         ))}
 

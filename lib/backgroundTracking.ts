@@ -4,7 +4,6 @@ import * as TaskManager from "expo-task-manager";
 import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 
-import { LUA_GREEN } from "@/constants/mapAssets";
 import { isOnScreen, useIsOnScreen } from "@/hooks/useIsOnScreen";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import { checkInAtGoals } from "@/lib/goalCheckIn";
@@ -111,7 +110,6 @@ async function startTracking(): Promise<void> {
     foregroundService: {
       notificationTitle: i18n.t("backgroundTracking.notificationTitle"),
       notificationBody: i18n.t("backgroundTracking.notificationBody"),
-      notificationColor: LUA_GREEN,
       // The schedule only lives in memory, so there is nothing to track once Lua is closed.
       killServiceOnDestroy: true,
     },
