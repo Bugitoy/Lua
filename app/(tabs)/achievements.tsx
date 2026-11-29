@@ -44,6 +44,7 @@ import {
   type PlusCostumeId,
   type ShopCostumeId,
 } from "@/constants/luaSprites";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { useIsOnScreen } from "@/hooks/useIsOnScreen";
 import {
   applySkin,
@@ -347,16 +348,19 @@ export default function AchievementsScreen() {
             >
               {t("achievements.title")}
             </Text>
-            <ShopButton
-              showNew={!shopOpened}
-              active={active}
-              reduceMotion={reduceMotion}
-              onPress={openShop}
-              label={t("achievements.shop.button")}
-              newLabel={t("achievements.shop.new")}
-              accessibilityLabel={t("achievements.a11y.shop")}
-              accessibilityHint={t("achievements.a11y.shopHint")}
-            />
+            {/* The free build sells nothing, so it has no Costume Shop. */}
+            {MONETIZATION_ENABLED ? (
+              <ShopButton
+                showNew={!shopOpened}
+                active={active}
+                reduceMotion={reduceMotion}
+                onPress={openShop}
+                label={t("achievements.shop.button")}
+                newLabel={t("achievements.shop.new")}
+                accessibilityLabel={t("achievements.a11y.shop")}
+                accessibilityHint={t("achievements.a11y.shopHint")}
+              />
+            ) : null}
           </View>
 
           <Pressable
@@ -467,15 +471,17 @@ export default function AchievementsScreen() {
         </View>
       </Animated.ScrollView>
 
-      <CostumeShopSheet
-        visible={shopOpen}
-        costumeStills={sheets.costumeStills}
-        ownedCostumes={ownedCostumes}
-        using={costume}
-        onClose={closeShop}
-        onPurchased={onPurchasedCostume}
-        onUse={onUseCostume}
-      />
+      {MONETIZATION_ENABLED ? (
+        <CostumeShopSheet
+          visible={shopOpen}
+          costumeStills={sheets.costumeStills}
+          ownedCostumes={ownedCostumes}
+          using={costume}
+          onClose={closeShop}
+          onPurchased={onPurchasedCostume}
+          onUse={onUseCostume}
+        />
+      ) : null}
     </View>
   );
 }

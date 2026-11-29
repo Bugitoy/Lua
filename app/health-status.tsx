@@ -10,6 +10,7 @@ import { damageStage } from "@/components/health/luaDamage/luaDamageCore";
 import { REST_BAR, SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { useIsPlus } from "@/lib/billing";
 import { dayKey } from "@/lib/dayKey";
 import { formatHours } from "@/lib/formatters";
@@ -204,87 +205,89 @@ export default function HealthStatusScreen() {
           </View>
         </View>
 
-        {/* Rest / Sick Day Mode Card (Luarly+) */}
-        <Pressable
-          onPress={() => promptToggleRestMode(isPlus)}
-          accessibilityRole="button"
-          accessibilityLabel={t("restMode.title")}
-          accessibilityState={{ checked: resting }}
-          className="mb-4 flex-row items-center gap-3 rounded-2xl px-4 py-3.5 active:opacity-85"
-          style={{
-            backgroundColor: resting ? "#f0fdfa" : "#f5f5f5",
-            borderWidth: 1.5,
-            borderColor: resting ? "#99f6e4" : "#ececec",
-          }}
-        >
-          <View
-            className="size-10 items-center justify-center rounded-xl"
-            style={{ backgroundColor: resting ? "#ccfbf1" : "#0d948818" }}
+        {/* Rest / Sick Day Mode Card (Luarly+; the free build leaves it out) */}
+        {MONETIZATION_ENABLED ? (
+          <Pressable
+            onPress={() => promptToggleRestMode(isPlus)}
+            accessibilityRole="button"
+            accessibilityLabel={t("restMode.title")}
+            accessibilityState={{ checked: resting }}
+            className="mb-4 flex-row items-center gap-3 rounded-2xl px-4 py-3.5 active:opacity-85"
+            style={{
+              backgroundColor: resting ? "#f0fdfa" : "#f5f5f5",
+              borderWidth: 1.5,
+              borderColor: resting ? "#99f6e4" : "#ececec",
+            }}
           >
-            <Ionicons
-              name={resting ? "shield-checkmark" : "shield-checkmark-outline"}
-              size={20}
-              color="#0d9488"
-            />
-          </View>
-          <View className="min-w-0 flex-1">
-            <Text
-              className="text-sm text-neutral-900"
-              style={{ fontFamily: Pixelify.bold }}
-            >
-              {t("restMode.title")}
-            </Text>
-            <Text
-              className="mt-0.5 text-xs"
-              style={{
-                fontFamily: Pixelify.regular,
-                color: resting ? "#0f766e" : "#737373",
-              }}
-            >
-              {restSublabel}
-            </Text>
-          </View>
-          {!isPlus ? (
             <View
-              className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-              style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+              className="size-10 items-center justify-center rounded-xl"
+              style={{ backgroundColor: resting ? "#ccfbf1" : "#0d948818" }}
             >
-              <Ionicons name="sparkles" size={11} color="#b45309" />
-              <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
-                {t("luarlyPlus.limits.plusBadge")}
-              </Text>
+              <Ionicons
+                name={resting ? "shield-checkmark" : "shield-checkmark-outline"}
+                size={20}
+                color="#0d9488"
+              />
             </View>
-          ) : resting ? (
-            <View
-              className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-              style={{ backgroundColor: "#0d9488" }}
-            >
-              {lockedOnToday ? <Ionicons name="lock-closed" size={10} color="#ffffff" /> : null}
-              <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#ffffff" }}>
-                {t("restMode.onBadge")}
-              </Text>
-            </View>
-          ) : (
-            <View
-              className="rounded-full px-2.5 py-1"
-              style={{
-                backgroundColor: lockedOffToday ? "#e5e5e5" : "#ffffff",
-                borderWidth: 1,
-                borderColor: "#d4d4d4",
-              }}
-            >
+            <View className="min-w-0 flex-1">
               <Text
+                className="text-sm text-neutral-900"
+                style={{ fontFamily: Pixelify.bold }}
+              >
+                {t("restMode.title")}
+              </Text>
+              <Text
+                className="mt-0.5 text-xs"
                 style={{
-                  fontFamily: Pixelify.bold,
-                  fontSize: 11,
-                  color: lockedOffToday ? "#a3a3a3" : "#525252",
+                  fontFamily: Pixelify.regular,
+                  color: resting ? "#0f766e" : "#737373",
                 }}
               >
-                {t("restMode.offBadge")}
+                {restSublabel}
               </Text>
             </View>
-          )}
-        </Pressable>
+            {!isPlus ? (
+              <View
+                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+              >
+                <Ionicons name="sparkles" size={11} color="#b45309" />
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                  {t("luarlyPlus.limits.plusBadge")}
+                </Text>
+              </View>
+            ) : resting ? (
+              <View
+                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                style={{ backgroundColor: "#0d9488" }}
+              >
+                {lockedOnToday ? <Ionicons name="lock-closed" size={10} color="#ffffff" /> : null}
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#ffffff" }}>
+                  {t("restMode.onBadge")}
+                </Text>
+              </View>
+            ) : (
+              <View
+                className="rounded-full px-2.5 py-1"
+                style={{
+                  backgroundColor: lockedOffToday ? "#e5e5e5" : "#ffffff",
+                  borderWidth: 1,
+                  borderColor: "#d4d4d4",
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: Pixelify.bold,
+                    fontSize: 11,
+                    color: lockedOffToday ? "#a3a3a3" : "#525252",
+                  }}
+                >
+                  {t("restMode.offBadge")}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        ) : null}
 
         <Pressable
           onPress={() => router.back()}

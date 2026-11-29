@@ -28,6 +28,7 @@ import {
   type LuarlyPlusPlanId,
 } from "@/constants/billing";
 import type { ShopCostumeId } from "@/constants/luaSprites";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { getAccount, subscribeAccount } from "@/lib/account";
 import { grantPurchasedCostume, syncOwnedCostumesFromBilling } from "@/lib/achievementsStore";
 import { supabase } from "@/lib/supabase";
@@ -45,6 +46,9 @@ import { supabase } from "@/lib/supabase";
  * - In release builds, no purchase can ever be granted without a verified store
  *   transaction. When API keys are absent (e.g. local dev before Play Console setup),
  *   the store stays cleanly in `unconfigured` mode without crashing.
+ * - With monetization off (`MONETIZATION_ENABLED`), RevenueCat is never configured
+ *   and `isPlus` is always false. Costumes already owned still load from the local
+ *   cache and the Supabase mirror, so they stay wearable.
  */
 
 const SNAPSHOT_STORAGE_KEY = "luaBillingSnapshot:v1";
@@ -52,7 +56,7 @@ const FUNNEL_STORAGE_KEY = "luaBillingFunnel:v1";
 const FOREGROUND_REFRESH_COOLDOWN_MS = 60_000;
 const WINBACK_FIRST_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const ALLOW_DEV_BILLING_PREVIEW =
-  __DEV__ || process.env.EXPO_PUBLIC_DEV_XP_CONTROLS === "1";
+  MONETIZATION_ENABLED && (__DEV__ || process.env.EXPO_PUBLIC_DEV_XP_CONTROLS === "1");
 
 export type BillingStatus = "idle" | "loading" | "ready" | "unconfigured" | "unavailable";
 
@@ -200,7 +204,7 @@ function computeWinbackEligible(liveIsPlus: boolean, everSubscribed: boolean): b
 }
 
 function setState(patch: Partial<BillingState>) {
-  const nextLiveIsPlus = patch.liveIsPlus ?? state.liveIsPlus;
+  const nextLiveIsPlus = MONETIZATION_ENABLED && (patch.liveIsPlus ?? state.liveIsPlus);
   const nextDevPreview =
     ALLOW_DEV_BILLING_PREVIEW && "devPreviewPlus" in patch
       ? (patch.devPreviewPlus ?? null)
@@ -524,6 +528,14 @@ export function startBilling(): void {
 
   if (Platform.OS === "web") {
     setState({ status: "unconfigured", configured: false });
+    return;
+  }
+
+  if (!MONETIZATION_ENABLED) {
+    // Free build: no store connection at all. Owned costumes still come from the
+    // local cache and the read-only Supabase mirror (see syncAccountIdentityWithRevenueCat).
+    setState({ status: "unconfigured", configured: false });
+    void syncAccountIdentityWithRevenueCat();
     return;
   }
 

@@ -562,6 +562,36 @@
         ]
       }
     ],
+    "free": {
+      "welcome": "Bienvenue dans le Centre d'aide de Luarly ! Que vous cherchiez à garder Lua en pleine forme, à suivre une marche ou à planifier votre journée, vous trouverez ci-dessous les réponses aux questions les plus fréquentes.",
+      "faqs": {
+        "gameplay.0": {
+          "a": "La santé de Lua suit votre niveau d'activité. À minuit, Luarly évalue votre journée selon vos pas (6 000 par jour) et vos objectifs planifiés. Une journée complète — avec votre objectif de pas atteint et tous vos objectifs accomplis — soigne Lua de 10 %. Tout résultat inférieur lui coûte de la santé, jusqu'à 25 % pour une journée sans pas et sans objectifs. Les jours où vous n'ouvrez pas Luarly comptent aussi. Pour soigner Lua, faites vos pas et marchez jusqu'à vos objectifs !"
+        },
+        "gameplay.1": {
+          "a": "Vous gagnez des points d'expérience (XP) en restant actif, et votre total d'XP ne baisse jamais. Il existe quatre façons principales de gagner de l'XP :\n\nPas : +1 XP tous les 100 pas.\n\nObjectif de pas quotidien : +100 XP une fois par jour lorsque vous atteignez 6 000 pas.\n\nObjectifs : +50 XP pour chaque objectif rejoint à pied puis coché. Un objectif ne rapporte que si vous avez marché au moins 200 pas (ou 150 mètres) depuis le dernier objectif récompensé, et les objectifs situés au même endroit ne rapportent qu'une fois.\n\nMinuteur Travail : 2,5 XP toutes les 10 min en solo (15 XP/h) ou 3,5 XP toutes les 10 min avec un ami à moins de 50 m (21 XP/h), plafonné à 3 h/jour (45 XP en solo, jusqu'à 63 XP en coop).\n\nVous pouvez aussi gagner de l'XP bonus grâce aux objectifs coop (+50 XP, plus +35 XP en arrivant à moins de 5 minutes d'un ami), aux encouragements d'amis lorsque Lua est en pleine forme, aux défis hebdomadaires et aux paliers de séries partagées."
+        },
+        "schedule.0": {
+          "a": "Les objectifs appartiennent à leur journée. À minuit, Luarly évalue la journée, et tout objectif que vous n'avez pas coché compte comme manqué. Les jours passés restent 30 jours dans vos calendriers Planning et Statistiques, et les jours plus anciens restent enregistrés sur votre téléphone. Les objectifs prévus pour la nouvelle journée passent ensuite dans votre planning en direct du jour.\n\nVous avez ajouté un objectif par erreur ? Appuyez longuement dessus dans l'onglet Planning pour le retirer."
+        },
+        "schedule.1": {
+          "a": "Votre série personnelle compte le nombre de jours consécutifs où vous avez coché tous vos objectifs. Aujourd'hui s'y ajoute dès que vous cochez le dernier objectif du jour.\n\nUne journée sans objectif, ou avec au moins un objectif non coché, la remet à 0 — tout comme une journée avec des objectifs prévus où vous n'avez pas ouvert Luarly.\n\nLes pas n'affectent pas votre série, mais ils comptent toujours pour la santé de Lua. Les Séries partagées avec vos amis sont suivies séparément."
+        },
+        "schedule.2": {
+          "a": "Un objectif peut avoir un type, comme Travail, Repas ou Social, ou aucun. En ajoutant un objectif, appuyez sur Modifier à côté des types pour créer, renommer ou supprimer des types personnalisés (jusqu'à 2 types personnalisés). Travail ne peut pas être modifié, car son temps compte pour vos heures travaillées et l'XP du minuteur Travail.\n\nQuand vous êtes à un objectif, la Carte propose un minuteur. Le temps passé sur un objectif Travail compte comme heures travaillées et rapporte de l'XP (jusqu'à 3 h/jour). Le temps des autres types est enregistré sur l'objectif et affiché par type dans Statistiques. Un objectif sans type dispose aussi d'un minuteur, mais son temps n'est pas enregistré."
+        },
+        "schedule.3": {
+          "q": "Puis-je prévoir des objectifs pour d'autres jours ?",
+          "a": "Oui. Touchez un jour ultérieur dans le calendrier du Planning puis appuyez sur +, ou choisissez une date lors de l'ajout d'un objectif. Les objectifs planifiés portent l'étiquette Prévu et ne comptent pour l'XP ou la santé de Lua qu'au début de leur journée. Chaque journée peut compter jusqu'à 10 objectifs."
+        },
+        "schedule.5": {
+          "a": "Ajoutez votre adresse de domicile dans Gérer le profil, ou avec le bouton Domicile à côté de la recherche de lieu lorsque vous ajoutez un objectif. Appuyez ensuite sur Domicile, ou tapez « Domicile » dans la recherche de lieu, pour y placer un objectif. Un objectif ajouté sans lieu est placé par défaut à votre domicile. L'adresse elle-même est enregistrée uniquement sur ce téléphone. Les objectifs placés au Domicile gardent ses coordonnées comme tout autre objectif, mais ils ne sont jamais montrés à vos amis : les objectifs situés au Domicile ou dans un rayon de 75 mètres autour sont automatiquement exclus des Arrivées sur la carte entre amis, des invitations coop et des sessions d'étude en direct."
+        },
+        "account.0": {
+          "a": "Votre planning, vos objectifs quotidiens, l'historique de vos journées, votre registre d'XP et votre santé sont stockés uniquement sur votre téléphone : ils ne sont donc pas conservés si vous supprimez l'app ou changez de téléphone. Vous reconnecter à votre compte restaure votre profil social (nom d'utilisateur, amis et résumé du classement)."
+        }
+      }
+    },
     "support": {
       "title": "Besoin d'aide supplémentaire ?",
       "body": "Si vous avez rencontré un bug, avez une question de facturation ou de compte, ou souhaitez proposer une fonctionnalité, nous serions ravis d'avoir de vos nouvelles.",
@@ -1525,6 +1555,20 @@
     "unlockTitle": "Débloque Luarly+",
     "unlockSubtitle": "Tout ce qu'il faut pour rester régulier.",
     "restoreShort": "Restaurer"
+  },
+  "freeLimits": {
+    "dailyGoalsMessage": "Chaque journée peut compter jusqu'à {{max}} objectifs.",
+    "dailyGoalsInline": "Cette journée compte déjà {{max}} objectifs, le maximum par jour.",
+    "customTypesMessage": "Vous pouvez créer jusqu'à {{max}} types d'objectif personnalisés.",
+    "historyTitle": "{{days}} derniers jours",
+    "historyStatsMessage": "Statistiques affiche vos {{days}} derniers jours. Les jours plus anciens restent enregistrés sur votre téléphone.",
+    "historyScheduleMessage": "Le Planning affiche vos {{days}} derniers jours. Les jours plus anciens restent enregistrés sur votre téléphone.",
+    "historyCalendarMessage": "Les jours plus anciens restent enregistrés sur votre téléphone.",
+    "challengesTitle": "Un défi à la fois",
+    "challengesMessage": "Vous pouvez avoir un seul défi en cours à la fois, invitations envoyées comprises.",
+    "sharedStreaksTitle": "Une série partagée à la fois",
+    "sharedStreaksMessage": "Vous pouvez avoir une seule série partagée en cours à la fois, invitations envoyées comprises.",
+    "lockedBadge": "Verrouillé"
   },
   "restMode": {
     "title": "Mode Repos",

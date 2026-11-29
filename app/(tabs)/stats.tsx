@@ -15,6 +15,7 @@ import { DropdownMenu } from "@/components/stats/DropdownMenu";
 import { StepCalendar } from "@/components/stats/StepCalendar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { freeHistoryCutoffDay } from "@/constants/tierLimits";
 import { useIsPlus } from "@/lib/billing";
 import { weekDays } from "@/lib/calendarGrid";
@@ -181,6 +182,14 @@ export default function StatsScreen() {
               </View>
             );
             if (averageWeek.locked) {
+              // The free build has nothing to upgrade to, so the card just shows its dashes.
+              if (!MONETIZATION_ENABLED) {
+                return (
+                  <View key={"chooseType" in card ? "time" : card.label} className="min-w-0 flex-1">
+                    {body}
+                  </View>
+                );
+              }
               return (
                 <Pressable
                   key={"chooseType" in card ? "time" : card.label}

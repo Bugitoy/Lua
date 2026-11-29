@@ -8,7 +8,8 @@ import {
   FREE_MAX_CUSTOM_GOAL_TYPES,
   FREE_MAX_GOALS_PER_DAY,
 } from "@/constants/tierLimits";
-import { showAppAlert, showAppNotice } from "@/lib/appAlert";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
+import { showAppAlert, showAppNotice, type AppAlert } from "@/lib/appAlert";
 import i18n from "@/lib/i18n";
 import {
   canEnableRestModeToday,
@@ -38,17 +39,74 @@ type UpsellOptions = {
   beforeNavigate?: () => void;
 };
 
-/** Opens `/luarly-plus`, closing any parent modal first when requested. */
+/**
+ * Opens `/luarly-plus`, closing any parent modal first when requested.
+ * Does nothing in the free build, which has no Luarly+ screen.
+ */
 export function openLuarlyPlusScreen(beforeNavigate?: () => void): void {
+  if (!MONETIZATION_ENABLED) return;
   beforeNavigate?.();
   router.push("/luarly-plus");
 }
 
-/** Shows a consistent Luarly+ upgrade alert when a Free-tier limit is reached. */
+/**
+ * Free-build version of a limit prompt: says what the limit is, with no upgrade
+ * button. Luarly+-only features have no entry point in the free build, so they
+ * return null here.
+ */
+function freeLimitNotice(
+  reason: LuarlyPlusLimitReason,
+): Pick<AppAlert, "icon" | "title" | "message"> | null {
+  switch (reason) {
+    case "dailyGoals":
+      return {
+        icon: "calendar-outline",
+        title: i18n.t("luarlyPlus.limits.dailyGoalsTitle"),
+        message: i18n.t("freeLimits.dailyGoalsMessage", { max: FREE_MAX_GOALS_PER_DAY }),
+      };
+    case "customGoalTypes":
+      return {
+        icon: "pricetags-outline",
+        title: i18n.t("luarlyPlus.limits.customTypesTitle"),
+        message: i18n.t("freeLimits.customTypesMessage", { max: FREE_MAX_CUSTOM_GOAL_TYPES }),
+      };
+    case "history":
+      return {
+        icon: "time-outline",
+        title: i18n.t("freeLimits.historyTitle", { days: FREE_HISTORY_WINDOW_DAYS }),
+        message: i18n.t("freeLimits.historyStatsMessage", { days: FREE_HISTORY_WINDOW_DAYS }),
+      };
+    case "challenges":
+      return {
+        icon: "trophy-outline",
+        title: i18n.t("freeLimits.challengesTitle"),
+        message: i18n.t("freeLimits.challengesMessage"),
+      };
+    case "sharedStreaks":
+      return {
+        icon: "flame-outline",
+        title: i18n.t("freeLimits.sharedStreaksTitle"),
+        message: i18n.t("freeLimits.sharedStreaksMessage"),
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Shows a consistent Luarly+ upgrade alert when a Free-tier limit is reached,
+ * or a plain notice about the limit in the free build.
+ */
 export function showLuarlyPlusLimitPrompt(
   reason: LuarlyPlusLimitReason,
   options?: UpsellOptions,
 ): void {
+  if (!MONETIZATION_ENABLED) {
+    const notice = freeLimitNotice(reason);
+    if (notice) showAppNotice({ ...notice, tone: "primary" }, i18n.t("common.ok"));
+    return;
+  }
+
   const { title, message } = (() => {
     switch (reason) {
       case "dailyGoals":

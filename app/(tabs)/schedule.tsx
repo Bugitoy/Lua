@@ -25,6 +25,7 @@ import { themePreset, type GoalFields } from "@/components/schedule/scheduleType
 import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import {
   FREE_HISTORY_WINDOW_DAYS,
   FREE_MAX_GOALS_PER_DAY,
@@ -728,22 +729,35 @@ export default function ScheduleScreen() {
               : t("schedule.list.title")}
           </Text>
           {!isPlus && kind !== "past" && cards.length >= FREE_MAX_GOALS_PER_DAY ? (
-            <Pressable
-              onPress={() => openLuarlyPlusScreen()}
-              accessibilityRole="button"
-              hitSlop={6}
-              className="flex-row items-center gap-1 rounded-full border px-2.5 py-0.5 active:opacity-75"
-              style={{ backgroundColor: "#fef3c7", borderColor: ACH.gold }}
-            >
-              <Ionicons name="sparkles" size={11} color="#b45309" />
-              <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: ACH.shopText }}>
-                {t("luarlyPlus.limits.dailyGoalsChip", {
-                  count: cards.length,
-                  max: FREE_MAX_GOALS_PER_DAY,
-                })}
-              </Text>
-            </Pressable>
-          ) : saveableDayGoals.length > 0 ? (
+            MONETIZATION_ENABLED ? (
+              <Pressable
+                onPress={() => openLuarlyPlusScreen()}
+                accessibilityRole="button"
+                hitSlop={6}
+                className="flex-row items-center gap-1 rounded-full border px-2.5 py-0.5 active:opacity-75"
+                style={{ backgroundColor: "#fef3c7", borderColor: ACH.gold }}
+              >
+                <Ionicons name="sparkles" size={11} color="#b45309" />
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: ACH.shopText }}>
+                  {t("luarlyPlus.limits.dailyGoalsChip", {
+                    count: cards.length,
+                    max: FREE_MAX_GOALS_PER_DAY,
+                  })}
+                </Text>
+              </Pressable>
+            ) : (
+              <View
+                accessible
+                accessibilityLabel={t("freeLimits.dailyGoalsMessage", { max: FREE_MAX_GOALS_PER_DAY })}
+                className="rounded-full border px-2.5 py-0.5"
+                style={{ backgroundColor: "#f5f5f5", borderColor: "#e5e5e5" }}
+              >
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#525252" }}>
+                  {`${cards.length}/${FREE_MAX_GOALS_PER_DAY}`}
+                </Text>
+              </View>
+            )
+          ) : MONETIZATION_ENABLED && saveableDayGoals.length > 0 ? (
             <Pressable
               onPress={openSaveDayAsTemplate}
               accessibilityRole="button"
@@ -780,10 +794,17 @@ export default function ScheduleScreen() {
         {selectedDayLocked ? (
           <View className="rounded-3xl border border-amber-200 bg-white px-5 py-6">
             <LockedHistoryPrompt
-              title={t("luarlyPlus.limits.historyTitle")}
-              message={t("luarlyPlus.limits.historyScheduleMessage", {
-                days: FREE_HISTORY_WINDOW_DAYS,
-              })}
+              title={
+                MONETIZATION_ENABLED
+                  ? t("luarlyPlus.limits.historyTitle")
+                  : t("freeLimits.historyTitle", { days: FREE_HISTORY_WINDOW_DAYS })
+              }
+              message={t(
+                MONETIZATION_ENABLED
+                  ? "luarlyPlus.limits.historyScheduleMessage"
+                  : "freeLimits.historyScheduleMessage",
+                { days: FREE_HISTORY_WINDOW_DAYS },
+              )}
             />
           </View>
         ) : cards.length === 0 ? (
@@ -947,39 +968,41 @@ export default function ScheduleScreen() {
           className="absolute right-5 z-10 flex-row items-center gap-2.5"
           style={{ bottom: fabBottom }}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("schedule.templates.sheetTitle")}
-            onPress={openTemplatesList}
-            className="flex-row items-center gap-1.5 rounded-full bg-white active:opacity-85"
-            style={{
-              height: 48,
-              paddingLeft: 13,
-              paddingRight: 16,
-              borderWidth: 2,
-              borderColor: isPlus ? "#BBF7D0" : ACH.gold,
-              shadowColor: "#111827",
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.12,
-              shadowRadius: 14,
-              elevation: 7,
-            }}
-          >
-            <Ionicons
-              name={isPlus ? "layers-outline" : "sparkles"}
-              size={18}
-              color={isPlus ? "#15803D" : "#b45309"}
-            />
-            <Text
+          {MONETIZATION_ENABLED ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("schedule.templates.sheetTitle")}
+              onPress={openTemplatesList}
+              className="flex-row items-center gap-1.5 rounded-full bg-white active:opacity-85"
               style={{
-                fontFamily: Pixelify.bold,
-                fontSize: 14,
-                color: isPlus ? "#15803D" : "#78350F",
+                height: 48,
+                paddingLeft: 13,
+                paddingRight: 16,
+                borderWidth: 2,
+                borderColor: isPlus ? "#BBF7D0" : ACH.gold,
+                shadowColor: "#111827",
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.12,
+                shadowRadius: 14,
+                elevation: 7,
               }}
             >
-              {t("schedule.templates.sheetTitle")}
-            </Text>
-          </Pressable>
+              <Ionicons
+                name={isPlus ? "layers-outline" : "sparkles"}
+                size={18}
+                color={isPlus ? "#15803D" : "#b45309"}
+              />
+              <Text
+                style={{
+                  fontFamily: Pixelify.bold,
+                  fontSize: 14,
+                  color: isPlus ? "#15803D" : "#78350F",
+                }}
+              >
+                {t("schedule.templates.sheetTitle")}
+              </Text>
+            </Pressable>
+          ) : null}
 
           <Pressable
             accessibilityLabel={t("a11y.addScheduleItem")}

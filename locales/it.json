@@ -562,6 +562,36 @@
         ]
       }
     ],
+    "free": {
+      "welcome": "Benvenuto nel Centro assistenza di Luarly! Che tu voglia mantenere in salute Lua, tracciare una camminata o pianificare la tua giornata, qui sotto trovi le risposte alle domande più frequenti.",
+      "faqs": {
+        "gameplay.0": {
+          "a": "La salute di Lua riflette quanto ti muovi. A mezzanotte, Luarly valuta la tua giornata in base ai tuoi passi (6.000 al giorno) e agli obiettivi in programma. Una giornata completa — con l'obiettivo di passi raggiunto e tutti gli obiettivi completati — cura Lua del 10%. Qualsiasi risultato inferiore toglie salute, fino al 25% per una giornata senza passi e senza obiettivi. Anche i giorni in cui non apri Luarly contano. Per curare Lua, fai i tuoi passi e raggiungi a piedi i tuoi obiettivi!"
+        },
+        "gameplay.1": {
+          "a": "Guadagni Punti Esperienza (XP) restando attivo, e il tuo totale di XP non scende mai. Ci sono quattro modi principali per guadagnare XP:\n\nPassi: +1 XP ogni 100 passi.\n\nObiettivo passi giornaliero: +100 XP una volta al giorno quando raggiungi 6.000 passi.\n\nObiettivi: +50 XP per ogni obiettivo raggiunto a piedi e spuntato. Un obiettivo assegna XP solo se hai camminato almeno 200 passi (o 150 metri) dall'ultimo obiettivo premiato, e gli obiettivi nello stesso luogo pagano una sola volta.\n\nTimer Lavoro: 2,5 XP ogni 10 min da solo (15 XP/ora) o 3,5 XP ogni 10 min con un amico entro 50 m (21 XP/ora), fino a un massimo di 3 ore al giorno (45 XP da solo, fino a 63 XP in co-op).\n\nPuoi anche guadagnare XP bonus dagli obiettivi Co-op (+50 XP, più +35 XP se arrivi entro 5 minuti da un amico), dagli incoraggiamenti degli amici quando Lua ha la salute al massimo, dalle sfide settimanali e dai traguardi delle serie condivise."
+        },
+        "schedule.0": {
+          "a": "Gli obiettivi appartengono al loro giorno. A mezzanotte, Luarly valuta la giornata, e ogni obiettivo che non hai spuntato conta come mancato. I giorni passati restano per 30 giorni nei calendari di Programma e Statistiche, e quelli più vecchi restano salvati sul tuo telefono. Gli obiettivi programmati per il nuovo giorno passano quindi nel programma di oggi.\n\nHai aggiunto un obiettivo per sbaglio? Tienilo premuto nella scheda Programma per rimuoverlo."
+        },
+        "schedule.1": {
+          "a": "La tua serie personale conta i giorni consecutivi in cui hai spuntato tutti i tuoi obiettivi. Oggi si aggiunge alla serie appena spunti l'ultimo obiettivo della giornata.\n\nUn giorno senza obiettivi, o con almeno un obiettivo non spuntato, la riporta a 0 — così come un giorno con obiettivi in programma in cui non hai aperto Luarly.\n\nI passi non influiscono sulla serie, ma continuano a contare per la salute di Lua. Le Serie condivise con gli amici sono tracciate separatamente."
+        },
+        "schedule.2": {
+          "a": "Un obiettivo può avere un tipo, come Lavoro, Pasto o Sociale, oppure nessuno. Quando aggiungi un obiettivo, tocca Modifica accanto ai tipi per creare, rinominare o eliminare tipi personalizzati (fino a 2 tipi personalizzati). Lavoro non può essere modificato perché il suo tempo conta per le ore lavorate e per gli XP del Timer Lavoro.\n\nQuando ti trovi presso un obiettivo, la Mappa offre un timer. Il tempo trascorso in un obiettivo Lavoro conta come ore di lavoro e assegna XP (fino a 3 ore al giorno). Il tempo degli altri tipi viene salvato sull'obiettivo e mostrato per tipo nelle Statistiche. Anche un obiettivo senza tipo dispone del timer, ma il suo tempo non viene salvato."
+        },
+        "schedule.3": {
+          "q": "Posso programmare obiettivi per altri giorni?",
+          "a": "Sì. Tocca un giorno futuro nel calendario di Programma e poi +, oppure scegli una data quando aggiungi un obiettivo. Gli obiettivi futuri riportano l'etichetta Programmato e non contano per gli XP né per la salute di Lua finché non inizia il loro giorno. Ogni giorno può avere fino a 10 obiettivi."
+        },
+        "schedule.5": {
+          "a": "Aggiungi il tuo indirizzo di casa in Gestisci profilo, oppure con il pulsante Casa accanto alla ricerca del luogo quando aggiungi un obiettivo. Poi tocca Casa, o scrivi \"Casa\" nella ricerca del luogo, per impostare lì un obiettivo. Un obiettivo aggiunto senza luogo viene impostato automaticamente a Casa. L'indirizzo in sé è salvato solo su questo telefono. Gli obiettivi a Casa mantengono le sue coordinate come qualsiasi altro obiettivo, ma non vengono mai mostrati agli amici: gli obiettivi a Casa o entro 75 metri da essa sono esclusi automaticamente da Arrivi sulla mappa per gli amici, inviti co-op e sessioni di studio live."
+        },
+        "account.0": {
+          "a": "Programma, obiettivi giornalieri, cronologia dei giorni, registro XP e salute sono salvati solo sul tuo telefono, quindi non vengono conservati se elimini l'app o cambi telefono. Accedendo di nuovo al tuo account viene ripristinato il profilo social (nome utente, amici e riepilogo classifica)."
+        }
+      }
+    },
     "support": {
       "title": "Ti serve ancora aiuto?",
       "body": "Se hai riscontrato un bug, hai una domanda su fatturazione o account, o vuoi condividere una richiesta di nuova funzione, saremo felici di sentirti.",
@@ -1525,6 +1555,20 @@
     "unlockTitle": "Sblocca Luarly+",
     "unlockSubtitle": "Tutto ciò che ti serve per essere costante.",
     "restoreShort": "Ripristina"
+  },
+  "freeLimits": {
+    "dailyGoalsMessage": "Ogni giorno può avere fino a {{max}} obiettivi.",
+    "dailyGoalsInline": "Questo giorno ha già {{max}} obiettivi, il massimo per un giorno.",
+    "customTypesMessage": "Puoi creare fino a {{max}} tipi di obiettivo personalizzati.",
+    "historyTitle": "Ultimi {{days}} giorni",
+    "historyStatsMessage": "Le Statistiche mostrano gli ultimi {{days}} giorni. I giorni più vecchi restano salvati sul tuo telefono.",
+    "historyScheduleMessage": "Il Programma mostra gli ultimi {{days}} giorni. I giorni più vecchi restano salvati sul tuo telefono.",
+    "historyCalendarMessage": "I giorni più vecchi restano salvati sul tuo telefono.",
+    "challengesTitle": "Una sfida alla volta",
+    "challengesMessage": "Puoi avere una sola sfida in corso alla volta, inclusi gli inviti che hai inviato.",
+    "sharedStreaksTitle": "Una serie condivisa alla volta",
+    "sharedStreaksMessage": "Puoi avere una sola serie condivisa in corso alla volta, inclusi gli inviti che hai inviato.",
+    "lockedBadge": "Bloccato"
   },
   "restMode": {
     "title": "Modalità Riposo",

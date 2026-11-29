@@ -7,6 +7,7 @@ import { ACH } from "@/components/achievements/theme";
 import type { ScheduleIconName } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { FREE_MAX_CUSTOM_GOAL_TYPES } from "@/constants/tierLimits";
 import { showAppAlert } from "@/lib/appAlert";
 import { useIsPlus } from "@/lib/billing";
@@ -49,6 +50,8 @@ export function GoalTypesManager({ bottomInset = 0, onClose, onUpgrade }: GoalTy
   const isPlus = useIsPlus();
   const customCount = countCustomGoalTypes(types);
   const atFreeLimit = !isPlus && customCount >= FREE_MAX_CUSTOM_GOAL_TYPES;
+  /** At the limit with Luarly+ on sale: the add button turns gold and points to it. */
+  const showUpsell = atFreeLimit && MONETIZATION_ENABLED;
   /** The type being edited, "new" for one being added, or null for the list. */
   const [editing, setEditing] = useState<GoalType | "new" | null>(null);
 
@@ -142,25 +145,25 @@ export function GoalTypesManager({ bottomInset = 0, onClose, onUpgrade }: GoalTy
               accessibilityRole="button"
               className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed py-3 active:opacity-70"
               style={{
-                borderColor: atFreeLimit ? ACH.gold : LUA_GREEN,
-                backgroundColor: atFreeLimit ? "#fffbeb" : "transparent",
+                borderColor: showUpsell ? ACH.gold : atFreeLimit ? "#d4d4d4" : LUA_GREEN,
+                backgroundColor: showUpsell ? "#fffbeb" : "transparent",
               }}
             >
               <Ionicons
-                name={atFreeLimit ? "sparkles" : "add"}
+                name={showUpsell ? "sparkles" : "add"}
                 size={15}
-                color={atFreeLimit ? "#b45309" : LUA_GREEN}
+                color={showUpsell ? "#b45309" : atFreeLimit ? "#a3a3a3" : LUA_GREEN}
               />
               <Text
                 style={{
                   fontFamily: Pixelify.semibold,
                   fontSize: 13,
-                  color: atFreeLimit ? ACH.shopText : LUA_GREEN,
+                  color: showUpsell ? ACH.shopText : atFreeLimit ? "#a3a3a3" : LUA_GREEN,
                 }}
               >
                 {t("schedule.types.add")}
               </Text>
-              {atFreeLimit ? (
+              {showUpsell ? (
                 <View
                   className="ml-1 rounded-full px-2 py-0.5"
                   style={{ backgroundColor: "#fde68a" }}

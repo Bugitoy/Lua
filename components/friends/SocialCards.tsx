@@ -9,6 +9,7 @@ import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import { useBilling } from "@/lib/billing";
@@ -265,7 +266,7 @@ function ProgressLine({
           text={label}
           isPlus={isPlus}
           style={{
-            fontFamily: highlight || isPlus ? Pixelify.bold : Pixelify.regular,
+            fontFamily: highlight || (isPlus && MONETIZATION_ENABLED) ? Pixelify.bold : Pixelify.regular,
             fontSize: 12,
             color: "#525252",
             flexShrink: 1,
@@ -368,10 +369,13 @@ export function SharedStreaksSection({
               : billing.devPreviewPlus === false
                 ? s.friendIsPlus
                 : s.pairHasPlus;
+          // Freezes are a Luarly+ perk, so the free build never shows them.
           const freezeReady =
+            MONETIZATION_ENABLED &&
             pairHasPlus &&
             (s.freezeAvailable || (billing.devPreviewPlus === true && !s.recentDays.includes("frozen")));
-          const savedByFriendFreeze = s.status === "active" && !billing.isPlus && s.freezeSavedByFriend;
+          const savedByFriendFreeze =
+            MONETIZATION_ENABLED && s.status === "active" && !billing.isPlus && s.freezeSavedByFriend;
 
           return (
             <View key={s.friend.id}>

@@ -41,6 +41,7 @@ import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import {
   FREE_MAX_ACTIVE_CHALLENGES,
   FREE_MAX_ACTIVE_SHARED_STREAKS,
@@ -970,8 +971,8 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
                       })}
                     </View>
 
-                    {/* Pair freeze protection status */}
-                    {savedByFriendFreeze ? (
+                    {/* Pair freeze protection status (a Luarly+ perk, so none in the free build) */}
+                    {!MONETIZATION_ENABLED ? null : savedByFriendFreeze ? (
                       <View className="mt-1 flex-row items-center gap-1">
                         <Ionicons name="snow" size={10} color="#0284c7" />
                         <Text

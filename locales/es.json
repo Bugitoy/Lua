@@ -562,6 +562,36 @@
         ]
       }
     ],
+    "free": {
+      "welcome": "¡Te damos la bienvenida al Centro de ayuda de Luarly! Tanto si estás cuidando la salud de Lua, registrando una caminata o planeando tu día, abajo encontrarás respuestas a nuestras preguntas más comunes.",
+      "faqs": {
+        "gameplay.0": {
+          "a": "La salud de Lua depende de cuánto te mueves. A medianoche, Luarly evalúa tu día según tus pasos (6,000 al día) y tus metas programadas. Un día completo —con tu meta diaria de pasos alcanzada y todas las metas completadas— cura a Lua un 10%. Cualquier resultado menor le resta salud, hasta un 25% en un día sin pasos ni metas. Los días en los que no abres Luarly también cuentan. Para curar a Lua, ¡alcanza tus pasos y camina hasta tus metas!"
+        },
+        "gameplay.1": {
+          "a": "Ganas puntos de experiencia (XP) manteniéndote activo, y tu total de XP nunca baja. Hay cuatro formas principales de ganar XP:\n\nPasos: +1 XP por cada 100 pasos.\n\nMeta diaria de pasos: +100 XP una vez al día al llegar a 6,000 pasos.\n\nMetas: +50 XP por cada meta a la que llegas caminando y marcas como hecha. Una meta solo da XP si caminaste al menos 200 pasos (o 150 metros) desde la última meta que dio XP, y las metas en el mismo lugar solo dan XP una vez.\n\nTemporizador de Trabajo: 2.5 XP cada 10 min en solitario (15 XP/h) o 3.5 XP cada 10 min con un amigo a menos de 50 m (21 XP/h), con un límite de 3 horas al día (45 XP solo, hasta 63 XP en Co-op).\n\nTambién puedes ganar XP extra con metas Co-op (+50 XP, más +35 XP al llegar con menos de 5 minutos de diferencia respecto a un amigo), ánimos de amigos cuando Lua tiene la salud al máximo, desafíos semanales e hitos de rachas compartidas."
+        },
+        "schedule.0": {
+          "a": "Las metas pertenecen a su día. A medianoche, Luarly califica el día y cualquier meta que no marcaste como hecha cuenta como perdida. Los días pasados se conservan 30 días en los calendarios de Horario y Estadísticas, y los días anteriores siguen guardados en tu teléfono. Después, las metas planeadas para el nuevo día pasan al horario en vivo de hoy.\n\n¿Añadiste una meta por error? Mantenla pulsada en la pestaña Horario para quitarla."
+        },
+        "schedule.1": {
+          "a": "Tu racha personal cuenta los días seguidos en los que marcaste como hechas todas tus metas. Hoy se suma a tu racha en cuanto marcas su última meta.\n\nUn día sin metas, o con alguna meta sin marcar, la reinicia a 0, y lo mismo ocurre un día con metas planeadas en el que no abriste Luarly.\n\nLos pasos no afectan a tu racha, aunque siguen contando para la salud de Lua. Las Rachas compartidas con amigos se registran por separado."
+        },
+        "schedule.2": {
+          "a": "Una meta puede tener un tipo —como Trabajo, Comida o Social— o ninguno. Al añadir una meta, toca Editar junto a los tipos para crear, renombrar o eliminar tipos personalizados (hasta 2 tipos personalizados). Trabajo no se puede cambiar porque su tiempo cuenta para tus horas trabajadas y para la XP del temporizador de Trabajo.\n\nCuando estás en una meta, el Mapa ofrece un temporizador. El tiempo en una meta de Trabajo cuenta como horas trabajadas y da XP (hasta 3 horas al día). El tiempo en otros tipos se guarda en la meta y se muestra por tipo en Estadísticas. Una meta sin tipo también tiene temporizador, pero su tiempo no se guarda."
+        },
+        "schedule.3": {
+          "q": "¿Puedo planear metas para otros días?",
+          "a": "Sí. Toca un día posterior en el calendario de Horario y pulsa +, o elige una fecha al añadir una meta. Las metas planeadas llevan la etiqueta Planeada y no cuentan para la XP ni para la salud de Lua hasta que empieza su día. Cada día puede tener hasta 10 metas."
+        },
+        "schedule.5": {
+          "a": "Añade tu dirección de casa en Administrar perfil, o con el botón Casa junto a la búsqueda de lugar al añadir una meta. Luego toca Casa, o escribe «Casa» en la búsqueda de lugar, para fijar una meta allí. Una meta añadida sin lugar usa Casa por defecto. La dirección en sí solo se guarda en este teléfono. Las metas en Casa conservan sus coordenadas como cualquier otra meta, pero nunca se muestran a tus amigos: las metas en Casa o a menos de 75 metros de ella quedan excluidas automáticamente de las Llegadas en el mapa de amigos, las invitaciones Co-op y las sesiones de estudio en vivo."
+        },
+        "account.0": {
+          "a": "Tu horario, metas diarias, historial de días, registro de XP y salud se guardan solo en tu teléfono, así que no se conservan si borras la app o cambias de teléfono. Al volver a iniciar sesión en tu cuenta se restaura tu perfil social (nombre de usuario, amigos y resumen de clasificación)."
+        }
+      }
+    },
     "support": {
       "title": "¿Aún necesitas ayuda?",
       "body": "Si encontraste un error, tienes una duda sobre facturación o tu cuenta, o quieres sugerir una función, nos encantará saber de ti.",
@@ -1525,6 +1555,20 @@
     "unlockTitle": "Desbloquea Luarly+",
     "unlockSubtitle": "Todo lo que necesitas para ser constante.",
     "restoreShort": "Restaurar"
+  },
+  "freeLimits": {
+    "dailyGoalsMessage": "Cada día puede tener hasta {{max}} metas.",
+    "dailyGoalsInline": "Este día ya tiene {{max}} metas, el máximo por día.",
+    "customTypesMessage": "Puedes crear hasta {{max}} tipos de meta personalizados.",
+    "historyTitle": "Últimos {{days}} días",
+    "historyStatsMessage": "Estadísticas muestra tus últimos {{days}} días. Los días anteriores siguen guardados en tu teléfono.",
+    "historyScheduleMessage": "Horario muestra tus últimos {{days}} días. Los días anteriores siguen guardados en tu teléfono.",
+    "historyCalendarMessage": "Los días anteriores siguen guardados en tu teléfono.",
+    "challengesTitle": "Un desafío a la vez",
+    "challengesMessage": "Puedes tener un desafío en curso a la vez, contando las invitaciones que enviaste.",
+    "sharedStreaksTitle": "Una racha compartida a la vez",
+    "sharedStreaksMessage": "Puedes tener una racha compartida en curso a la vez, contando las invitaciones que enviaste.",
+    "lockedBadge": "Bloqueado"
   },
   "restMode": {
     "title": "Modo Descanso",

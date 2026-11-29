@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { ACH } from "@/components/achievements/theme";
 import { XP_STOPS } from "@/components/achievements/unlockRoute";
 import { Pixelify } from "@/constants/fonts";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { resetLook, setDevXpBonus } from "@/lib/achievementsStore";
 import { showAppNotice } from "@/lib/appAlert";
 import { setDevPreviewPlus, useBilling } from "@/lib/billing";
@@ -73,55 +74,60 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
           </Pressable>
         ))}
       </View>
-      <View className="flex-row gap-2">
-        <Pressable
-          onPress={() => setDevPreviewPlus(billing.isPlus ? false : true)}
-          className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
-          style={{
-            height: 38,
-            backgroundColor: billing.isPlus ? ACH.greenTile : ACH.card,
-            borderColor: billing.isPlus ? ACH.green : ACH.border,
-          }}
-        >
-          <Text
-            className="text-xs"
-            style={{
-              fontFamily: Pixelify.semibold,
-              color: billing.isPlus ? ACH.green : ACH.text,
-            }}
+      {/* Luarly+ previews only make sense in a build that sells it. */}
+      {MONETIZATION_ENABLED ? (
+        <>
+          <View className="flex-row gap-2">
+            <Pressable
+              onPress={() => setDevPreviewPlus(billing.isPlus ? false : true)}
+              className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
+              style={{
+                height: 38,
+                backgroundColor: billing.isPlus ? ACH.greenTile : ACH.card,
+                borderColor: billing.isPlus ? ACH.green : ACH.border,
+              }}
+            >
+              <Text
+                className="text-xs"
+                style={{
+                  fontFamily: Pixelify.semibold,
+                  color: billing.isPlus ? ACH.green : ACH.text,
+                }}
+              >
+                {billing.isPlus ? "Luarly+: ON (dev)" : "Luarly+: OFF (dev)"}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push({ pathname: "/luarly-plus", params: { offer: "winback" } })}
+              className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
+              style={{ height: 38, backgroundColor: ACH.card, borderColor: ACH.border }}
+            >
+              <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: ACH.text }}>
+                Preview Win-Back
+              </Text>
+            </Pressable>
+          </View>
+          <Pressable
+            onPress={() =>
+              showAppNotice(
+                {
+                  icon: "snow",
+                  tone: "plus",
+                  title: i18n.t("sharedStreaks.freezeSavedTitle"),
+                  message: i18n.t("sharedStreaks.freezeSavedMessage", { name: "Alex" }),
+                },
+                i18n.t("common.ok"),
+              )
+            }
+            className="items-center justify-center rounded-xl border active:opacity-70"
+            style={{ height: 36, backgroundColor: "#f0f9ff", borderColor: "#bae6fd" }}
           >
-            {billing.isPlus ? "Luarly+: ON (dev)" : "Luarly+: OFF (dev)"}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push({ pathname: "/luarly-plus", params: { offer: "winback" } })}
-          className="flex-1 items-center justify-center rounded-xl border active:opacity-70"
-          style={{ height: 38, backgroundColor: ACH.card, borderColor: ACH.border }}
-        >
-          <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: ACH.text }}>
-            Preview Win-Back
-          </Text>
-        </Pressable>
-      </View>
-      <Pressable
-        onPress={() =>
-          showAppNotice(
-            {
-              icon: "snow",
-              tone: "plus",
-              title: i18n.t("sharedStreaks.freezeSavedTitle"),
-              message: i18n.t("sharedStreaks.freezeSavedMessage", { name: "Alex" }),
-            },
-            i18n.t("common.ok"),
-          )
-        }
-        className="items-center justify-center rounded-xl border active:opacity-70"
-        style={{ height: 36, backgroundColor: "#f0f9ff", borderColor: "#bae6fd" }}
-      >
-        <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: "#0369a1" }}>
-          Preview Freeze Notice (dev)
-        </Text>
-      </Pressable>
+            <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: "#0369a1" }}>
+              Preview Freeze Notice (dev)
+            </Text>
+          </Pressable>
+        </>
+      ) : null}
       {restLockedToday ? (
         <Pressable
           onPress={devUnlockRestModeDay}

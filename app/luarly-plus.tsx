@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Canvas, Circle, RadialGradient, vec } from "@shopify/react-native-skia";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,6 +39,7 @@ import {
 } from "@/constants/billing";
 import { Pixelify } from "@/constants/fonts";
 import { PLUS_COSTUMES } from "@/constants/luaSprites";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import {
@@ -305,7 +306,13 @@ function billingErrorMessageKey(error: BillingErrorCode): string {
   }
 }
 
-export default function LuarlyPlusScreen() {
+/** The free build has no Luarly+ screen; a stray link or deep link lands on the Map. */
+export default function LuarlyPlusRoute() {
+  if (!MONETIZATION_ENABLED) return <Redirect href="/" />;
+  return <LuarlyPlusScreen />;
+}
+
+function LuarlyPlusScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ offer?: string }>();

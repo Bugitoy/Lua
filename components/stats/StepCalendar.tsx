@@ -20,6 +20,7 @@ import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { MetricButtons } from "@/components/stats/MetricButtons";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { FREE_HISTORY_WINDOW_DAYS, freeHistoryCutoffDay } from "@/constants/tierLimits";
 import { useIsPlus } from "@/lib/billing";
 import { addDays, daysIn, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
@@ -252,10 +253,17 @@ export function StepCalendar({
             >
               <LockedHistoryPrompt
                 compact
-                title={t("luarlyPlus.limits.historyCalendarTitle", {
-                  days: FREE_HISTORY_WINDOW_DAYS,
-                })}
-                message={t("luarlyPlus.limits.historyCalendarMessage")}
+                title={t(
+                  MONETIZATION_ENABLED
+                    ? "luarlyPlus.limits.historyCalendarTitle"
+                    : "freeLimits.historyTitle",
+                  { days: FREE_HISTORY_WINDOW_DAYS },
+                )}
+                message={t(
+                  MONETIZATION_ENABLED
+                    ? "luarlyPlus.limits.historyCalendarMessage"
+                    : "freeLimits.historyCalendarMessage",
+                )}
               />
             </View>
           ) : null}
@@ -383,7 +391,9 @@ function WeekChart({
     const locked = lockedBeforeDay != null && day < lockedBeforeDay;
     const record = future || locked ? undefined : recordFor(day);
     const date = startOfDay(day);
-    const text = locked ? t("luarlyPlus.limits.plusBadge") : formatMetric(metric, record, t, locale);
+    const text = locked
+      ? t(MONETIZATION_ENABLED ? "luarlyPlus.limits.plusBadge" : "freeLimits.lockedBadge")
+      : formatMetric(metric, record, t, locale);
     return {
       key: day,
       label: formatAppDate(date, { weekday: "short" }),

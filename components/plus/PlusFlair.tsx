@@ -3,6 +3,7 @@ import { Pressable, Text, type StyleProp, type TextStyle } from "react-native";
 
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 
 /** Crisp emerald-green accent for Luarly+ subscriber names (no hazy text shadow on pixel font). */
 export const PLUS_GLOW_COLOR = "#15803d";
@@ -60,7 +61,8 @@ type GlowingUsernameProps = {
 
 /**
  * Renders a user's display name or `@username` with a subtle green glow
- * when they have active Luarly+, and plain text when Free.
+ * when they have active Luarly+, and plain text when Free. The free build
+ * shows every name plain, whatever the server says.
  */
 export const GlowingUsername = memo(function GlowingUsername({
   text,
@@ -71,7 +73,7 @@ export const GlowingUsername = memo(function GlowingUsername({
   return (
     <Text
       numberOfLines={numberOfLines}
-      style={isPlus ? [style, PLUS_GLOW_TEXT_STYLE] : style}
+      style={isPlus && MONETIZATION_ENABLED ? [style, PLUS_GLOW_TEXT_STYLE] : style}
     >
       {text}
     </Text>
@@ -95,7 +97,7 @@ export function GlowingInlineText({
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
 }) {
-  if (!isPlus || !name) {
+  if (!isPlus || !MONETIZATION_ENABLED || !name) {
     return (
       <Text style={style} numberOfLines={numberOfLines}>
         {text}

@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import {
   FREE_MAX_ACTIVE_CHALLENGES,
   FREE_MAX_ACTIVE_SHARED_STREAKS,
@@ -251,14 +252,20 @@ export async function refreshSocial(): Promise<void> {
   // in-app notice when a friend's Luarly+ freeze saved ours.
   let noticedThisPass = false;
   for (const s of streaks) {
-    if (s.shouldPushFreezeToFriend && s.lastFreezeDay) {
+    if (MONETIZATION_ENABLED && s.shouldPushFreezeToFriend && s.lastFreezeDay) {
       const pushKey = `${activeUserId}:${s.friend.id}:${s.lastFreezeDay}`;
       if (!sentFreezePushes.has(pushKey)) {
         sentFreezePushes.add(pushKey);
         void notifySharedStreakFreeze(s.friend.id, s.currentStreak);
       }
     }
-    if (!noticedThisPass && s.unseenFreezeNotice && s.lastFreezeDay && !getBillingState().isPlus) {
+    if (
+      MONETIZATION_ENABLED &&
+      !noticedThisPass &&
+      s.unseenFreezeNotice &&
+      s.lastFreezeDay &&
+      !getBillingState().isPlus
+    ) {
       const noticeKey = `${activeUserId}:${s.friend.id}:${s.lastFreezeDay}`;
       if (!shownFreezeNotices.has(noticeKey)) {
         shownFreezeNotices.add(noticeKey);

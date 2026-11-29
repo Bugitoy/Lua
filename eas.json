@@ -14,7 +14,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_DEV_XP_CONTROLS": "0"
+        "EXPO_PUBLIC_DEV_XP_CONTROLS": "0",
+        "EXPO_PUBLIC_MONETIZATION_ENABLED": "0"
       }
     },
     "production": {
@@ -23,7 +24,16 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_DEV_XP_CONTROLS": "0"
+        "EXPO_PUBLIC_DEV_XP_CONTROLS": "0",
+        "EXPO_PUBLIC_MONETIZATION_ENABLED": "0"
+      }
+    },
+    "production-billing": {
+      "extends": "production",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_DEV_XP_CONTROLS": "0",
+        "EXPO_PUBLIC_MONETIZATION_ENABLED": "1"
       }
     }
   },

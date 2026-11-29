@@ -8,6 +8,7 @@ import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { ProgressRing } from "@/components/stats/ProgressRing";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { FREE_HISTORY_WINDOW_DAYS, isDayHistoryLocked } from "@/constants/tierLimits";
 import { useIsPlus } from "@/lib/billing";
 import { dayKey, startOfDay } from "@/lib/dayKey";
@@ -63,7 +64,10 @@ export function DayDetailCard({
           {title}
         </Text>
         {locked ? (
-          <Chip label={t("luarlyPlus.limits.plusBadge")} color="#d97706" />
+          <Chip
+            label={t(MONETIZATION_ENABLED ? "luarlyPlus.limits.plusBadge" : "freeLimits.lockedBadge")}
+            color="#d97706"
+          />
         ) : record?.restDay ? (
           <Chip label={t("restMode.dayChip")} color="#0d9488" />
         ) : isToday ? (
@@ -115,10 +119,17 @@ export function DayDetailCard({
           >
             <LockedHistoryPrompt
               compact
-              title={t("luarlyPlus.limits.historyTitle")}
-              message={t("luarlyPlus.limits.historyStatsMessage", {
-                days: FREE_HISTORY_WINDOW_DAYS,
-              })}
+              title={
+                MONETIZATION_ENABLED
+                  ? t("luarlyPlus.limits.historyTitle")
+                  : t("freeLimits.historyTitle", { days: FREE_HISTORY_WINDOW_DAYS })
+              }
+              message={t(
+                MONETIZATION_ENABLED
+                  ? "luarlyPlus.limits.historyStatsMessage"
+                  : "freeLimits.historyStatsMessage",
+                { days: FREE_HISTORY_WINDOW_DAYS },
+              )}
             />
           </View>
         </View>

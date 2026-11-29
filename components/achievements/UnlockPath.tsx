@@ -48,6 +48,7 @@ import {
   type PaletteSkinId,
   type PlusCostumeId,
 } from "@/constants/luaSprites";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 
 const CHECKER = Skia.RuntimeEffect.Make(`
@@ -243,17 +244,19 @@ function UnlockPathImpl({
           </Text>
         </View>
 
-        {/* Gold Luarly+ exclusive 2-costume swipe carousel beside START */}
-        <View className="absolute" style={{ right: 0, top: 2, zIndex: 4 }}>
-          <PlusCostumeBubble
-            size={previewSize}
-            isPlus={isPlus}
-            equippedCostume={equippedCostume}
-            previewTime={previewTime}
-            reduceMotion={reduceMotion}
-            onSelectCostume={onSelectPlusCostume}
-          />
-        </View>
+        {/* Gold Luarly+ exclusive 2-costume swipe carousel beside START (not in the free build) */}
+        {MONETIZATION_ENABLED ? (
+          <View className="absolute" style={{ right: 0, top: 2, zIndex: 4 }}>
+            <PlusCostumeBubble
+              size={previewSize}
+              isPlus={isPlus}
+              equippedCostume={equippedCostume}
+              previewTime={previewTime}
+              reduceMotion={reduceMotion}
+              onSelectCostume={onSelectPlusCostume}
+            />
+          </View>
+        ) : null}
 
         {UNLOCK_ROUTE.milestones.map((m, i) => (
           <View

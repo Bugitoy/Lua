@@ -563,6 +563,36 @@
         ]
       }
     ],
+    "free": {
+      "welcome": "Welcome to the Luarly Help Center! Whether you are keeping Lua healthy, tracking a walk, or planning your day, you can find answers to our most common questions below.",
+      "faqs": {
+        "gameplay.0": {
+          "a": "Lua's health follows how much you move. At midnight, Luarly grades your day on your steps (6,000 a day) and your scheduled goals. A full day—with your step goal reached and every goal done—heals Lua by 10%. Anything less costs health, up to 25% for a day with no steps and no goals. Days you don't open Luarly still count. To heal Lua, get your steps in and walk to your goals!"
+        },
+        "gameplay.1": {
+          "a": "You earn Experience Points (XP) by staying active, and your XP total never goes down. There are four core ways to earn XP:\n\nSteps: +1 XP for every 100 steps.\n\nDaily Step Goal: +100 XP once per day when you reach 6,000 steps.\n\nGoals: +50 XP for each goal you walk to and tick off. A goal only pays if you walked at least 200 steps (or 150 meters) since the last goal that paid, and goals at the same spot pay once.\n\nWork Timer: 2.5 XP per 10 min solo (15 XP/hr) or 3.5 XP per 10 min with a friend within 50 m (21 XP/hr), capped at 3 hours/day (45 XP solo, up to 63 XP co-op).\n\nYou can also earn bonus XP from Co-op goals (+50 XP, plus +35 XP when arriving within 5 minutes of a friend), friend cheers when Lua is at full health, weekly challenges, and shared streak milestones."
+        },
+        "schedule.0": {
+          "a": "Goals belong to their day. At midnight, Luarly grades the day, and any goal you didn't tick off counts as missed. Past days stay on your Schedule and Stats calendars for 30 days, and older days are still saved on your phone. Goals planned for the new day then move into today's live schedule.\n\nAdded a goal by mistake? Long-press it on the Schedule tab to remove it."
+        },
+        "schedule.1": {
+          "a": "Your personal streak counts the days in a row where you ticked off every goal you had. Today joins your streak as soon as you tick off its last goal.\n\nA day with no goals, or with any goal left unticked, resets it to 0—and so does a day you didn't open Luarly when goals were planned.\n\nSteps don't affect your streak, though they still count toward Lua's health. Shared Streaks with friends are tracked separately."
+        },
+        "schedule.2": {
+          "a": "A goal can have a type, like Work, Meal, or Social, or none. Tap Edit next to the types when adding a goal to create, rename, or delete custom types (up to 2 custom types). Work can't be changed because its time counts toward your hours worked and Work timer XP.\n\nWhen you're at a goal, the Map offers a timer. Time at a Work goal counts as hours worked and earns XP (up to 3 hours/day). Time at other types is kept on the goal and shown per type in Stats. A goal with no type still has a timer, but its time isn't saved."
+        },
+        "schedule.3": {
+          "q": "Can I plan goals for later days?",
+          "a": "Yes. Tap a later day on the Schedule calendar and tap +, or pick a date when adding a goal. Planned goals are tagged Planned and don't count toward XP or Lua's health until their day starts. Each day can have up to 10 goals."
+        },
+        "schedule.5": {
+          "a": "Add your home address in Manage Profile, or with the Home button next to the location search when you add a goal. Then tap Home, or type \"Home\" in the location search, to set a goal there. A goal added without a place defaults to Home. The address itself is saved only on this phone. Goals you set at Home keep its coordinates like any other goal, but they're never shown to friends: goals at Home or within 75 meters of it are automatically excluded from friend Map Arrivals, Co-op invites, and live study sessions."
+        },
+        "account.0": {
+          "a": "Your schedule, daily goals, day history, XP ledger, and health are stored only on your phone, so they don't carry over if you delete the app or switch phones. Signing back into your account restores your social profile (username, friends, and leaderboard summary)."
+        }
+      }
+    },
     "support": {
       "title": "Still Need Help?",
       "body": "If you have encountered a bug, have a billing or account question, or want to share a feature request, we would love to hear from you.",
@@ -1586,6 +1616,20 @@
     "unlockTitle": "Unlock Luarly+",
     "unlockSubtitle": "Everything you need to stay consistent.",
     "restoreShort": "Restore"
+  },
+  "freeLimits": {
+    "dailyGoalsMessage": "Each day can have up to {{max}} goals.",
+    "dailyGoalsInline": "This day already has {{max}} goals, the most a day can have.",
+    "customTypesMessage": "You can make up to {{max}} custom goal types.",
+    "historyTitle": "Last {{days}} days",
+    "historyStatsMessage": "Stats show your last {{days}} days. Older days are still saved on your phone.",
+    "historyScheduleMessage": "The Schedule shows your last {{days}} days. Older days are still saved on your phone.",
+    "historyCalendarMessage": "Older days are still saved on your phone.",
+    "challengesTitle": "One challenge at a time",
+    "challengesMessage": "You can have one challenge going at a time, including invites you've sent.",
+    "sharedStreaksTitle": "One shared streak at a time",
+    "sharedStreaksMessage": "You can have one shared streak going at a time, including invites you've sent.",
+    "lockedBadge": "Locked"
   },
   "restMode": {
     "title": "Rest Mode",

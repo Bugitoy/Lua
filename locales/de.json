@@ -562,6 +562,36 @@
         ]
       }
     ],
+    "free": {
+      "welcome": "Willkommen im Luarly-Hilfe-Center! Egal, ob du Lua gesund hältst, einen Weg trackst oder deinen Tag planst – unten findest du Antworten auf die häufigsten Fragen.",
+      "faqs": {
+        "gameplay.0": {
+          "a": "Luas Gesundheit richtet sich danach, wie viel du dich bewegst. Um Mitternacht bewertet Luarly deinen Tag anhand deiner Schritte (6.000 pro Tag) und deiner geplanten Ziele. Ein voller Tag – mit erreichtem Schrittziel und allen erledigten Zielen – heilt Lua um 10 %. Alles darunter kostet Gesundheit, bis zu 25 % an einem Tag ohne Schritte und ohne Ziele. Tage, an denen du Luarly nicht öffnest, zählen trotzdem. Um Lua zu heilen, sammle deine Schritte und geh zu deinen Zielen!"
+        },
+        "gameplay.1": {
+          "a": "Du verdienst Erfahrungspunkte (XP), indem du aktiv bleibst, und deine XP-Summe sinkt nie. Es gibt vier Hauptwege, um XP zu verdienen:\n\nSchritte: +1 XP pro 100 Schritte.\n\nTägliches Schrittziel: +100 XP einmal täglich, wenn du 6.000 Schritte erreichst.\n\nZiele: +50 XP für jedes Ziel, zu dem du gehst und das du abhakst. Ein Ziel bringt nur XP, wenn du seit dem letzten belohnten Ziel mindestens 200 Schritte (oder 150 Meter) gegangen bist, und Ziele am selben Ort werden nur einmal belohnt.\n\nArbeits-Timer: 2,5 XP pro 10 Min. allein (15 XP/Std.) oder 3,5 XP pro 10 Min. mit einem Freund im Umkreis von 50 m (21 XP/Std.), begrenzt auf 3 Std./Tag (45 XP allein, bis zu 63 XP im Koop).\n\nAußerdem kannst du Bonus-XP durch Koop-Ziele (+50 XP, plus +35 XP bei Ankunft innerhalb von 5 Minuten mit einem Freund), Anfeuerungen von Freunden bei voller Gesundheit von Lua, wöchentliche Challenges und Meilensteine gemeinsamer Serien verdienen."
+        },
+        "schedule.0": {
+          "a": "Ziele gehören zu ihrem Tag. Um Mitternacht bewertet Luarly den Tag, und jedes nicht abgehakte Ziel zählt als verpasst. Vergangene Tage bleiben 30 Tage lang im Zeitplan- und Statistik-Kalender, und ältere Tage bleiben auf deinem Handy gespeichert. Ziele, die für den neuen Tag geplant sind, wandern dann in den heutigen Live-Zeitplan.\n\nEin Ziel aus Versehen hinzugefügt? Halte es im Tab „Zeitplan“ lange gedrückt, um es zu entfernen."
+        },
+        "schedule.1": {
+          "a": "Deine persönliche Serie zählt die Tage in Folge, an denen du jedes deiner Ziele abgehakt hast. Heute zählt mit, sobald du das letzte Ziel des Tages abhakst.\n\nEin Tag ohne Ziele oder mit einem nicht abgehakten Ziel setzt sie auf 0 zurück – ebenso ein Tag mit geplanten Zielen, an dem du Luarly nicht geöffnet hast.\n\nSchritte wirken sich nicht auf deine Serie aus, zählen aber weiterhin für Luas Gesundheit. Gemeinsame Serien mit Freunden werden separat verfolgt."
+        },
+        "schedule.2": {
+          "a": "Ein Ziel kann einen Typ haben, etwa Arbeit, Mahlzeit oder Sozial, oder keinen. Tippe beim Hinzufügen eines Ziels neben den Typen auf „Bearbeiten“, um eigene Typen zu erstellen, umzubenennen oder zu löschen (bis zu 2 eigene Typen). „Arbeit“ lässt sich nicht ändern, da die Zeit für deine Arbeitsstunden und Arbeits-Timer-XP zählt.\n\nWenn du bei einem Ziel bist, bietet die Karte einen Timer an. Zeit bei einem Arbeitsziel zählt als Arbeitszeit und bringt XP (bis zu 3 Stunden/Tag). Zeit bei anderen Typen wird beim Ziel gespeichert und in den Statistiken pro Typ angezeigt. Ein Ziel ohne Typ hat ebenfalls einen Timer, seine Zeit wird jedoch nicht gespeichert."
+        },
+        "schedule.3": {
+          "q": "Kann ich Ziele für spätere Tage planen?",
+          "a": "Ja. Tippe im Kalender des Zeitplans auf einen späteren Tag und dann auf +, oder wähle beim Hinzufügen eines Ziels ein Datum. Geplante Ziele sind als „Geplant“ markiert und zählen erst für XP und Luas Gesundheit, sobald ihr Tag beginnt. Jeder Tag kann bis zu 10 Ziele haben."
+        },
+        "schedule.5": {
+          "a": "Füge deine Wohnadresse unter „Profil verwalten“ hinzu oder beim Hinzufügen eines Ziels über die Schaltfläche „Zuhause“ neben der Ortssuche. Tippe dann auf „Zuhause“ oder gib „Zuhause“ in die Ortssuche ein, um dort ein Ziel festzulegen. Ein Ziel ohne Ort wird standardmäßig bei „Zuhause“ gesetzt. Die Adresse selbst wird nur auf diesem Handy gespeichert. Ziele bei „Zuhause“ behalten wie jedes andere Ziel ihre Koordinaten, werden Freunden aber nie angezeigt: Ziele zu Hause oder innerhalb von 75 Metern darum werden automatisch von Karten-Ankünften für Freunde, Koop-Einladungen und aktiven Fokus-Sitzungen ausgeschlossen."
+        },
+        "account.0": {
+          "a": "Dein Zeitplan, deine Tagesziele, dein Tagesverlauf, deine XP-Übersicht und Luas Gesundheit werden nur auf deinem Handy gespeichert und bleiben daher nicht erhalten, wenn du die App löschst oder das Handy wechselst. Wenn du dich wieder in deinem Konto anmeldest, wird dein soziales Profil (Benutzername, Freunde und Bestenlisten-Übersicht) wiederhergestellt."
+        }
+      }
+    },
     "support": {
       "title": "Brauchst du noch Hilfe?",
       "body": "Wenn du auf einen Fehler gestoßen bist, eine Frage zur Abrechnung oder zu deinem Konto hast oder einen Funktionswunsch teilen möchtest, freuen wir uns, von dir zu hören.",
@@ -1525,6 +1555,20 @@
     "unlockTitle": "Luarly+ freischalten",
     "unlockSubtitle": "Alles, was du für deine Routine brauchst.",
     "restoreShort": "Wiederherstellen"
+  },
+  "freeLimits": {
+    "dailyGoalsMessage": "Jeder Tag kann bis zu {{max}} Ziele haben.",
+    "dailyGoalsInline": "Dieser Tag hat schon {{max}} Ziele, das Maximum pro Tag.",
+    "customTypesMessage": "Du kannst bis zu {{max}} eigene Zieltypen erstellen.",
+    "historyTitle": "Letzte {{days}} Tage",
+    "historyStatsMessage": "Die Statistiken zeigen deine letzten {{days}} Tage. Ältere Tage bleiben auf deinem Handy gespeichert.",
+    "historyScheduleMessage": "Der Zeitplan zeigt deine letzten {{days}} Tage. Ältere Tage bleiben auf deinem Handy gespeichert.",
+    "historyCalendarMessage": "Ältere Tage bleiben auf deinem Handy gespeichert.",
+    "challengesTitle": "Eine Challenge auf einmal",
+    "challengesMessage": "Du kannst immer nur eine laufende Challenge haben, gesendete Einladungen eingeschlossen.",
+    "sharedStreaksTitle": "Eine gemeinsame Serie auf einmal",
+    "sharedStreaksMessage": "Du kannst immer nur eine laufende gemeinsame Serie haben, gesendete Einladungen eingeschlossen.",
+    "lockedBadge": "Gesperrt"
   },
   "restMode": {
     "title": "Ruhemodus",

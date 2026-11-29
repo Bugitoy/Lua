@@ -43,6 +43,7 @@ import { TimeWheelPicker } from "@/components/schedule/TimeWheelPicker";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { MONETIZATION_ENABLED } from "@/constants/monetization";
 import { FREE_MAX_GOALS_PER_DAY } from "@/constants/tierLimits";
 import { closeAppAlert, useAppAlert } from "@/lib/appAlert";
 import { HOME_PRIVACY_RADIUS_METERS } from "@/lib/arrivalPins";
@@ -791,7 +792,20 @@ function AddScheduleSheet({
                 </View>
               ) : null}
               <View className="mb-2" />
-              {dayAtFreeLimit ? (
+              {dayAtFreeLimit && !MONETIZATION_ENABLED ? (
+                <View
+                  className="mb-4 flex-row items-center gap-2.5 rounded-xl border px-3 py-2.5"
+                  style={{ backgroundColor: "#f5f5f5", borderColor: "#e5e5e5" }}
+                >
+                  <Ionicons name="information-circle-outline" size={16} color="#525252" />
+                  <Text
+                    className="flex-1 text-xs"
+                    style={{ fontFamily: Pixelify.medium, color: "#404040", lineHeight: 16 }}
+                  >
+                    {t("freeLimits.dailyGoalsInline", { max: FREE_MAX_GOALS_PER_DAY })}
+                  </Text>
+                </View>
+              ) : dayAtFreeLimit ? (
                 <Pressable
                   onPress={closeAndUpgrade}
                   accessibilityRole="button"
