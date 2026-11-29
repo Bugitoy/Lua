@@ -171,41 +171,28 @@
       .visual { position: relative; display: flex; justify-content: center; height: 520px; }
       .visual .tint { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%; }
       .visual .phone { position: relative; margin-top: 10px; }
-      .visual .badge { position: absolute; width: 110px; height: 110px; border-radius: 55px; }
-      .visual .badge.dragon { right: calc(50% - 255px); top: 40px; box-shadow: 0 12px 24px -10px rgba(21, 128, 61, 0.5); }
-      .visual .badge.phoenix { left: calc(50% - 255px); bottom: 40px; box-shadow: 0 12px 24px -10px rgba(146, 64, 14, 0.5); }
       @media (max-width: 600px) {
         .visual { height: 440px; }
         .visual .phone { zoom: 0.84; }
         .visual .tint { width: 340px; height: 340px; margin: -170px 0 0 -170px; }
-        .visual .badge { width: 84px; height: 84px; }
-        .visual .badge.dragon { right: 4px; }
-        .visual .badge.phoenix { left: 4px; }
       }
 
       /* ── Pricing ─────────────────────────────────────────────────────── */
       .pricing { padding: 104px 0; background: #fff; }
       .plans { display: grid; gap: 28px; justify-content: center; margin-top: 60px; }
       @media (min-width: 1000px) { .plans { grid-template-columns: repeat(2, minmax(0, 520px)); } }
+      .plans.single { grid-template-columns: minmax(0, 560px); }
       .plan { border-radius: 30px; border: 2px solid var(--line); padding: 40px 36px 44px; background: #fff; position: relative; display: flex; flex-direction: column; }
       @media (max-width: 600px) { .plan { padding: 32px 22px 34px; } }
-      .plan.plus { border-color: #fcd34d; background: linear-gradient(160deg, #fffbeb 0%, #fff 55%); box-shadow: 0 30px 60px -30px rgba(180, 83, 9, 0.35); }
       .plan .name { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-      .plan .name i { font-style: normal; color: var(--green); }
       .plan .sub { margin-top: 6px; font-size: 16px; color: var(--muted); }
       .plan .price { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
       .plan .price b { font-size: clamp(44px, 5vw, 56px); font-weight: 700; line-height: 1; }
       .plan .price span { font-size: 17px; color: var(--muted); }
-      .plan .save { margin-left: 6px; height: 26px; padding: 0 10px; border-radius: 9px; background: #fde68a; color: #78350f !important; font-size: 12px !important; font-weight: 700; display: flex; align-items: center; align-self: center; }
-      .plan .alt { margin-top: 10px; font-size: 16px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
       .plan ul { list-style: none; padding: 0; margin: 24px 0 0; font-size: 17px; color: var(--ink-2); flex: 1; }
       .plan li { display: flex; gap: 10px; align-items: flex-start; margin-top: 13px; }
       .plan li svg { color: var(--green); margin-top: 4px; flex: none; }
       .plan .foot { margin-top: 32px; }
-      .trial { position: absolute; right: 30px; top: -17px; height: 34px; padding: 0 15px; border-radius: 17px; background: linear-gradient(90deg, #fde68a, #fbbf24); border: 2px solid #92400e; color: #78350f; font-size: 13px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; box-shadow: 0 3px 0 #92400e; }
-      .btn-trial { min-height: 60px; width: 100%; border-radius: 16px; background: var(--green); color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 0 var(--green-dark); text-align: center; padding: 0 16px; }
-      .btn-trial:hover { background: var(--green-dark); color: #fff; }
-      .plan-note { margin: 28px auto 0; max-width: 720px; text-align: center; font-family: var(--text); font-size: 13.5px; line-height: 1.6; color: var(--muted); }
 
       /* ── FAQ ─────────────────────────────────────────────────────────── */
       .faq-sec { padding: 96px 0 104px; background: var(--bg-2); }
@@ -244,7 +231,7 @@
         <nav class="site-nav" aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
-          <a href="#plus">Luarly+</a>
+          <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
         </nav>
         <a class="btn btn-primary btn-sm header-cta" href="https://play.google.com/store/apps/details?id=com.luarly.app">
@@ -266,7 +253,7 @@
               <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.luarly.app"><img src="/google-play-badge.png" alt="Get it on Google Play" width="201" height="60" /></a>
               <a class="btn-outline" href="#how">See how it works</a>
             </div>
-            <p class="fine">Android · Luarly+ from $3.33/month with a 7-day free trial</p>
+            <p class="fine">Android · Free, with no ads or in-app purchases</p>
           </div>
 
           <div class="hero-art">
@@ -338,7 +325,7 @@
               <ul class="checks">
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Health recovers as you walk</span></li>
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Streaks for finishing every goal</span></li>
-                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Rest / Sick Day Mode with Luarly+</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>A health check every night at midnight</span></li>
               </ul>
             </div>
             <div class="visual">
@@ -355,14 +342,12 @@
               <ul class="checks">
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Unlock items as your XP grows</span></li>
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Mix your wardrobe and skins</span></li>
-                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Exclusive Phoenix &amp; Dragon costumes with Luarly+</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Four color skins to unlock</span></li>
               </ul>
             </div>
             <div class="visual">
               <div class="tint" style="background: radial-gradient(circle, #fef3c7 0%, rgba(255, 255, 255, 0) 68%)"></div>
               <div class="phone"><div><img src="/screens/reward-path.jpg" alt="The Milestones reward path, with items unlocking at each XP step" width="540" height="1005" loading="lazy" /></div></div>
-              <img class="badge phoenix" src="/sprites/phoenix-badge.png" alt="Phoenix costume" width="110" height="110" loading="lazy" />
-              <img class="badge dragon" src="/sprites/dragon-badge.png" alt="Dragon costume" width="110" height="110" loading="lazy" />
             </div>
           </div>
 
@@ -391,7 +376,7 @@
               <ul class="checks">
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Steps, distance &amp; work time</span></li>
                 <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>A month calendar for each stat</span></li>
-                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Full history with Luarly+</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Your last 30 days, day by day</span></li>
               </ul>
             </div>
             <div class="visual">
@@ -403,49 +388,29 @@
       </section>
 
       <!-- Pricing -->
-      <section class="pricing" id="plus">
+      <section class="pricing" id="pricing">
         <div class="wrap">
           <div class="center">
             <span class="eyebrow">Pricing</span>
-            <h2 class="sec-title">Free forever. Luarly+ if you want more.</h2>
-            <p class="sec-lede">No ads, ever, on any plan.</p>
+            <h2 class="sec-title">Free. No ads, nothing to buy.</h2>
+            <p class="sec-lede">Luarly is free to download and free to use.</p>
           </div>
-          <div class="plans">
+          <div class="plans single">
             <div class="plan">
               <div class="name">Luarly</div>
-              <div class="sub">Everything you need to start walking</div>
-              <div class="price"><b>$0</b><span>forever</span></div>
+              <div class="sub">Everything's included</div>
+              <div class="price"><b>$0</b><span>no ads, no in-app purchases</span></div>
               <ul>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Schedule goals and walk with Lua</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Plan up to 10 goals a day and walk there with Lua</li>
                 <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Earn XP and keep Lua healthy</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unlock outfits on the reward path</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Friends, leaderboards &amp; a shared streak</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unlock outfits and skins on the reward path</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Friends, leaderboards, challenges &amp; a shared streak</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Co-op goals and a work timer</li>
                 <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Your last 30 days of stats</li>
               </ul>
               <div class="foot"><a class="play-badge" href="https://play.google.com/store/apps/details?id=com.luarly.app"><img src="/google-play-badge.png" alt="Get it on Google Play" width="201" height="60" loading="lazy" /></a></div>
             </div>
-
-            <div class="plan plus">
-              <span class="trial"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>7-DAY FREE TRIAL</span>
-              <div class="name">
-                <span>Luarly<i>+</i></span>
-                <svg width="36" height="18" viewBox="0 0 12 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="#78350F" /><rect x="5" y="0" width="2" height="1" fill="#78350F" /><rect x="10" y="0" width="1" height="1" fill="#78350F" /><rect x="0" y="1" width="1" height="1" fill="#78350F" /><rect x="1" y="1" width="1" height="1" fill="#FBBF24" /><rect x="2" y="1" width="1" height="1" fill="#78350F" /><rect x="4" y="1" width="1" height="1" fill="#78350F" /><rect x="5" y="1" width="2" height="1" fill="#FBBF24" /><rect x="7" y="1" width="1" height="1" fill="#78350F" /><rect x="9" y="1" width="1" height="1" fill="#78350F" /><rect x="10" y="1" width="1" height="1" fill="#FBBF24" /><rect x="11" y="1" width="1" height="1" fill="#78350F" /><rect x="0" y="2" width="1" height="1" fill="#78350F" /><rect x="1" y="2" width="2" height="1" fill="#FBBF24" /><rect x="3" y="2" width="1" height="1" fill="#78350F" /><rect x="4" y="2" width="4" height="1" fill="#FBBF24" /><rect x="8" y="2" width="1" height="1" fill="#78350F" /><rect x="9" y="2" width="2" height="1" fill="#FBBF24" /><rect x="11" y="2" width="1" height="1" fill="#78350F" /><rect x="0" y="3" width="1" height="1" fill="#78350F" /><rect x="1" y="3" width="10" height="1" fill="#FBBF24" /><rect x="11" y="3" width="1" height="1" fill="#78350F" /><rect x="0" y="4" width="1" height="1" fill="#78350F" /><rect x="1" y="4" width="1" height="1" fill="#FBBF24" /><rect x="2" y="4" width="1" height="1" fill="#EF4444" /><rect x="3" y="4" width="2" height="1" fill="#FBBF24" /><rect x="5" y="4" width="2" height="1" fill="#60A5FA" /><rect x="7" y="4" width="2" height="1" fill="#FBBF24" /><rect x="9" y="4" width="1" height="1" fill="#EF4444" /><rect x="10" y="4" width="1" height="1" fill="#FBBF24" /><rect x="11" y="4" width="1" height="1" fill="#78350F" /><rect x="0" y="5" width="12" height="1" fill="#78350F" /></svg>
-              </div>
-              <div class="sub">More ways to stay consistent</div>
-              <div class="price"><b>$4.99</b><span>/ month</span></div>
-              <div class="alt">or $39.99 / year <span class="save">SAVE 33%</span></div>
-              <ul>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unlimited goals, challenges &amp; shared streaks</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Rest / Sick Day Mode &amp; weekly streak freezes</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Cloud backup &amp; sync across phones</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Schedule templates &amp; a custom step goal</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Full stats &amp; calendar history</li>
-                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Phoenix &amp; Dragon costumes, badge &amp; glowing name</li>
-              </ul>
-              <div class="foot"><a class="btn-trial" href="https://play.google.com/store/apps/details?id=com.luarly.app">Start your free trial in the app</a></div>
-            </div>
           </div>
-          <p class="plan-note">Prices in USD; Google Play shows the price in your currency before you buy. Luarly+ renews automatically unless you cancel at least 24 hours before the trial or billing period ends. Manage or cancel anytime in Google Play. See the <a href="/terms#section-5">Terms</a>.</p>
         </div>
       </section>
 
@@ -460,7 +425,7 @@
           <div>
             <div class="qa">
               <h3>Is Luarly really free?</h3>
-              <p>Yes. Luarly is free to download and has no ads at all. Luarly+ is an optional subscription that adds extra features.</p>
+              <p>Yes. Luarly is free to download and free to use. There are no ads and nothing to buy.</p>
             </div>
             <div class="qa">
               <h3>Which phones does Luarly work on?</h3>
@@ -475,8 +440,8 @@
               <p>No. Your live location is never shared. Friends only see goal arrivals if you turn on Map Arrivals, which is off by default, and goals at or near Home are never shared. Read the <a href="/privacy">Privacy Policy</a>.</p>
             </div>
             <div class="qa">
-              <h3>How does the free trial work?</h3>
-              <p>Luarly+ is free for 7 days, then $4.99 a month or $39.99 a year. You can cancel anytime in Google Play before the trial ends.</p>
+              <h3>Do I need an account?</h3>
+              <p>No. You can use Luarly without signing in. An account lets you add friends, join leaderboards and start shared streaks.</p>
             </div>
             <div class="qa">
               <h3>How do I delete my account?</h3>

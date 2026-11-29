@@ -161,7 +161,7 @@ function page({ slug, doc, description }) {
         <nav class="site-nav" aria-label="Main">
           <a href="/#how">How it works</a>
           <a href="/#features">Features</a>
-          <a href="/#plus">Luarly+</a>
+          <a href="/#pricing">Pricing</a>
           <a href="/#faq">FAQ</a>
         </nav>
         <a class="btn btn-primary btn-sm header-cta" href="${PLAY_URL}">
