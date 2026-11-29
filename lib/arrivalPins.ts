@@ -260,7 +260,9 @@ export function useFriendArrivalPins(active: boolean) {
   useEffect(() => {
     if (!active) return;
     void refresh();
-    const interval = setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
+    const interval = setInterval(() => {
+      if (AppState.currentState === "active") void refresh();
+    }, REFRESH_INTERVAL_MS);
     const sub = AppState.addEventListener("change", (next) => {
       if (next === "active") void refresh();
     });
@@ -362,7 +364,9 @@ export function useMyArrivalPins(active: boolean) {
   useEffect(() => {
     if (!active) return;
     void refresh();
-    const interval = setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
+    const interval = setInterval(() => {
+      if (AppState.currentState === "active") void refresh();
+    }, REFRESH_INTERVAL_MS);
     const sub = AppState.addEventListener("change", (next) => {
       if (next === "active") void refresh();
     });

@@ -34,8 +34,8 @@ import { useStatsXp, useXpLoaded } from "@/lib/xp";
  * once: the last day sent is remembered per account, and only newer days go up.
  */
 
-/** At most one send per this long for each kind of update. */
-const SEND_INTERVAL_MS = 10_000;
+/** At most one send per this long for each kind of update (flushes immediately on background). */
+const SEND_INTERVAL_MS = 30_000;
 /** Rows per upsert when catching up on past days. */
 const BATCH_SIZE = 200;
 
@@ -80,21 +80,29 @@ function makeSender<T>(send: (payload: T) => Promise<boolean>) {
   let latest: { key: string; payload: T } | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  return (key: string, payload: T) => {
+  const dispatch = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    const next = latest;
+    latest = null;
+    if (!next) return;
+    void send(next.payload)
+      .then((ok) => {
+        if (ok) sentKey = next.key;
+      })
+      .catch(() => {});
+  };
+
+  const queue = (key: string, payload: T) => {
     latest = key === sentKey ? null : { key, payload };
     if (!latest || timer) return;
-    timer = setTimeout(() => {
-      timer = null;
-      const next = latest;
-      latest = null;
-      if (!next) return;
-      void send(next.payload)
-        .then((ok) => {
-          if (ok) sentKey = next.key;
-        })
-        .catch(() => {});
-    }, SEND_INTERVAL_MS);
+    timer = setTimeout(dispatch, SEND_INTERVAL_MS);
   };
+
+  queue.flush = dispatch;
+  return queue;
 }
 
 type ProfilePayload = { userId: string; xp: number; streak: number; health_ratio: number; look: object };
@@ -249,6 +257,9 @@ export function AccountSync() {
       if (next === "active") {
         checkIncomingCheers();
         triggerCloudSyncIfDue();
+      } else {
+        queueProfile.flush();
+        queueToday.flush();
       }
     });
     return () => sub.remove();

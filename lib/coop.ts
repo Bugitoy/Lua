@@ -639,7 +639,9 @@ export function useNearbyCoopFriends(point: LatLngPoint | null, active: boolean)
     }
     if (!active) return;
     void refresh();
-    const interval = setInterval(() => void refresh(), NEARBY_POLL_INTERVAL_MS);
+    const interval = setInterval(() => {
+      if (AppState.currentState === "active") void refresh();
+    }, NEARBY_POLL_INTERVAL_MS);
     const sub = AppState.addEventListener("change", (next) => {
       if (next === "active") void refresh();
     });
