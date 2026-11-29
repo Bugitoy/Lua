@@ -33,7 +33,7 @@ import {
 } from "@/lib/leaderboard";
 import { openLuarlyPlusScreen } from "@/lib/plusUpsell";
 import { useTodayRecord } from "@/lib/todayRecord";
-import { useScreenLayout } from "@/lib/screenLayout";
+import { useScreenLayout, WIDE_MAX_WIDTH } from "@/lib/screenLayout";
 
 /** Players shown on the Stats page before "See full leaderboard". */
 const LEADER_PREVIEW = 3;
@@ -53,7 +53,7 @@ const MILES_PER_METER = 0.000621371;
 export default function StatsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { gutter } = useScreenLayout();
+  const { gutter, isExpanded } = useScreenLayout();
   const history = useDayHistory();
   const todayRecord = useTodayRecord();
   const isPlus = useIsPlus();
@@ -135,13 +135,228 @@ export default function StatsScreen() {
     }, [refreshBoard]),
   );
 
+  // Stacked on phones and portrait tablets; side by side on landscape tablets.
+  const weekSection = (
+    <>
+      {/* Averages for the calendar's chosen week */}
+      <SectionLabel>{t("stats.averages.weekTitle")}</SectionLabel>
+      <View className="mb-5 flex-row gap-2.5">
+        {averages.map((card) => {
+          // The wrapper below sets the width; flex-1 here would start the card at zero height
+          // inside it, so the cards collapsed and their numbers shrank when the screen re-laid out.
+          const body = (
+            <View className="min-w-0 rounded-2xl bg-white p-3" style={[CARD_SHADOW, { flexGrow: 1 }]}>
+              <View className="mb-3 flex-row items-center justify-between">
+                <View
+                  className="size-9 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: `${card.accent}15` }}
+                >
+                  <Ionicons name={card.icon} size={17} color={card.accent} />
+                </View>
+                {averageWeek.locked ? (
+                  <Ionicons name="lock-closed" size={13} color="#d97706" />
+                ) : null}
+              </View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                className={averageWeek.locked ? "text-neutral-300" : "text-neutral-900"}
+                style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
+              >
+                {card.value}
+              </Text>
+              <Text numberOfLines={1} className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }}>
+                {card.label}
+              </Text>
+            </View>
+          );
+          if (averageWeek.locked) {
+            // The free build has nothing to upgrade to, so the card just shows its dashes.
+            if (!MONETIZATION_ENABLED) {
+              return (
+                <View key={"chooseType" in card ? "time" : card.label} className="min-w-0 flex-1">
+                  {body}
+                </View>
+              );
+            }
+            return (
+              <Pressable
+                key={"chooseType" in card ? "time" : card.label}
+                onPress={() => openLuarlyPlusScreen()}
+                accessibilityRole="button"
+                className="min-w-0 flex-1 active:opacity-80"
+              >
+                {body}
+              </Pressable>
+            );
+          }
+          return "chooseType" in card ? (
+            <View key="time" className="min-w-0 flex-1">
+              <DropdownMenu
+                value={timeType}
+                options={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
+                onChange={setTimeType}
+                align="right"
+                accessibilityLabel={t("stats.time.choose")}
+                renderTrigger={() => body}
+              />
+            </View>
+          ) : (
+            <View key={card.label} className="min-w-0 flex-1">
+              {body}
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Calendar + the tapped day */}
+      <StepCalendar
+        history={history}
+        today={todayRecord}
+        selectedDay={calendarDay}
+        onSelectDay={setCalendarDay}
+        onShownWeekChange={setShownWeekDay}
+        timeType={timeType}
+        onTimeTypeChange={setTimeType}
+      />
+    </>
+  );
+  const daySection = (
+    <>
+      <DayDetailCard
+        day={calendarDay}
+        todayDay={todayRecord.day}
+        record={calendarDay === todayRecord.day ? todayRecord : history[calendarDay]}
+        isToday={calendarDay === todayRecord.day}
+        timeType={timeType}
+      />
+
+      {/* Leaderboard */}
+      <View className="mt-2">
+        <LeaderboardControls
+          period={leaderPeriod}
+          onPeriodChange={setLeaderPeriod}
+          sort={leaderSort}
+          onSortChange={setLeaderSort}
+        />
+      </View>
+      <View className="overflow-hidden rounded-2xl bg-white" style={CARD_SHADOW}>
+        {preview.map(({ entry, rank }) => (
+          <View key={entry.id}>
+            <LeaderRow
+              entry={entry}
+              rank={rank}
+              value={leaderValue(entry, leaderSort)}
+              onPress={() =>
+                setSelectedFriend({
+                  id: entry.id,
+                  displayName: entry.name,
+                  username: entry.username,
+                  look: entry.look,
+                  streak: entry.streak,
+                  isPlus: entry.isPlus,
+                  ...(leaderPeriod === "today"
+                    ? {
+                        todayGoalsDone: entry.goalsDone,
+                        todayGoalsTotal: entry.goalsTotal,
+                        todayDistanceMiles: entry.distanceMiles,
+                        todayWorkHours: entry.hoursStudied,
+                      }
+                    : {}),
+                })
+              }
+            />
+            <View className="mx-4 h-px bg-neutral-100" />
+          </View>
+        ))}
+        <MyLeaderRow entry={me} rank={board.myRank} value={leaderValue(me, leaderSort)} />
+        {boardStatus === "signedOut" ? (
+          <>
+            <View className="mx-4 h-px bg-neutral-100" />
+            <View className="items-center px-5 py-4">
+              <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                {t("stats.leaderboard.signInPrompt")}
+              </Text>
+              <Pressable
+                onPress={() => router.push("/sign-in")}
+                accessibilityRole="button"
+                className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
+                style={{ backgroundColor: `${LUA_GREEN}15` }}
+              >
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                  {t("profile.rows.signIn")}
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+              </Pressable>
+            </View>
+          </>
+        ) : boardStatus === "loading" && preview.length === 0 ? (
+          <>
+            <View className="mx-4 h-px bg-neutral-100" />
+            <ActivityIndicator className="my-4" color={LUA_GREEN} />
+          </>
+        ) : boardStatus === "error" && preview.length === 0 ? (
+          <>
+            <View className="mx-4 h-px bg-neutral-100" />
+            <View className="items-center px-5 py-4">
+              <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                {t("stats.leaderboard.loadError")}
+              </Text>
+              <Pressable
+                onPress={() => void refreshBoard()}
+                accessibilityRole="button"
+                className="mt-2 py-1 active:opacity-70"
+              >
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                  {t("stats.leaderboard.retry")}
+                </Text>
+              </Pressable>
+            </View>
+          </>
+        ) : preview.length === 0 ? (
+          <>
+            <View className="mx-4 h-px bg-neutral-100" />
+            <View className="items-center px-5 py-4">
+              <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                {t("stats.leaderboard.emptyFriends")}
+              </Text>
+              <Pressable
+                onPress={() => router.push("/friends")}
+                accessibilityRole="button"
+                className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
+                style={{ backgroundColor: `${LUA_GREEN}15` }}
+              >
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+                  {t("stats.leaderboard.addFriends")}
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <Pressable
+            onPress={() => router.push({ pathname: "/leaderboard", params: { period: leaderPeriod, sort: leaderSort } })}
+            accessibilityRole="button"
+            className="flex-row items-center justify-center gap-1 py-3.5 active:bg-neutral-50"
+          >
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
+              {t("stats.leaderboard.seeFull")}
+            </Text>
+            <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
+          </Pressable>
+        )}
+      </View>
+    </>
+  );
+
   return (
     <View className="flex-1 bg-neutral-100">
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: gutter(24),
+          paddingHorizontal: isExpanded ? gutter(24, WIDE_MAX_WIDTH) : gutter(24),
           paddingBottom: insets.bottom + 100,
         }}
         showsVerticalScrollIndicator={false}
@@ -150,211 +365,18 @@ export default function StatsScreen() {
           {t("stats.title")}
         </Text>
 
-        {/* Averages for the calendar's chosen week */}
-        <SectionLabel>{t("stats.averages.weekTitle")}</SectionLabel>
-        <View className="mb-5 flex-row gap-2.5">
-          {averages.map((card) => {
-            // The wrapper below sets the width; flex-1 here would start the card at zero height
-            // inside it, so the cards collapsed and their numbers shrank when the screen re-laid out.
-            const body = (
-              <View className="min-w-0 rounded-2xl bg-white p-3" style={[CARD_SHADOW, { flexGrow: 1 }]}>
-                <View className="mb-3 flex-row items-center justify-between">
-                  <View
-                    className="size-9 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: `${card.accent}15` }}
-                  >
-                    <Ionicons name={card.icon} size={17} color={card.accent} />
-                  </View>
-                  {averageWeek.locked ? (
-                    <Ionicons name="lock-closed" size={13} color="#d97706" />
-                  ) : null}
-                </View>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.7}
-                  className={averageWeek.locked ? "text-neutral-300" : "text-neutral-900"}
-                  style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
-                >
-                  {card.value}
-                </Text>
-                <Text numberOfLines={1} className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }}>
-                  {card.label}
-                </Text>
-              </View>
-            );
-            if (averageWeek.locked) {
-              // The free build has nothing to upgrade to, so the card just shows its dashes.
-              if (!MONETIZATION_ENABLED) {
-                return (
-                  <View key={"chooseType" in card ? "time" : card.label} className="min-w-0 flex-1">
-                    {body}
-                  </View>
-                );
-              }
-              return (
-                <Pressable
-                  key={"chooseType" in card ? "time" : card.label}
-                  onPress={() => openLuarlyPlusScreen()}
-                  accessibilityRole="button"
-                  className="min-w-0 flex-1 active:opacity-80"
-                >
-                  {body}
-                </Pressable>
-              );
-            }
-            return "chooseType" in card ? (
-              <View key="time" className="min-w-0 flex-1">
-                <DropdownMenu
-                  value={timeType}
-                  options={goalTypes.map((type) => ({ value: type.id, label: goalTypeName(type) }))}
-                  onChange={setTimeType}
-                  align="right"
-                  accessibilityLabel={t("stats.time.choose")}
-                  renderTrigger={() => body}
-                />
-              </View>
-            ) : (
-              <View key={card.label} className="min-w-0 flex-1">
-                {body}
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Calendar + the tapped day */}
-        <StepCalendar
-          history={history}
-          today={todayRecord}
-          selectedDay={calendarDay}
-          onSelectDay={setCalendarDay}
-          onShownWeekChange={setShownWeekDay}
-          timeType={timeType}
-          onTimeTypeChange={setTimeType}
-        />
-        <DayDetailCard
-          day={calendarDay}
-          todayDay={todayRecord.day}
-          record={calendarDay === todayRecord.day ? todayRecord : history[calendarDay]}
-          isToday={calendarDay === todayRecord.day}
-          timeType={timeType}
-        />
-
-        {/* Leaderboard */}
-        <View className="mt-2">
-          <LeaderboardControls
-            period={leaderPeriod}
-            onPeriodChange={setLeaderPeriod}
-            sort={leaderSort}
-            onSortChange={setLeaderSort}
-          />
-        </View>
-        <View className="overflow-hidden rounded-2xl bg-white" style={CARD_SHADOW}>
-          {preview.map(({ entry, rank }) => (
-            <View key={entry.id}>
-              <LeaderRow
-                entry={entry}
-                rank={rank}
-                value={leaderValue(entry, leaderSort)}
-                onPress={() =>
-                  setSelectedFriend({
-                    id: entry.id,
-                    displayName: entry.name,
-                    username: entry.username,
-                    look: entry.look,
-                    streak: entry.streak,
-                    isPlus: entry.isPlus,
-                    ...(leaderPeriod === "today"
-                      ? {
-                          todayGoalsDone: entry.goalsDone,
-                          todayGoalsTotal: entry.goalsTotal,
-                          todayDistanceMiles: entry.distanceMiles,
-                          todayWorkHours: entry.hoursStudied,
-                        }
-                      : {}),
-                  })
-                }
-              />
-              <View className="mx-4 h-px bg-neutral-100" />
-            </View>
-          ))}
-          <MyLeaderRow entry={me} rank={board.myRank} value={leaderValue(me, leaderSort)} />
-          {boardStatus === "signedOut" ? (
-            <>
-              <View className="mx-4 h-px bg-neutral-100" />
-              <View className="items-center px-5 py-4">
-                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
-                  {t("stats.leaderboard.signInPrompt")}
-                </Text>
-                <Pressable
-                  onPress={() => router.push("/sign-in")}
-                  accessibilityRole="button"
-                  className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
-                  style={{ backgroundColor: `${LUA_GREEN}15` }}
-                >
-                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
-                    {t("profile.rows.signIn")}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
-                </Pressable>
-              </View>
-            </>
-          ) : boardStatus === "loading" && preview.length === 0 ? (
-            <>
-              <View className="mx-4 h-px bg-neutral-100" />
-              <ActivityIndicator className="my-4" color={LUA_GREEN} />
-            </>
-          ) : boardStatus === "error" && preview.length === 0 ? (
-            <>
-              <View className="mx-4 h-px bg-neutral-100" />
-              <View className="items-center px-5 py-4">
-                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
-                  {t("stats.leaderboard.loadError")}
-                </Text>
-                <Pressable
-                  onPress={() => void refreshBoard()}
-                  accessibilityRole="button"
-                  className="mt-2 py-1 active:opacity-70"
-                >
-                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
-                    {t("stats.leaderboard.retry")}
-                  </Text>
-                </Pressable>
-              </View>
-            </>
-          ) : preview.length === 0 ? (
-            <>
-              <View className="mx-4 h-px bg-neutral-100" />
-              <View className="items-center px-5 py-4">
-                <Text className="text-center text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
-                  {t("stats.leaderboard.emptyFriends")}
-                </Text>
-                <Pressable
-                  onPress={() => router.push("/friends")}
-                  accessibilityRole="button"
-                  className="mt-2.5 flex-row items-center gap-1 rounded-xl px-4 py-2 active:opacity-80"
-                  style={{ backgroundColor: `${LUA_GREEN}15` }}
-                >
-                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
-                    {t("stats.leaderboard.addFriends")}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
-                </Pressable>
-              </View>
-            </>
-          ) : (
-            <Pressable
-              onPress={() => router.push({ pathname: "/leaderboard", params: { period: leaderPeriod, sort: leaderSort } })}
-              accessibilityRole="button"
-              className="flex-row items-center justify-center gap-1 py-3.5 active:bg-neutral-50"
-            >
-              <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: LUA_GREEN }}>
-                {t("stats.leaderboard.seeFull")}
-              </Text>
-              <Ionicons name="chevron-forward" size={14} color={LUA_GREEN} />
-            </Pressable>
-          )}
-        </View>
+        {isExpanded ? (
+          <View className="flex-row items-start" style={{ gap: 24 }}>
+            <View className="min-w-0 flex-1">{weekSection}</View>
+            {/* Starts level with the cards under the left pane's section label. */}
+            <View className="min-w-0 flex-1" style={{ paddingTop: 26 }}>{daySection}</View>
+          </View>
+        ) : (
+          <>
+            {weekSection}
+            {daySection}
+          </>
+        )}
       </ScrollView>
 
       <FriendCompareModal
