@@ -3,37 +3,555 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lua</title>
-    <meta name="description" content="Lua is a walking app with a pixel-art companion. Set goals at real places, walk there, and Lua grows with you." />
+    <title>Luarly: Walk to your goals with Lua, your pixel companion</title>
+    <meta name="description" content="Luarly is a walking-first productivity app. Plan where you're headed, walk there, and watch Lua, your pixel buddy, get healthier, level up and unlock new outfits. Free and ad-free on Android." />
+    <link rel="canonical" href="https://luarly.com/" />
     <meta name="theme-color" content="#16a34a" />
-    <link rel="icon" href="/lua.png" />
+    <meta name="color-scheme" content="light" />
+    <meta name="application-name" content="Luarly" />
+    <meta name="google-play-app" content="app-id=com.luarly.app" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luarly" />
+    <meta property="og:url" content="https://luarly.com/" />
+    <meta property="og:title" content="Luarly: Walk to your goals with Lua" />
+    <meta property="og:description" content="Plan where you're headed, walk there, and watch Lua, your pixel buddy, get healthier, level up and unlock new outfits. Free and ad-free on Android." />
+    <meta property="og:image" content="https://luarly.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Lua, a small pixel-art companion wearing a gold crown, next to the words Luarly: Walk to your goals." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Luarly: Walk to your goals with Lua" />
+    <meta name="twitter:description" content="Plan where you're headed, walk there, and watch Lua, your pixel buddy, level up." />
+    <meta name="twitter:image" content="https://luarly.com/og-image.png" />
+
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet" />
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px 16px;
-        background: #f5f5f5;
-        color: #171717;
-        font-family: "Pixelify Sans", system-ui, sans-serif;
-        text-align: center;
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/site.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://luarly.com/#organization",
+            "name": "Luarly",
+            "url": "https://luarly.com/",
+            "logo": "https://luarly.com/icon-512.png",
+            "email": "support@luarly.com"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://luarly.com/#website",
+            "name": "Luarly",
+            "alternateName": ["Luarly app", "Luarly: Walk with Lua"],
+            "url": "https://luarly.com/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://luarly.com/#organization" }
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://luarly.com/#app",
+            "name": "Luarly",
+            "alternateName": "Luarly: Walk with Lua",
+            "description": "A walking-first productivity app. Plan where you're headed, walk there, and keep Lua, your pixel companion, healthy as you earn XP.",
+            "url": "https://luarly.com/",
+            "image": "https://luarly.com/og-image.png",
+            "screenshot": [
+              "https://luarly.com/screens/customize.jpg",
+              "https://luarly.com/screens/walk.jpg",
+              "https://luarly.com/screens/stats.jpg"
+            ],
+            "operatingSystem": "Android",
+            "applicationCategory": "HealthApplication",
+            "applicationSubCategory": "Walking & Productivity",
+            "installUrl": "https://play.google.com/store/apps/details?id=com.luarly.app",
+            "downloadUrl": "https://play.google.com/store/apps/details?id=com.luarly.app",
+            "inLanguage": ["en", "de", "es", "fr", "hi", "it", "ja", "ko", "pt", "zh"],
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "publisher": { "@id": "https://luarly.com/#organization" }
+          }
+        ]
       }
-      main { max-width: 380px; }
-      img { width: 72px; image-rendering: pixelated; }
-      h1 { font-size: 32px; margin: 12px 0 6px; }
-      p { font-size: 15px; line-height: 1.45; color: #737373; margin: 0; }
+    </script>
+
+    <style>
+      body { background: linear-gradient(180deg, #f0fdf4 0px, #ecfdf3 700px, #ffffff 900px) no-repeat, #fff; }
+      .site-header { background: rgba(240, 253, 244, 0.86); }
+
+      /* ── Lua sprites (sheet: 4×4 cells; row 0 idle, row 1 walking right) ── */
+      .spr { background-image: url("/sprites/lua-walk.png"); background-repeat: no-repeat; image-rendering: pixelated; }
+      .spr-L { width: 148px; height: 208px; background-size: 1536px 1536px; background-position: -118px -154px; animation: idle-L 0.9s steps(4) infinite; }
+      @keyframes idle-L { to { background-position: -1654px -154px; } }
+      .spr-M { width: 98px; height: 140px; background-size: 1024px 1024px; background-position: -79px -359px; animation: walk-M 0.6s steps(4) infinite; }
+      @keyframes walk-M { to { background-position: -1103px -359px; } }
+      .float { animation: float 2.4s ease-in-out infinite; }
+      @keyframes float { 50% { transform: translateY(-10px); } }
+      .glow { animation: glow 3s ease-in-out infinite; }
+      @keyframes glow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
+      .twinkle { animation: twinkle 2s ease-in-out infinite; }
+      @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
+      .stroll { position: absolute; left: 0; animation: stroll linear infinite; will-change: transform; }
+      @keyframes stroll { from { transform: translateX(-160px); } to { transform: translateX(calc(100vw + 20px)); } }
+
+      /* ── Phone frame ─────────────────────────────────────────────────── */
+      .phone { width: 250px; height: 495px; border-radius: 38px; background: #111827; padding: 9px; box-shadow: 0 40px 80px -30px rgba(17, 24, 39, 0.45); }
+      .phone > div { width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: #f4f4f4; }
+      .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+      /* ── Shared bits ─────────────────────────────────────────────────── */
+      .eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--green); text-transform: uppercase; }
+      .center { text-align: center; }
+      .sec-title { margin: 14px 0 0; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.12; }
+      .sec-lede { margin: 16px auto 0; max-width: 640px; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; color: #4b5563; }
+      .check { width: 22px; height: 22px; border-radius: 11px; background: var(--green-mint); color: var(--green); display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
+      .checks { list-style: none; padding: 0; margin: 18px 0 0; font-size: 16px; color: var(--ink-2); }
+      .checks li { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; }
+      .btn-outline { height: 60px; padding: 0 24px; border-radius: 16px; border: 2px solid #d1d5db; background: #fff; color: var(--ink); font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+      .btn-outline:hover { border-color: var(--green); color: var(--green-dark); }
+
+      /* ── Hero ────────────────────────────────────────────────────────── */
+      .hero { position: relative; overflow: hidden; }
+      .hero-grid { display: grid; gap: 24px; align-items: center; padding-top: 32px; padding-bottom: 24px; }
+      @media (min-width: 1040px) { .hero-grid { grid-template-columns: minmax(0, 1fr) 520px; gap: 20px; padding-top: 40px; min-height: 640px; } }
+      .pill { display: inline-flex; height: 34px; padding: 0 15px; border-radius: 17px; background: #fff; border: 1.5px solid var(--green-line); color: var(--green-dark); font-size: 14px; font-weight: 600; align-items: center; gap: 8px; }
+      .hero h1 { margin: 26px 0 0; font-size: clamp(40px, 5vw, 58px); line-height: 1.12; }
+      .hero h1 span { color: var(--green); }
+      .hero .lede { margin: 26px 0 0; font-size: clamp(18px, 1.8vw, 21px); line-height: 1.6; color: #4b5563; max-width: 540px; }
+      .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 36px; }
+      .fine { margin-top: 22px; font-size: 15px; color: var(--muted); }
+      .hero-art { position: relative; width: 520px; height: 640px; margin: 0 auto; }
+      @media (max-width: 1039px) { .hero-art { zoom: 0.8; } }
+      @media (max-width: 600px) { .hero-art { zoom: 0.62; margin-right: auto; margin-left: -8px; } }
+      .hero-art .halo { position: absolute; left: -40px; top: 20px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, #bbf7d0 0%, rgba(187, 247, 208, 0.4) 40%, rgba(240, 253, 244, 0) 70%); }
+      .hero-art .back { position: absolute; left: 250px; top: 40px; transform: rotate(7deg); }
+      .hero-art .front { position: absolute; left: 30px; top: 80px; transform: rotate(-5deg); }
+      .hero-art .front .phone { width: 270px; height: 535px; border-radius: 40px; }
+      .hero-art .front .phone > div { border-radius: 32px; }
+      .hero-art .lua { position: absolute; left: 380px; top: 440px; }
+      .hero-art .say { position: absolute; left: 310px; top: 392px; padding: 10px 16px; border-radius: 18px 18px 4px 18px; background: #fff; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.12); font-size: 16px; font-weight: 600; color: var(--green-dark); white-space: nowrap; }
+      .spark { position: absolute; }
+
+      /* Grass strip with Lua strolling by */
+      .grass { position: relative; height: 190px; overflow: hidden; }
+      .grass .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: repeating-linear-gradient(90deg, #4ade80 0 16px, #22c55e 16px 32px); border-top: 6px solid #15803d; }
+      .grass .dash { position: absolute; left: 0; right: 0; bottom: 22px; height: 6px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0 18px, transparent 18px 36px); }
+      .grass .stroll { top: 6px; animation-duration: 22s; animation-delay: -5s; }
+
+      /* ── How it works ────────────────────────────────────────────────── */
+      .how { background: #fff; padding: 96px 0 104px; }
+      .steps { display: grid; gap: 28px; margin-top: 56px; }
+      @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+      .step { background: #fff; border-radius: 28px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 20px 40px -28px rgba(17, 24, 39, 0.25); }
+      .step .shot { height: 330px; background: var(--green-soft); overflow: hidden; display: flex; justify-content: center; padding-top: 28px; }
+      .step .shot img { width: 270px; height: 360px; object-fit: cover; object-position: top; border-radius: 22px; display: block; box-shadow: 0 16px 30px -18px rgba(21, 128, 61, 0.5); }
+      .step .body { padding: 26px 30px 32px; }
+      .step .head { display: flex; align-items: center; gap: 12px; }
+      .num { width: 34px; height: 34px; border-radius: 10px; background: var(--green); color: #fff; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 var(--green-dark); flex: none; }
+      .step h3 { font-size: 24px; }
+      .step p { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: #4b5563; }
+
+      /* ── Features ────────────────────────────────────────────────────── */
+      .features { padding: 88px 0 64px; background: linear-gradient(180deg, var(--green-soft) 0%, #fff 100%); }
+      .feature { display: grid; gap: 24px; align-items: center; padding: 48px 0; }
+      @media (min-width: 900px) {
+        .feature { grid-template-columns: 1fr 1fr; gap: 80px; padding: 56px 0; }
+        .feature.flip .copy { order: 2; }
+      }
+      .feature .copy { max-width: 520px; }
+      .tag { display: inline-flex; height: 30px; padding: 0 13px; border-radius: 15px; font-size: 13px; font-weight: 700; letter-spacing: 1px; align-items: center; text-transform: uppercase; }
+      .feature h3 { margin: 18px 0 0; font-size: clamp(30px, 3.2vw, 40px); line-height: 1.15; }
+      .feature .copy > p { margin: 16px 0 0; font-size: 18px; line-height: 1.6; color: #4b5563; }
+      .visual { position: relative; display: flex; justify-content: center; height: 520px; }
+      .visual .tint { position: absolute; left: 50%; top: 50%; width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%; }
+      .visual .phone { position: relative; margin-top: 10px; }
+      .visual .badge { position: absolute; width: 110px; height: 110px; border-radius: 55px; }
+      .visual .badge.dragon { right: calc(50% - 255px); top: 40px; box-shadow: 0 12px 24px -10px rgba(21, 128, 61, 0.5); }
+      .visual .badge.phoenix { left: calc(50% - 255px); bottom: 40px; box-shadow: 0 12px 24px -10px rgba(146, 64, 14, 0.5); }
+      @media (max-width: 600px) {
+        .visual { height: 440px; }
+        .visual .phone { zoom: 0.84; }
+        .visual .tint { width: 340px; height: 340px; margin: -170px 0 0 -170px; }
+        .visual .badge { width: 84px; height: 84px; }
+        .visual .badge.dragon { right: 4px; }
+        .visual .badge.phoenix { left: 4px; }
+      }
+
+      /* ── Pricing ─────────────────────────────────────────────────────── */
+      .pricing { padding: 104px 0; background: #fff; }
+      .plans { display: grid; gap: 28px; justify-content: center; margin-top: 60px; }
+      @media (min-width: 1000px) { .plans { grid-template-columns: repeat(2, minmax(0, 520px)); } }
+      .plan { border-radius: 30px; border: 2px solid var(--line); padding: 40px 36px 44px; background: #fff; position: relative; display: flex; flex-direction: column; }
+      @media (max-width: 600px) { .plan { padding: 32px 22px 34px; } }
+      .plan.plus { border-color: #fcd34d; background: linear-gradient(160deg, #fffbeb 0%, #fff 55%); box-shadow: 0 30px 60px -30px rgba(180, 83, 9, 0.35); }
+      .plan .name { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .plan .name i { font-style: normal; color: var(--green); }
+      .plan .sub { margin-top: 6px; font-size: 16px; color: var(--muted); }
+      .plan .price { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+      .plan .price b { font-size: clamp(44px, 5vw, 56px); font-weight: 700; line-height: 1; }
+      .plan .price span { font-size: 17px; color: var(--muted); }
+      .plan .save { margin-left: 6px; height: 26px; padding: 0 10px; border-radius: 9px; background: #fde68a; color: #78350f !important; font-size: 12px !important; font-weight: 700; display: flex; align-items: center; align-self: center; }
+      .plan .alt { margin-top: 10px; font-size: 16px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+      .plan ul { list-style: none; padding: 0; margin: 24px 0 0; font-size: 17px; color: var(--ink-2); flex: 1; }
+      .plan li { display: flex; gap: 10px; align-items: flex-start; margin-top: 13px; }
+      .plan li svg { color: var(--green); margin-top: 4px; flex: none; }
+      .plan .foot { margin-top: 32px; }
+      .trial { position: absolute; right: 30px; top: -17px; height: 34px; padding: 0 15px; border-radius: 17px; background: linear-gradient(90deg, #fde68a, #fbbf24); border: 2px solid #92400e; color: #78350f; font-size: 13px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; box-shadow: 0 3px 0 #92400e; }
+      .btn-trial { min-height: 60px; width: 100%; border-radius: 16px; background: var(--green); color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 0 var(--green-dark); text-align: center; padding: 0 16px; }
+      .btn-trial:hover { background: var(--green-dark); color: #fff; }
+      .plan-note { margin: 28px auto 0; max-width: 720px; text-align: center; font-family: var(--text); font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+      /* ── FAQ ─────────────────────────────────────────────────────────── */
+      .faq-sec { padding: 96px 0 104px; background: var(--bg-2); }
+      .faq-grid { display: grid; gap: 32px; }
+      @media (min-width: 960px) { .faq-grid { grid-template-columns: 360px 1fr; gap: 100px; } }
+      .faq-grid h2 { margin: 14px 0 0; font-size: clamp(36px, 4vw, 48px); line-height: 1.1; }
+      .faq-grid .aside p { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: #4b5563; }
+      .faq-grid .aside a { color: var(--green-dark); font-weight: 700; }
+      .qa { border-bottom: 1px solid var(--line); padding: 22px 0; }
+      .qa:first-child { padding-top: 0; }
+      .qa h3 { font-size: 20px; }
+      .qa p { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: #4b5563; }
+
+      /* ── Final call to action ────────────────────────────────────────── */
+      .final { position: relative; background: var(--green); padding: 90px 0 210px; text-align: center; overflow: hidden; color: #fff; }
+      .final h2 { font-size: clamp(36px, 4.8vw, 56px); }
+      .final p { margin: 16px auto 0; max-width: 560px; font-size: 20px; line-height: 1.6; color: var(--green-mint); }
+      .final .cta-row { justify-content: center; margin-top: 34px; }
+      .final .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: repeating-linear-gradient(90deg, #15803d 0 16px, #166534 16px 32px); }
+      .final .stroll { bottom: 30px; animation-duration: 18s; animation-delay: -6s; }
+
+      .auth-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 30; max-width: 520px; margin: 0 auto; display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--shadow); }
+      .auth-banner button { margin-left: auto; background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: inherit; padding: 0 2px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stroll { animation: none; transform: translateX(12vw); }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <img src="/lua.png" alt="" />
-      <h1>Lua</h1>
-      <p>A walking app with a pixel-art companion. Set goals at real places, walk there, and Lua grows with you.</p>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="Luarly home"><img src="/logo.svg" alt="" width="32" height="28" /><span>Luarly</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#plus">Luarly+</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-primary btn-sm header-cta" href="https://play.google.com/store/apps/details?id=com.luarly.app">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .8.9 1.3 1.6.9l13.2-8.2c.6-.4.6-1.4 0-1.8L7.6 2.9C6.9 2.5 6 3 6 3.8z" fill="currentColor" /></svg>
+          Download
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Free to download · 100% ad-free</span>
+            <h1>Walk to your goals.<br /><span>Lua walks with you.</span></h1>
+            <p class="lede">Plan where you're headed, walk there, and watch Lua, your pixel buddy, get healthier, level up and unlock new outfits.</p>
+            <div class="cta-row">
+              <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.luarly.app"><img src="/google-play-badge.png" alt="Get it on Google Play" width="201" height="60" /></a>
+              <a class="btn-outline" href="#how">See how it works</a>
+            </div>
+            <p class="fine">Android · Luarly+ from $3.33/month with a 7-day free trial</p>
+          </div>
+
+          <div class="hero-art">
+            <div class="halo glow" aria-hidden="true"></div>
+            <div class="back"><div class="phone"><div><img src="/screens/schedule.jpg" alt="Luarly's Schedule tab with a month calendar and the day's goals" width="540" height="1025" /></div></div></div>
+            <div class="front"><div class="phone"><div><img src="/screens/customize.jpg" alt="The Customize tab, with Lua dressed in a wizard hat and the wardrobe below" width="540" height="1025" /></div></div></div>
+            <div class="lua float" aria-hidden="true"><div class="spr spr-L"></div></div>
+            <div class="say" aria-hidden="true">Let's go for a walk!</div>
+            <svg class="spark twinkle" style="left: 500px; top: 70px" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="#86EFAC" /></svg>
+            <svg class="spark twinkle" style="left: 470px; top: 520px; animation-delay: 0.8s" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="#86EFAC" /></svg>
+            <svg class="spark twinkle" style="left: -20px; top: 300px; animation-delay: 1.4s" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="#86EFAC" /></svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="grass" aria-hidden="true">
+        <div class="ground"></div>
+        <div class="dash"></div>
+        <div class="stroll"><div class="spr spr-M"></div></div>
+      </div>
+
+      <!-- How it works -->
+      <section class="how" id="how">
+        <div class="wrap">
+          <div class="center">
+            <span class="eyebrow">How it works</span>
+            <h2 class="sec-title">Three steps. One walk at a time.</h2>
+            <p class="sec-lede">Luarly turns the places you already need to be into goals worth walking to.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <div class="shot"><img src="/screens/new-goal.jpg" alt="Adding a new Study goal at Library Hill" width="600" height="800" loading="lazy" /></div>
+              <div class="body">
+                <div class="head"><span class="num">1</span><h3>Add a goal</h3></div>
+                <p>Open Schedule, tap +, and add a title, a time and a place to walk to.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="shot"><img src="/screens/walk.jpg" alt="Lua reaching the goal on the map, marked Reached" width="600" height="800" loading="lazy" /></div>
+              <div class="body">
+                <div class="head"><span class="num">2</span><h3>Walk there with Lua</h3></div>
+                <p>Tap Walk here and head out. Lua follows the map with you, step for step.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="shot"><img src="/screens/xp.jpg" alt="Today's XP with +50 XP for a goal reached and a daily step goal bonus" width="600" height="800" loading="lazy" /></div>
+              <div class="body">
+                <div class="head"><span class="num">3</span><h3>Earn XP</h3></div>
+                <p>Reach your goals or hit 6,000 steps in a day to earn XP and keep Lua healthy.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="features" id="features">
+        <div class="wrap">
+          <div class="center" style="margin-bottom: 8px">
+            <span class="eyebrow">Why it sticks</span>
+            <h2 class="sec-title">A buddy who's counting on you</h2>
+          </div>
+
+          <div class="feature">
+            <div class="copy">
+              <span class="tag" style="background: #fee2e2; color: #b91c1c">Lua's health</span>
+              <h3>Keep Lua healthy</h3>
+              <p>Lua's health bar rises when you finish your goals and steps, and drops on days you skip them. It's a gentle nudge to get moving.</p>
+              <ul class="checks">
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Health recovers as you walk</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Streaks for finishing every goal</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Rest / Sick Day Mode with Luarly+</span></li>
+              </ul>
+            </div>
+            <div class="visual">
+              <div class="tint" style="background: radial-gradient(circle, #fee2e2 0%, rgba(255, 255, 255, 0) 68%)"></div>
+              <div class="phone"><div><img src="/screens/health.jpg" alt="Lua's Health Bar screen showing Lua in critical condition" width="540" height="1025" loading="lazy" /></div></div>
+            </div>
+          </div>
+
+          <div class="feature flip">
+            <div class="copy">
+              <span class="tag" style="background: #fef3c7; color: #92400e">Customize</span>
+              <h3>Dress Lua your way</h3>
+              <p>Every bit of XP moves Lua along a reward path of hats, shades, scarves and skins. Then pick an outfit that fits your style.</p>
+              <ul class="checks">
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Unlock items as your XP grows</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Mix your wardrobe and skins</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Exclusive Phoenix &amp; Dragon costumes with Luarly+</span></li>
+              </ul>
+            </div>
+            <div class="visual">
+              <div class="tint" style="background: radial-gradient(circle, #fef3c7 0%, rgba(255, 255, 255, 0) 68%)"></div>
+              <div class="phone"><div><img src="/screens/reward-path.jpg" alt="The Milestones reward path, with items unlocking at each XP step" width="540" height="1005" loading="lazy" /></div></div>
+              <img class="badge phoenix" src="/sprites/phoenix-badge.png" alt="Phoenix costume" width="110" height="110" loading="lazy" />
+              <img class="badge dragon" src="/sprites/dragon-badge.png" alt="Dragon costume" width="110" height="110" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="feature">
+            <div class="copy">
+              <span class="tag" style="background: #dbeafe; color: #1d4ed8">Friends</span>
+              <h3>Walk with your friends</h3>
+              <p>Add friends with a code, start a shared streak and see who's ahead on today's leaderboard for goals, distance and work time.</p>
+              <ul class="checks">
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Friend codes &amp; QR invites</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Shared streaks you keep together</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Daily goals, distance &amp; work leaderboards</span></li>
+              </ul>
+            </div>
+            <div class="visual">
+              <div class="tint" style="background: radial-gradient(circle, #dbeafe 0%, rgba(255, 255, 255, 0) 68%)"></div>
+              <div class="phone"><div><img src="/screens/leaderboard.jpg" alt="Seven-day averages and the friends leaderboard for goals" width="540" height="1000" loading="lazy" /></div></div>
+            </div>
+          </div>
+
+          <div class="feature flip">
+            <div class="copy">
+              <span class="tag" style="background: #ede9fe; color: #6d28d9">Stats</span>
+              <h3>See how far you've come</h3>
+              <p>Weekly averages and a calendar of every day you walked, worked and finished your goals.</p>
+              <ul class="checks">
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Steps, distance &amp; work time</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>A month calendar for each stat</span></li>
+                <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>Full history with Luarly+</span></li>
+              </ul>
+            </div>
+            <div class="visual">
+              <div class="tint" style="background: radial-gradient(circle, #ede9fe 0%, rgba(255, 255, 255, 0) 68%)"></div>
+              <div class="phone"><div><img src="/screens/stats.jpg" alt="The Stats tab with weekly averages and a month calendar of goals" width="540" height="1025" loading="lazy" /></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing -->
+      <section class="pricing" id="plus">
+        <div class="wrap">
+          <div class="center">
+            <span class="eyebrow">Pricing</span>
+            <h2 class="sec-title">Free forever. Luarly+ if you want more.</h2>
+            <p class="sec-lede">No ads, ever, on any plan.</p>
+          </div>
+          <div class="plans">
+            <div class="plan">
+              <div class="name">Luarly</div>
+              <div class="sub">Everything you need to start walking</div>
+              <div class="price"><b>$0</b><span>forever</span></div>
+              <ul>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Schedule goals and walk with Lua</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Earn XP and keep Lua healthy</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unlock outfits on the reward path</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Friends, leaderboards &amp; a shared streak</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Your last 30 days of stats</li>
+              </ul>
+              <div class="foot"><a class="play-badge" href="https://play.google.com/store/apps/details?id=com.luarly.app"><img src="/google-play-badge.png" alt="Get it on Google Play" width="201" height="60" loading="lazy" /></a></div>
+            </div>
+
+            <div class="plan plus">
+              <span class="trial"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>7-DAY FREE TRIAL</span>
+              <div class="name">
+                <span>Luarly<i>+</i></span>
+                <svg width="36" height="18" viewBox="0 0 12 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="#78350F" /><rect x="5" y="0" width="2" height="1" fill="#78350F" /><rect x="10" y="0" width="1" height="1" fill="#78350F" /><rect x="0" y="1" width="1" height="1" fill="#78350F" /><rect x="1" y="1" width="1" height="1" fill="#FBBF24" /><rect x="2" y="1" width="1" height="1" fill="#78350F" /><rect x="4" y="1" width="1" height="1" fill="#78350F" /><rect x="5" y="1" width="2" height="1" fill="#FBBF24" /><rect x="7" y="1" width="1" height="1" fill="#78350F" /><rect x="9" y="1" width="1" height="1" fill="#78350F" /><rect x="10" y="1" width="1" height="1" fill="#FBBF24" /><rect x="11" y="1" width="1" height="1" fill="#78350F" /><rect x="0" y="2" width="1" height="1" fill="#78350F" /><rect x="1" y="2" width="2" height="1" fill="#FBBF24" /><rect x="3" y="2" width="1" height="1" fill="#78350F" /><rect x="4" y="2" width="4" height="1" fill="#FBBF24" /><rect x="8" y="2" width="1" height="1" fill="#78350F" /><rect x="9" y="2" width="2" height="1" fill="#FBBF24" /><rect x="11" y="2" width="1" height="1" fill="#78350F" /><rect x="0" y="3" width="1" height="1" fill="#78350F" /><rect x="1" y="3" width="10" height="1" fill="#FBBF24" /><rect x="11" y="3" width="1" height="1" fill="#78350F" /><rect x="0" y="4" width="1" height="1" fill="#78350F" /><rect x="1" y="4" width="1" height="1" fill="#FBBF24" /><rect x="2" y="4" width="1" height="1" fill="#EF4444" /><rect x="3" y="4" width="2" height="1" fill="#FBBF24" /><rect x="5" y="4" width="2" height="1" fill="#60A5FA" /><rect x="7" y="4" width="2" height="1" fill="#FBBF24" /><rect x="9" y="4" width="1" height="1" fill="#EF4444" /><rect x="10" y="4" width="1" height="1" fill="#FBBF24" /><rect x="11" y="4" width="1" height="1" fill="#78350F" /><rect x="0" y="5" width="12" height="1" fill="#78350F" /></svg>
+              </div>
+              <div class="sub">More ways to stay consistent</div>
+              <div class="price"><b>$4.99</b><span>/ month</span></div>
+              <div class="alt">or $39.99 / year <span class="save">SAVE 33%</span></div>
+              <ul>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Unlimited goals, challenges &amp; shared streaks</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Rest / Sick Day Mode &amp; weekly streak freezes</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Cloud backup &amp; sync across phones</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Schedule templates &amp; a custom step goal</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Full stats &amp; calendar history</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Phoenix &amp; Dragon costumes, badge &amp; glowing name</li>
+              </ul>
+              <div class="foot"><a class="btn-trial" href="https://play.google.com/store/apps/details?id=com.luarly.app">Start your free trial in the app</a></div>
+            </div>
+          </div>
+          <p class="plan-note">Prices in USD; Google Play shows the price in your currency before you buy. Luarly+ renews automatically unless you cancel at least 24 hours before the trial or billing period ends. Manage or cancel anytime in Google Play. See the <a href="/terms#section-5">Terms</a>.</p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq-sec" id="faq">
+        <div class="wrap faq-grid">
+          <div class="aside">
+            <span class="eyebrow">FAQ</span>
+            <h2>Questions, answered</h2>
+            <p>Anything else? <a href="mailto:support@luarly.com">Get in touch</a>.</p>
+          </div>
+          <div>
+            <div class="qa">
+              <h3>Is Luarly really free?</h3>
+              <p>Yes. Luarly is free to download and has no ads at all. Luarly+ is an optional subscription that adds extra features.</p>
+            </div>
+            <div class="qa">
+              <h3>Which phones does Luarly work on?</h3>
+              <p>Luarly is available for Android on Google Play.</p>
+            </div>
+            <div class="qa">
+              <h3>Why does Luarly ask for location and motion?</h3>
+              <p>Location lets Lua walk the map with you and tells the app when you've reached a goal. Motion counts your steps. You can choose what to allow.</p>
+            </div>
+            <div class="qa">
+              <h3>Do my friends see where I am?</h3>
+              <p>No. Your live location is never shared. Friends only see goal arrivals if you turn on Map Arrivals, which is off by default, and goals at or near Home are never shared. Read the <a href="/privacy">Privacy Policy</a>.</p>
+            </div>
+            <div class="qa">
+              <h3>How does the free trial work?</h3>
+              <p>Luarly+ is free for 7 days, then $4.99 a month or $39.99 a year. You can cancel anytime in Google Play before the trial ends.</p>
+            </div>
+            <div class="qa">
+              <h3>How do I delete my account?</h3>
+              <p>In the app, go to Profile → Manage Profile → Delete account, or <a href="/delete-account">delete it on the web</a>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final call to action -->
+      <section class="final">
+        <div class="wrap">
+          <h2>Lua's ready when you are.</h2>
+          <p>Download Luarly and take your first walk today.</p>
+          <div class="cta-row">
+            <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.luarly.app"><img src="/google-play-badge.png" alt="Get it on Google Play" width="201" height="60" loading="lazy" /></a>
+          </div>
+        </div>
+        <div class="ground" aria-hidden="true"></div>
+        <div class="stroll" aria-hidden="true"><div class="spr spr-M"></div></div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand"><img src="/logo.svg" alt="" width="32" height="28" /><span class="name">Luarly</span><span class="copy"><span>©</span> 2026 Luarly</span></div>
+        <ul class="footer-links">
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/delete-account">Delete account</a></li>
+          <li><a href="mailto:support@luarly.com">Contact</a></li>
+        </ul>
+        <p class="footer-legal">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+      </div>
+    </footer>
+
+    <div class="notice notice-ok auth-banner hidden" id="auth-banner" role="status">
+      <span id="auth-banner-text"></span>
+      <button type="button" aria-label="Dismiss" id="auth-banner-close">×</button>
+    </div>
+
+    <script>
+      (function () {
+        var header = document.querySelector(".site-header");
+        var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
+        addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        // Supabase sends people here after an email confirmation link.
+        var hash = location.hash.slice(1);
+        if (/(^|&)(access_token|error|error_code)=/.test(hash)) {
+          var p = new URLSearchParams(hash);
+          var text = null;
+          var isError = false;
+          if (p.get("error")) {
+            isError = true;
+            text = p.get("error_code") === "otp_expired"
+              ? "That link has expired. Request a new one in the Luarly app."
+              : "That link didn't work. Request a new one in the Luarly app.";
+          } else if (p.get("type") === "signup" || p.get("type") === "email" || p.get("type") === "invite") {
+            text = "Your email is confirmed. Open Luarly on your phone and sign in.";
+          } else if (p.get("type") === "email_change") {
+            text = "Your new email is confirmed.";
+          }
+          // Never leave tokens in the address bar or history.
+          history.replaceState(null, "", location.pathname + location.search);
+          if (text) {
+            var banner = document.getElementById("auth-banner");
+            document.getElementById("auth-banner-text").textContent = text;
+            if (isError) banner.classList.replace("notice-ok", "notice-error");
+            banner.classList.remove("hidden");
+            document.getElementById("auth-banner-close").addEventListener("click", function () { banner.classList.add("hidden"); });
+          }
+        }
+      })();
+    </script>
   </body>
 </html>
