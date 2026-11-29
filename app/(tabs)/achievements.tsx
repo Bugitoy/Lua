@@ -337,20 +337,6 @@ export default function AchievementsScreen() {
       ? t("achievements.a11y.avatarWearing", { items: wornNames.join(", ") })
       : t("achievements.a11y.avatar");
 
-  // Landscape tablets: opening Wardrobe or Skins scrolls the Lua pane so the grid is in view.
-  const luaPaneScroll = useRef<ScrollView>(null);
-  const wardrobeY = useRef(0);
-  const onWardrobeLayout = useCallback((e: LayoutChangeEvent) => {
-    wardrobeY.current = e.nativeEvent.layout.y;
-  }, []);
-  const revealWardrobe = useCallback(() => {
-    // Wait a frame for the grid to render so the pane has room to scroll.
-    requestAnimationFrame(() => {
-      // The pane's content starts below its top padding (insets.top + 12); keep a 12 dp margin.
-      luaPaneScroll.current?.scrollTo({ y: wardrobeY.current + insets.top, animated: true });
-    });
-  }, [insets.top]);
-
   // Built once, then placed in one column (phones, portrait tablets) or two panes.
   const luaPane = (
     <>
@@ -446,24 +432,21 @@ export default function AchievementsScreen() {
     </>
   );
   const wardrobe = (
-    <View onLayout={onWardrobeLayout}>
-      <Wardrobe
-        width={columnWidth}
-        icons={sheets.icons}
-        iconsLocked={sheets.iconsLocked}
-        skinIcons={sheets.skinIcons}
-        costumeStills={sheets.costumeStills}
-        unlockedCount={unlockedCount}
-        equipped={worn}
-        skin={skin}
-        costume={costume}
-        ownedCostumes={ownedCostumes}
-        onPressItem={onPressItem}
-        onPressSkin={onPressSkin}
-        onPressCostume={onPressCostume}
-        onOpenTab={isExpanded ? revealWardrobe : undefined}
-      />
-    </View>
+    <Wardrobe
+      width={columnWidth}
+      icons={sheets.icons}
+      iconsLocked={sheets.iconsLocked}
+      skinIcons={sheets.skinIcons}
+      costumeStills={sheets.costumeStills}
+      unlockedCount={unlockedCount}
+      equipped={worn}
+      skin={skin}
+      costume={costume}
+      ownedCostumes={ownedCostumes}
+      onPressItem={onPressItem}
+      onPressSkin={onPressSkin}
+      onPressCostume={onPressCostume}
+    />
   );
   const milestonesPane = (
     <>
@@ -501,7 +484,6 @@ export default function AchievementsScreen() {
         >
           {/* Left: everything about Lua's look. Right: the milestones path, full height. */}
           <ScrollView
-            ref={luaPaneScroll}
             style={{ flexGrow: 0, width: columnWidth + 2 * PANE_BLEED }}
             contentContainerStyle={{
               paddingTop: insets.top + 12,
