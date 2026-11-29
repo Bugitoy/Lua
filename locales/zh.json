@@ -1547,5 +1547,20 @@
       "challenging": "进阶挑战",
       "beastMode": "极限模式"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "云端备份与同步",
+    "freeSublabel": "在多台设备间备份并同步进度",
+    "signInSublabel": "登录以跨设备备份和同步",
+    "readySublabel": "点击立即备份",
+    "syncing": "正在与云端同步…",
+    "syncedJustNow": "刚刚已同步",
+    "syncedMinsAgo": "{{count}} 分钟前已同步",
+    "syncedHoursAgo": "{{count}} 小时前已同步",
+    "syncedOnDate": "{{date}} 已同步",
+    "previewSublabel": "需要有效的 Luarly+ 订阅",
+    "errorSublabel": "同步失败 · 点击重试",
+    "syncNowCta": "立即同步",
+    "retryCta": "重试"
   }
 }

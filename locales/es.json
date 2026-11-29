@@ -1549,5 +1549,20 @@
       "challenging": "Exigente",
       "beastMode": "Modo bestia"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "Copia y sincronización en la nube",
+    "freeSublabel": "Guarda y sincroniza tu progreso entre dispositivos",
+    "signInSublabel": "Inicia sesión para respaldar y sincronizar",
+    "readySublabel": "Toca para hacer una copia ahora",
+    "syncing": "Sincronizando con la nube…",
+    "syncedJustNow": "Sincronizado hace un momento",
+    "syncedMinsAgo": "Sincronizado hace {{count}} min",
+    "syncedHoursAgo": "Sincronizado hace {{count}} h",
+    "syncedOnDate": "Sincronizado el {{date}}",
+    "previewSublabel": "Requiere suscripción activa a Luarly+",
+    "errorSublabel": "Error al sincronizar · Toca para reintentar",
+    "syncNowCta": "Sincronizar",
+    "retryCta": "Reintentar"
   }
 }

@@ -1547,5 +1547,20 @@
       "challenging": "チャレンジ",
       "beastMode": "本気モード"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "クラウドバックアップと同期",
+    "freeSublabel": "複数デバイス間で進捗をバックアップ＆同期",
+    "signInSublabel": "サインインしてバックアップと同期を有効化",
+    "readySublabel": "タップして今すぐバックアップ",
+    "syncing": "クラウドと同期中…",
+    "syncedJustNow": "たった今同期しました",
+    "syncedMinsAgo": "{{count}}分前に同期",
+    "syncedHoursAgo": "{{count}}時間前に同期",
+    "syncedOnDate": "{{date}}に同期",
+    "previewSublabel": "有効なLuarly+プランが必要です",
+    "errorSublabel": "同期に失敗しました・タップして再試行",
+    "syncNowCta": "今すぐ同期",
+    "retryCta": "再試行"
   }
 }

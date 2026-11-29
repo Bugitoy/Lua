@@ -9,6 +9,7 @@ import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook } from "@/lib/avatarLook";
 import { startBilling, useBilling } from "@/lib/billing";
 import { claimIncomingCheers } from "@/lib/cheers";
+import { configureCloudSync, triggerCloudSyncIfDue } from "@/lib/cloudSync";
 import { claimIncomingCoopBonuses, refreshCoop } from "@/lib/coop";
 import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory";
 import { refreshFriends } from "@/lib/friends";
@@ -174,6 +175,29 @@ export function AccountSync() {
   const ready = status === "signedIn" && userId !== null && xpLoaded && scheduleLoaded;
   const activeUser = ready ? userId : null;
 
+  // Keep Luarly+ Cloud Backup & Multi-Device Sync aligned with auth and entitlement state.
+  // Never deletes or touches local data when signed out or when Luarly+ expires.
+  useEffect(() => {
+    const billingResolved =
+      billing.status === "ready" ||
+      billing.status === "unconfigured" ||
+      billing.status === "unavailable" ||
+      billing.devPreviewPlus !== null;
+    if (!billingResolved) return;
+    configureCloudSync({
+      userId: activeUser,
+      isPlus: billing.isPlus,
+      liveIsPlus: billing.liveIsPlus,
+      devPreviewPlus: billing.devPreviewPlus,
+    });
+  }, [
+    activeUser,
+    billing.status,
+    billing.isPlus,
+    billing.liveIsPlus,
+    billing.devPreviewPlus,
+  ]);
+
   const checkIncomingCheers = useCallback(() => {
     if (!activeUser) return;
     const now = Date.now();
@@ -222,7 +246,10 @@ export function AccountSync() {
     if (!activeUser) return;
     checkIncomingCheers();
     const sub = AppState.addEventListener("change", (next) => {
-      if (next === "active") checkIncomingCheers();
+      if (next === "active") {
+        checkIncomingCheers();
+        triggerCloudSyncIfDue();
+      }
     });
     return () => sub.remove();
   }, [activeUser, checkIncomingCheers]);

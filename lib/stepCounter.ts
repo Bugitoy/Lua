@@ -138,6 +138,36 @@ export function getGpsMetersToday(): number {
   return gpsMeters;
 }
 
+/**
+ * Merges higher same-day steps / GPS metres from Cloud Sync without
+ * regressing steps already counted on this device today.
+ */
+export function mergeCloudStepsToday(remoteSteps: number, remoteGpsMeters: number): void {
+  if (!started) return;
+  let changed = false;
+  if (Number.isFinite(remoteGpsMeters) && remoteGpsMeters > gpsMeters) {
+    gpsMeters = remoteGpsMeters;
+    changed = true;
+  }
+  const currentSteps = getGameStats().stepsToday;
+  const targetSteps =
+    Number.isFinite(remoteSteps) && remoteSteps > currentSteps ? Math.round(remoteSteps) : currentSteps;
+  if (targetSteps > currentSteps) {
+    if (source === "gps") {
+      const minMeters = targetSteps * METERS_PER_STEP;
+      if (minMeters > gpsMeters) gpsMeters = minMeters;
+      recompute();
+    } else if (Platform.OS === "android") {
+      savedSteps += targetSteps - currentSteps;
+      recompute();
+    } else {
+      publish(targetSteps);
+    }
+    return;
+  }
+  if (changed && source === "gps") recompute();
+}
+
 /** Whole-day steps for a past day from the iOS step history, or null when there is none. */
 export async function stepsOnDay(pastDay: string): Promise<number | null> {
   if (Platform.OS !== "ios" || source !== "pedometer") return null;

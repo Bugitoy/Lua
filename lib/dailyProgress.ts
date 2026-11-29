@@ -24,6 +24,7 @@ import {
 import {
   beginStepDay,
   getGpsMetersToday,
+  mergeCloudStepsToday,
   startStepCounter,
   stepsOnDay,
 } from "@/lib/stepCounter";
@@ -46,7 +47,7 @@ const SAVE_DELAY_MS = 3000;
 /** Days of iPhone step history to fill in the first time history is empty. */
 const BACKFILL_DAYS = 7;
 
-type SavedDay = DayResult & {
+export type DailyProgressSnapshot = DayResult & {
   day: string;
   healthRatio: number;
   /** Health when this day began. */
@@ -60,6 +61,8 @@ type SavedDay = DayResult & {
   /** True if Luarly+ Rest Mode was active on this saved day. */
   restDay?: boolean;
 };
+
+type SavedDay = DailyProgressSnapshot;
 
 /** What's known about a day as it closes. */
 type ClosingDay = DayResult & {
@@ -76,6 +79,16 @@ let startPromise: Promise<void> | null = null;
 let rolling = false;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let lastSaved = "";
+type Listener = () => void;
+const progressListeners = new Set<Listener>();
+
+/** Notifies listeners whenever today's saved progress snapshot changes (used by Cloud Sync). */
+export function subscribeDailyProgress(listener: Listener): () => void {
+  progressListeners.add(listener);
+  return () => {
+    progressListeners.delete(listener);
+  };
+}
 
 function sanitize(raw: unknown): SavedDay | null {
   if (!raw || typeof raw !== "object") return null;
@@ -130,6 +143,7 @@ export function saveDailyProgress(): void {
   if (json === lastSaved) return;
   lastSaved = json;
   AsyncStorage.setItem(STORAGE_KEY, json).catch(() => {});
+  progressListeners.forEach((l) => l());
 }
 
 /**
@@ -357,4 +371,64 @@ export function getDayStartHours(): number {
 /** Health when today began, or null before it's known. */
 export function getDayStartHealth(): number | null {
   return dayStartHealth;
+}
+
+/** Synchronous snapshot of today's progress and lifetime totals for Cloud Sync. */
+export function getDailyProgressSnapshot(): DailyProgressSnapshot | null {
+  if (!currentDay) return null;
+  const stats = getGameStats();
+  return {
+    day: currentDay,
+    healthRatio: stats.healthRatio,
+    dayStartHealth: dayStartHealth ?? stats.healthRatio,
+    stepsToday: stats.stepsToday,
+    gpsMeters: getGpsMetersToday(),
+    goalsDone: stats.goalsDone,
+    goalsTotal: stats.goalsTotal,
+    hoursStudied: stats.hoursStudied,
+    distanceMiles: stats.distanceMiles,
+    dayStartHours,
+    ...(isRestModeActive() ? { restDay: true } : {}),
+  };
+}
+
+/**
+ * Merges a remote dailyProgress snapshot into this device.
+ * Lifetime distance & work hours are monotonic max; same-day steps & GPS are max;
+ * health follows the newer device so health stays consistent across phones.
+ */
+export function applyCloudDailyProgress(raw: unknown, preferRemoteHealth: boolean): void {
+  const remote = sanitize(raw);
+  if (!remote || !currentDay) return;
+  const stats = getGameStats();
+
+  if (remote.distanceMiles > stats.distanceMiles) {
+    restoreDistanceMiles(remote.distanceMiles);
+  }
+  const nextHoursStudied = Math.max(stats.hoursStudied, remote.hoursStudied);
+  const updates: Partial<ReturnType<typeof getGameStats>> = {};
+  if (nextHoursStudied > stats.hoursStudied) {
+    updates.hoursStudied = nextHoursStudied;
+  }
+
+  if (remote.day === currentDay) {
+    mergeCloudStepsToday(remote.stepsToday, remote.gpsMeters);
+    if (remote.dayStartHours < dayStartHours || (dayStartHours === 0 && remote.dayStartHours > 0 && preferRemoteHealth)) {
+      dayStartHours = Math.min(remote.dayStartHours, nextHoursStudied);
+    }
+    if (preferRemoteHealth) {
+      dayStartHealth = remote.dayStartHealth;
+      updates.healthRatio = remote.healthRatio;
+    }
+  } else if (preferRemoteHealth) {
+    dayStartHours = nextHoursStudied;
+    dayStartHealth = remote.healthRatio;
+    updates.healthRatio = remote.healthRatio;
+  }
+
+  if (Object.keys(updates).length > 0) {
+    updateGameStats(updates);
+  }
+  syncStreak();
+  saveDailyProgress();
 }

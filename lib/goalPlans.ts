@@ -51,6 +51,11 @@ function subscribe(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Calls `listener` on every plan change, e.g. for Cloud Sync. */
+export function subscribeGoalPlans(listener: Listener): () => void {
+  return subscribe(listener);
+}
+
 function commit(plans: ReadonlyMap<string, GoalPlan>): void {
   state = { ...state, plans };
   listeners.forEach((l) => l());
@@ -158,6 +163,22 @@ export function clearPlansGoalType(typeId: string): void {
 
 export function getGoalPlan(id: string): GoalPlan | undefined {
   return state.plans.get(id);
+}
+
+/** Snapshot of all saved plans for Cloud Sync. */
+export function getGoalPlansSnapshot(): GoalPlan[] {
+  return Array.from(state.plans.values());
+}
+
+/** Replaces saved plans from a sanitized Cloud Sync snapshot. */
+export function applyCloudGoalPlans(rawList: unknown): void {
+  if (!Array.isArray(rawList)) return;
+  const next = new Map<string, GoalPlan>();
+  for (const entry of rawList) {
+    const plan = sanitizePlan(entry);
+    if (plan && !next.has(plan.id)) next.set(plan.id, plan);
+  }
+  commit(next);
 }
 
 /** Every saved plan. The array keeps its identity until a plan changes. */

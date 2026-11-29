@@ -85,6 +85,11 @@ function subscribe(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Calls `listener` on every goal type list change, e.g. for Cloud Sync. */
+export function subscribeGoalTypes(listener: Listener): () => void {
+  return subscribe(listener);
+}
+
 /** Work is always there, first and locked, whatever was saved. */
 function withWork(types: GoalType[]): GoalType[] {
   const rest = types.filter((t) => t.id !== WORK_TYPE_ID);
@@ -235,4 +240,19 @@ export function dropGoalType(id: string): boolean {
   if (!type || type.locked) return false;
   commit(state.types.filter((t) => t.id !== id));
   return true;
+}
+
+/** Replaces saved goal types from a sanitized Cloud Sync snapshot (Work is always kept). */
+export function applyCloudGoalTypes(rawList: unknown): void {
+  if (!Array.isArray(rawList)) return;
+  const cleaned: GoalType[] = [];
+  const seen = new Set<string>();
+  for (const entry of rawList) {
+    const type = sanitize(entry);
+    if (type && !seen.has(type.id)) {
+      seen.add(type.id);
+      cleaned.push(type);
+    }
+  }
+  commit(cleaned);
 }

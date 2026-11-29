@@ -1610,5 +1610,20 @@
       "challenging": "Challenging",
       "beastMode": "Beast mode"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "Cloud Backup & Sync",
+    "freeSublabel": "Back up & sync progress across devices",
+    "signInSublabel": "Sign in to back up & sync across devices",
+    "readySublabel": "Tap to back up now",
+    "syncing": "Syncing with cloud…",
+    "syncedJustNow": "Synced just now",
+    "syncedMinsAgo": "Synced {{count}}m ago",
+    "syncedHoursAgo": "Synced {{count}}h ago",
+    "syncedOnDate": "Synced {{date}}",
+    "previewSublabel": "Requires live Luarly+ subscription",
+    "errorSublabel": "Sync failed · Tap to retry",
+    "syncNowCta": "Sync now",
+    "retryCta": "Retry"
   }
 }

@@ -1549,5 +1549,20 @@
       "challenging": "Impegnativo",
       "beastMode": "Modalità pro"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "Backup e sincronizzazione cloud",
+    "freeSublabel": "Salva e sincronizza i progressi sui tuoi dispositivi",
+    "signInSublabel": "Accedi per salvare e sincronizzare tra dispositivi",
+    "readySublabel": "Tocca per eseguire il backup ora",
+    "syncing": "Sincronizzazione con il cloud…",
+    "syncedJustNow": "Sincronizzato ora",
+    "syncedMinsAgo": "Sincronizzato {{count}} min fa",
+    "syncedHoursAgo": "Sincronizzato {{count}} h fa",
+    "syncedOnDate": "Sincronizzato il {{date}}",
+    "previewSublabel": "Richiede un abbonamento Luarly+ attivo",
+    "errorSublabel": "Sincronizzazione fallita · Tocca per riprovare",
+    "syncNowCta": "Sincronizza",
+    "retryCta": "Riprova"
   }
 }

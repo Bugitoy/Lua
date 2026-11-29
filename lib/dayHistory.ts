@@ -81,6 +81,11 @@ function subscribe(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Calls `listener` on every day-history change, e.g. for Cloud Sync. */
+export function subscribeDayHistory(listener: Listener): () => void {
+  return subscribe(listener);
+}
+
 function num(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
 }
@@ -185,6 +190,57 @@ export function recordDays(records: DayRecord[]): void {
   history = next;
   listeners.forEach((l) => l());
   if (hydrated) save();
+}
+
+function recordRichness(r: DayRecord): number {
+  const completedGoals = r.goals.filter((g) => g.completed).length;
+  return (
+    completedGoals * 1_000_000 +
+    r.goals.length * 10_000 +
+    r.xpEarned * 100 +
+    (r.restDay ? 50 : 0) +
+    Math.round(r.workHours * 60) +
+    Math.round(r.steps / 100)
+  );
+}
+
+/**
+ * Losslessly merges remote day-history records into local history (union by date).
+ * Never drops non-sample local days; when both devices have a record for the same
+ * date, keeps the richer record so progress made offline on either device survives.
+ */
+export function mergeCloudDayHistory(rawRecords: unknown): boolean {
+  if (!Array.isArray(rawRecords) || rawRecords.length === 0) return false;
+  const next: Record<string, DayRecord> = { ...history };
+  let changed = false;
+  let newest = "";
+  for (const day of Object.keys(next)) {
+    if (day > newest) newest = day;
+  }
+  for (const entry of rawRecords) {
+    const remote = sanitize(entry);
+    if (!remote || remote.sample) continue;
+    const local = next[remote.day];
+    if (!local || local.sample) {
+      next[remote.day] = remote;
+      changed = true;
+    } else if (recordRichness(remote) > recordRichness(local)) {
+      next[remote.day] = remote;
+      changed = true;
+    }
+    if (remote.day > newest) newest = remote.day;
+  }
+  if (!changed) return false;
+  if (newest) {
+    const cutoff = startOfDay(newest).getTime() - KEEP_DAYS * 86_400_000;
+    for (const day of Object.keys(next)) {
+      if (startOfDay(day).getTime() < cutoff) delete next[day];
+    }
+  }
+  history = next;
+  listeners.forEach((l) => l());
+  if (hydrated) save();
+  return true;
 }
 
 /** Removes every sample day, leaving real days alone. Returns how many were removed. */

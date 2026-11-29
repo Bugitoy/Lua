@@ -65,6 +65,81 @@ function subscribe(listener: Listener): () => void {
   };
 }
 
+/** Loads persisted wardrobe/outfit state once. Safe to call repeatedly. */
+export function startAchievements(): Promise<void> {
+  return loadState();
+}
+
+/** Calls `listener` on every wardrobe/outfit change, e.g. for Cloud Sync. */
+export function subscribeAchievements(listener: Listener): () => void {
+  return subscribe(listener);
+}
+
+export type WardrobeCloudSnapshot = Look & {
+  equipped: Equipped;
+};
+
+/** Synchronous snapshot of Lua's wardrobe, skin, costume, and owned shop costumes for Cloud Sync. */
+export function getWardrobeSnapshot(): WardrobeCloudSnapshot {
+  return {
+    skin: state.skin,
+    costume: state.costume,
+    ownedCostumes: [...state.ownedCostumes],
+    shopOpened: state.shopOpened,
+    seenXp: state.seenXp,
+    equipped: { ...state.equipped },
+  };
+}
+
+/**
+ * Merges a remote wardrobe snapshot into this device.
+ * Owned shop costumes are always unioned and `seenXp` takes the max;
+ * equipped outfit, skin, and active costume adopt remote when `preferRemoteLook` is true.
+ */
+export function applyCloudWardrobe(
+  raw: unknown,
+  options: { preferRemoteLook: boolean; isPlus: boolean },
+): void {
+  if (!raw || typeof raw !== "object") return;
+  const record = raw as Record<string, unknown>;
+  const remoteLook = sanitizeLook(record);
+  const remoteEquipped = sanitizeEquipped(record.equipped);
+
+  const ownedUnion = new Set<ShopCostumeId>([...state.ownedCostumes, ...remoteLook.ownedCostumes]);
+  const mergedOwned = COSTUMES.map((c) => c.id).filter((id) => ownedUnion.has(id));
+  const mergedShopOpened = state.shopOpened || remoteLook.shopOpened;
+  const mergedSeenXp = Math.max(state.seenXp, remoteLook.seenXp);
+
+  if (!options.preferRemoteLook) {
+    const ownedChanged = mergedOwned.length !== state.ownedCostumes.length;
+    if (!ownedChanged && mergedShopOpened === state.shopOpened && mergedSeenXp === state.seenXp) {
+      return;
+    }
+    commit({
+      ownedCostumes: mergedOwned,
+      shopOpened: mergedShopOpened,
+      seenXp: mergedSeenXp,
+    });
+    return;
+  }
+
+  let nextCostume = remoteLook.costume;
+  if (nextCostume && isPlusCostumeId(nextCostume) && !options.isPlus) {
+    nextCostume = null;
+  } else if (nextCostume && isShopCostumeId(nextCostume) && !ownedUnion.has(nextCostume)) {
+    nextCostume = null;
+  }
+
+  commit({
+    skin: remoteLook.skin,
+    costume: nextCostume,
+    equipped: remoteEquipped,
+    ownedCostumes: mergedOwned,
+    shopOpened: mergedShopOpened,
+    seenXp: mergedSeenXp,
+  });
+}
+
 function getSnapshot(): AchievementsState {
   return state;
 }

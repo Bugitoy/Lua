@@ -263,6 +263,31 @@ export function clearSchedule(day: string, planned: Omit<ScheduleItemData, "id">
   commit({ day, items });
 }
 
+export type ScheduleCloudSnapshot = {
+  day: string;
+  items: ScheduledItem[];
+};
+
+/** Synchronous snapshot of today's schedule for Cloud Sync. */
+export function getScheduleSnapshot(): ScheduleCloudSnapshot {
+  return { day: state.day, items: Array.from(state.items.values()) };
+}
+
+/** Replaces today's schedule from a sanitized Cloud Sync snapshot. */
+export function applyCloudSchedule(raw: unknown): void {
+  if (!raw || typeof raw !== "object") return;
+  const r = raw as { day?: unknown; items?: unknown };
+  const day = typeof r.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.day) ? r.day : state.day;
+  const items = new Map<string, ScheduledItem>();
+  if (Array.isArray(r.items)) {
+    for (const entry of r.items) {
+      const item = sanitizeItem(entry);
+      if (item && !items.has(item.id)) items.set(item.id, item);
+    }
+  }
+  commit({ day, items });
+}
+
 // ─── Reads ────────────────────────────────────────────────────────────────────
 
 function getSnapshot(): StoreState {

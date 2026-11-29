@@ -121,12 +121,106 @@ function notify(): void {
   listeners.forEach((l) => l());
 }
 
+export type XpLedgerSnapshot = Ledger;
+
 function subscribe(listener: Listener): () => void {
   listeners.add(listener);
   void startXpLedger();
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** Calls `listener` on every XP ledger change, e.g. for Cloud Sync. */
+export function subscribeXpLedger(listener: Listener): () => void {
+  return subscribe(listener);
+}
+
+/** Synchronous snapshot of the XP ledger for Cloud Sync. */
+export function getXpLedgerSnapshot(): XpLedgerSnapshot {
+  const { hydrated: _hydrated, ...ledger } = state;
+  return ledger;
+}
+
+/**
+ * Losslessly merges a remote XP ledger snapshot into this device.
+ * `totalXp` only ever moves upward; same-day per-source breakdowns and step
+ * watermarks take the max so walking or goals completed on either device are kept.
+ */
+export function mergeCloudXpLedger(raw: unknown): boolean {
+  const remote = sanitize(raw);
+  if (!remote || !state.hydrated) return false;
+
+  const nextTotalXp = Math.max(state.totalXp, remote.totalXp);
+  if (remote.day === state.day) {
+    const dailyBreakdown = emptyBreakdown();
+    const lastBreakdownBySource = emptyBreakdown();
+    for (const key of XP_SOURCES) {
+      dailyBreakdown[key] = Math.max(state.dailyBreakdown[key], remote.dailyBreakdown[key]);
+      lastBreakdownBySource[key] = Math.max(
+        state.lastBreakdownBySource[key],
+        remote.lastBreakdownBySource[key],
+      );
+    }
+    const nextStepXpPaid = Math.max(state.stepXpPaid, remote.stepXpPaid);
+    const nextStepGoalPaid = state.stepGoalPaid || remote.stepGoalPaid;
+    const nextDayStartXp = Math.min(nextTotalXp, Math.min(state.dayStartXp, remote.dayStartXp));
+    const nextLastBreakdownXp = Math.min(
+      nextTotalXp,
+      Math.max(nextDayStartXp, state.lastBreakdownXp, remote.lastBreakdownXp),
+    );
+    const nextUnpaid = Array.from(new Set([...state.unpaidArrivals, ...remote.unpaidArrivals]));
+    const nextBaselineSteps = Math.max(state.baselineSteps, remote.baselineSteps);
+    const nextBaselineMeters = Math.max(state.baselineMeters, remote.baselineMeters);
+    const nextLastStop = state.lastStop ?? remote.lastStop;
+
+    const changed =
+      nextTotalXp !== state.totalXp ||
+      nextStepXpPaid !== state.stepXpPaid ||
+      nextStepGoalPaid !== state.stepGoalPaid ||
+      nextDayStartXp !== state.dayStartXp ||
+      nextLastBreakdownXp !== state.lastBreakdownXp ||
+      nextBaselineSteps !== state.baselineSteps ||
+      nextBaselineMeters !== state.baselineMeters ||
+      nextUnpaid.length !== state.unpaidArrivals.length ||
+      (!state.lastStop && remote.lastStop != null) ||
+      XP_SOURCES.some(
+        (k) =>
+          dailyBreakdown[k] !== state.dailyBreakdown[k] ||
+          lastBreakdownBySource[k] !== state.lastBreakdownBySource[k],
+      );
+
+    if (!changed) return false;
+    commit({
+      totalXp: nextTotalXp,
+      stepXpPaid: nextStepXpPaid,
+      stepGoalPaid: nextStepGoalPaid,
+      dayStartXp: nextDayStartXp,
+      lastBreakdownXp: nextLastBreakdownXp,
+      dailyBreakdown,
+      lastBreakdownBySource,
+      unpaidArrivals: nextUnpaid,
+      baselineSteps: nextBaselineSteps,
+      baselineMeters: nextBaselineMeters,
+      lastStop: nextLastStop,
+    });
+    return true;
+  }
+
+  if (nextTotalXp > state.totalXp) {
+    const delta = nextTotalXp - state.totalXp;
+    const earnedToday = Math.max(0, state.totalXp - state.dayStartXp);
+    const nextDayStartXp = Math.max(0, nextTotalXp - earnedToday);
+    const nextLastBreakdownXp = Math.min(nextTotalXp, state.lastBreakdownXp + delta);
+    commit({
+      totalXp: nextTotalXp,
+      dayStartXp: nextDayStartXp,
+      lastBreakdownXp: nextLastBreakdownXp,
+    });
+    return true;
+  }
+
+  return false;
 }
 
 function finiteOr(value: unknown, fallback: number): number {

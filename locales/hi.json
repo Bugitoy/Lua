@@ -1549,5 +1549,20 @@
       "challenging": "चुनौतीपूर्ण",
       "beastMode": "बीस्ट मोड"
     }
+  },
+  "cloudSync": {
+    "rowLabel": "क्लाउड बैकअप और सिंक",
+    "freeSublabel": "सभी डिवाइस पर प्रगति बैकअप और सिंक करें",
+    "signInSublabel": "बैकअप और सिंक के लिए साइन इन करें",
+    "readySublabel": "अभी बैकअप के लिए टैप करें",
+    "syncing": "क्लाउड से सिंक हो रहा है…",
+    "syncedJustNow": "अभी सिंक हुआ",
+    "syncedMinsAgo": "{{count}} मि. पहले सिंक हुआ",
+    "syncedHoursAgo": "{{count}} घं. पहले सिंक हुआ",
+    "syncedOnDate": "{{date}} को सिंक हुआ",
+    "previewSublabel": "सक्रिय Luarly+ सदस्यता आवश्यक है",
+    "errorSublabel": "सिंक विफल · पुनः प्रयास के लिए टैप करें",
+    "syncNowCta": "अभी सिंक करें",
+    "retryCta": "पुनः प्रयास"
   }
 }

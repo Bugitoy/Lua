@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatXp } from "@/components/achievements/theme";
@@ -18,6 +19,7 @@ import { signOut, useAccount } from "@/lib/account";
 import { useAchievements } from "@/lib/achievementsStore";
 import { showAppAlert } from "@/lib/appAlert";
 import { useBilling } from "@/lib/billing";
+import { syncCloudNow, useCloudSyncStatus } from "@/lib/cloudSync";
 import { dayKey } from "@/lib/dayKey";
 import { useIncomingCount } from "@/lib/friends";
 import { useGameStats } from "@/lib/gameStats";
@@ -112,6 +114,7 @@ export default function ProfileScreen() {
   const { profile } = useProfile();
   const account = useAccount();
   const billing = useBilling();
+  const cloudSync = useCloudSyncStatus();
   const restMode = useRestMode();
   const dailyStepGoal = useDailyStepGoal();
   const today = dayKey();
@@ -143,6 +146,46 @@ export default function ProfileScreen() {
   const onOpenAppSettings = useCallback(() => {
     Linking.openSettings();
   }, []);
+
+  const onPressCloudSync = useCallback(() => {
+    if (!billing.isPlus) {
+      showLuarlyPlusLimitPrompt("cloudSync");
+      return;
+    }
+    if (!signedIn) {
+      router.push("/sign-in");
+      return;
+    }
+    if (cloudSync.status === "syncing") return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    void syncCloudNow({ force: true }).then((result) => {
+      if (result.ok) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    });
+  }, [billing.isPlus, signedIn, cloudSync.status]);
+
+  const cloudSyncSublabel = (() => {
+    if (!billing.isPlus) return t("cloudSync.freeSublabel");
+    if (!signedIn) return t("cloudSync.signInSublabel");
+    if (cloudSync.status === "syncing") return t("cloudSync.syncing");
+    if (cloudSync.status === "preview") return t("cloudSync.previewSublabel");
+    if (cloudSync.status === "error") return t("cloudSync.errorSublabel");
+    if (cloudSync.lastSyncedAtMs != null) {
+      const diffMs = Math.max(0, Date.now() - cloudSync.lastSyncedAtMs);
+      const mins = Math.floor(diffMs / 60_000);
+      if (mins < 1) return t("cloudSync.syncedJustNow");
+      if (mins < 60) return t("cloudSync.syncedMinsAgo", { count: mins });
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return t("cloudSync.syncedHoursAgo", { count: hours });
+      const formatted = new Date(cloudSync.lastSyncedAtMs).toLocaleDateString(getAppLocale(), {
+        month: "short",
+        day: "numeric",
+      });
+      return t("cloudSync.syncedOnDate", { date: formatted });
+    }
+    return t("cloudSync.readySublabel");
+  })();
 
   const onSignOut = useCallback(() => {
     showAppAlert({
@@ -279,6 +322,54 @@ export default function ProfileScreen() {
               onPress={() => router.push("/sign-in")}
             />
           )}
+          <View className="mx-4 h-px bg-neutral-100" />
+          <SettingRow
+            icon={
+              cloudSync.status === "synced" && billing.isPlus && signedIn
+                ? "cloud-done-outline"
+                : "cloud-upload-outline"
+            }
+            label={t("cloudSync.rowLabel")}
+            sublabel={cloudSyncSublabel}
+            onPress={onPressCloudSync}
+            tintColor="#0284c7"
+            rightElement={
+              !billing.isPlus ? (
+                <View
+                  className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                  style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                >
+                  <Ionicons name="sparkles" size={10} color="#b45309" />
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                    {t("luarlyPlus.limits.plusBadge")}
+                  </Text>
+                </View>
+              ) : !signedIn ? (
+                <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
+              ) : cloudSync.status === "syncing" ? (
+                <ActivityIndicator size="small" color="#0284c7" />
+              ) : (
+                <View
+                  className="rounded-full px-2.5 py-1"
+                  style={{
+                    backgroundColor: cloudSync.status === "error" ? "#fef2f2" : "#f0f9ff",
+                    borderWidth: 1,
+                    borderColor: cloudSync.status === "error" ? "#fecaca" : "#bae6fd",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: Pixelify.bold,
+                      fontSize: 11,
+                      color: cloudSync.status === "error" ? "#dc2626" : "#0369a1",
+                    }}
+                  >
+                    {cloudSync.status === "error" ? t("cloudSync.retryCta") : t("cloudSync.syncNowCta")}
+                  </Text>
+                </View>
+              )
+            }
+          />
           <View className="mx-4 h-px bg-neutral-100" />
           <SettingRow
             icon="people-outline"
