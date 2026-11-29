@@ -32,7 +32,7 @@ import { useProfile } from "@/lib/profileStore";
 import { useRestMode } from "@/lib/restMode";
 import { useDailyStepGoal } from "@/lib/stepGoal";
 import { useStatsXp } from "@/lib/xp";
-import { useScreenLayout } from "@/lib/screenLayout";
+import { useScreenLayout, WIDE_MAX_WIDTH } from "@/lib/screenLayout";
 
 
 type SettingRowProps = {
@@ -108,7 +108,7 @@ function SectionCard({ children }: { children: React.ReactNode }) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { gutter } = useScreenLayout();
+  const { gutter, isExpanded } = useScreenLayout();
   const { t } = useTranslation();
   const { languageLabel } = useLanguagePreference();
   const { stats } = useGameStats();
@@ -200,13 +200,407 @@ export default function ProfileScreen() {
     });
   }, [t]);
 
+  // Stacked on phones and portrait tablets; side by side on landscape tablets.
+  const summarySection = (
+    <>
+      <ProfileSummaryCard
+        displayName={profile.displayName}
+        handle={profile.handle}
+        xpLabel={xpLabel}
+        xpProgress={xpProgress}
+        onOpenWardrobe={onOpenWardrobe}
+        onOpenXpBreakdown={onOpenXpBreakdown}
+        goalsDone={stats.goalsDone}
+        goalsTotal={stats.goalsTotal}
+        goalStreak={stats.goalStreak}
+        stepsToday={stats.stepsToday}
+        distanceMiles={stats.distanceMiles}
+        hoursWorked={stats.hoursStudied}
+        isPlus={billing.isPlus}
+      />
+
+      {/* Luarly+ Membership Entry Card */}
+      {MONETIZATION_ENABLED ? (
+        <Pressable
+          onPress={() => router.push("/luarly-plus")}
+          accessibilityRole="button"
+          accessibilityLabel={
+            billing.isPlus
+              ? t("profile.luarlyPlus.activeTitle")
+              : t("profile.luarlyPlus.upgradeTitle")
+          }
+          className="mb-4 overflow-hidden rounded-2xl active:opacity-85"
+          style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 8,
+            elevation: 2,
+          }}
+        >
+          <LinearGradient
+            colors={billing.isPlus ? ["#ffffff", "#f4fbf7"] : ["#ffffff", "#fdfaf0"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingHorizontal: 16,
+              paddingVertical: 14,
+              borderWidth: 1,
+              borderColor: billing.isPlus ? "#d1fae5" : "#efe6cc",
+              borderRadius: 16,
+            }}
+          >
+            <View
+              className="size-9 items-center justify-center rounded-xl"
+              style={{ backgroundColor: billing.isPlus ? "#ecfdf5" : "#fbf3d5" }}
+            >
+              <Ionicons
+                name="sparkles-outline"
+                size={19}
+                color={billing.isPlus ? LUA_GREEN : "#b4831d"}
+              />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text
+                className="text-sm text-neutral-900"
+                style={{ fontFamily: Pixelify.semibold }}
+              >
+                {billing.isPlus
+                  ? t("profile.luarlyPlus.activeTitle")
+                  : billing.winbackEligible
+                    ? t("profile.luarlyPlus.winbackTitle")
+                    : t("profile.luarlyPlus.upgradeTitle")}
+              </Text>
+              <Text
+                className="mt-0.5 text-xs text-neutral-500"
+                style={{ fontFamily: Pixelify.regular }}
+                numberOfLines={1}
+              >
+                {billing.isPlus
+                  ? t("profile.luarlyPlus.activeSubtitle")
+                  : billing.winbackEligible
+                    ? t("profile.luarlyPlus.winbackSubtitle")
+                    : t("profile.luarlyPlus.upgradeSubtitle")}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
+          </LinearGradient>
+        </Pressable>
+      ) : null}
+    </>
+  );
+  const settingsSection = (
+    <>
+      <Text
+        className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
+        style={{ fontFamily: Pixelify.semibold }}
+      >
+        {t("profile.sections.account")}
+      </Text>
+      <SectionCard>
+        {signedIn ? (
+          <SettingRow
+            icon="mail-outline"
+            label={t("profile.rows.signedIn")}
+            sublabel={account.email ?? undefined}
+          />
+        ) : (
+          <SettingRow
+            icon="person-add-outline"
+            label={t("profile.rows.signIn")}
+            sublabel={t("profile.rows.signInSublabel")}
+            onPress={() => router.push("/sign-in")}
+          />
+        )}
+        {/* Cloud Backup is Luarly+ only, so the free build leaves it out. */}
+        {MONETIZATION_ENABLED ? (
+          <>
+            <View className="mx-4 h-px bg-neutral-100" />
+            <SettingRow
+              icon={
+                cloudSync.status === "synced" && billing.isPlus && signedIn
+                  ? "cloud-done-outline"
+                  : "cloud-upload-outline"
+              }
+              label={t("cloudSync.rowLabel")}
+              sublabel={cloudSyncSublabel}
+              onPress={onPressCloudSync}
+              tintColor="#0284c7"
+              rightElement={
+                !billing.isPlus ? (
+                  <View
+                    className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                    style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                  >
+                    <Ionicons name="sparkles" size={10} color="#b45309" />
+                    <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                      {t("luarlyPlus.limits.plusBadge")}
+                    </Text>
+                  </View>
+                ) : !signedIn ? (
+                  <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
+                ) : cloudSync.status === "syncing" ? (
+                  <ActivityIndicator size="small" color="#0284c7" />
+                ) : (
+                  <View
+                    className="rounded-full px-2.5 py-1"
+                    style={{
+                      backgroundColor: cloudSync.status === "error" ? "#fef2f2" : "#f0f9ff",
+                      borderWidth: 1,
+                      borderColor: cloudSync.status === "error" ? "#fecaca" : "#bae6fd",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: Pixelify.bold,
+                        fontSize: 11,
+                        color: cloudSync.status === "error" ? "#dc2626" : "#0369a1",
+                      }}
+                    >
+                      {cloudSync.status === "error" ? t("cloudSync.retryCta") : t("cloudSync.syncNowCta")}
+                    </Text>
+                  </View>
+                )
+              }
+            />
+          </>
+        ) : null}
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="people-outline"
+          label={t("profile.rows.friends")}
+          sublabel={
+            incomingRequests > 0
+              ? t("profile.rows.friendsRequests", { count: incomingRequests })
+              : t("profile.rows.friendsSublabel")
+          }
+          onPress={() => router.push("/friends")}
+          rightElement={
+            <View className="flex-row items-center gap-2">
+              {incomingRequests > 0 ? (
+                <View className="min-w-5 items-center rounded-full bg-red-500 px-1.5 py-0.5">
+                  <Text className="text-xs text-white" style={{ fontFamily: Pixelify.bold }}>
+                    {incomingRequests > 9 ? "9+" : incomingRequests}
+                  </Text>
+                </View>
+              ) : null}
+              <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
+            </View>
+          }
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="person-outline"
+          label={t("profile.rows.manageProfile")}
+          sublabel={t("profile.rows.manageProfileSublabel")}
+          onPress={onManageProfile}
+        />
+      </SectionCard>
+
+      <Text
+        className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
+        style={{ fontFamily: Pixelify.semibold }}
+      >
+        {t("profile.sections.preferences")}
+      </Text>
+      <SectionCard>
+        {/* Rest Mode and a custom step goal are Luarly+ only, so the free build leaves them out. */}
+        {MONETIZATION_ENABLED ? (
+          <>
+            <SettingRow
+              icon={resting ? "shield-checkmark" : "shield-checkmark-outline"}
+              label={t("restMode.title")}
+              sublabel={
+                !billing.isPlus
+                  ? t("restMode.freeSublabel")
+                  : resting
+                    ? lockedOnToday
+                      ? t("restMode.lockedOnSublabel")
+                      : t("restMode.activeSublabel")
+                    : lockedOffToday
+                      ? t("restMode.lockedOffSublabel")
+                      : t("restMode.offSublabel")
+              }
+              onPress={() => promptToggleRestMode(billing.isPlus)}
+              tintColor="#0d9488"
+              rightElement={
+                !billing.isPlus ? (
+                  <View
+                    className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                    style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                  >
+                    <Ionicons name="sparkles" size={10} color="#b45309" />
+                    <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                      {t("luarlyPlus.limits.plusBadge")}
+                    </Text>
+                  </View>
+                ) : resting ? (
+                  <View
+                    className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                    style={{ backgroundColor: "#0d9488" }}
+                  >
+                    {lockedOnToday ? <Ionicons name="lock-closed" size={10} color="#ffffff" /> : null}
+                    <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#ffffff" }}>
+                      {t("restMode.onBadge")}
+                    </Text>
+                  </View>
+                ) : (
+                  <View
+                    className="rounded-full px-2.5 py-1"
+                    style={{
+                      backgroundColor: lockedOffToday ? "#f5f5f5" : "#fafafa",
+                      borderWidth: 1,
+                      borderColor: "#e5e5e5",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: Pixelify.bold,
+                        fontSize: 11,
+                        color: lockedOffToday ? "#a3a3a3" : "#525252",
+                      }}
+                    >
+                      {t("restMode.offBadge")}
+                    </Text>
+                  </View>
+                )
+              }
+            />
+            <View className="mx-4 h-px bg-neutral-100" />
+            <SettingRow
+              icon="walk-outline"
+              label={t("stepGoal.rowLabel")}
+              sublabel={t("stepGoal.rowSublabel", { steps: formatXp(dailyStepGoal, getAppLocale()) })}
+              onPress={() => {
+                if (!billing.isPlus) {
+                  showLuarlyPlusLimitPrompt("customStepGoal");
+                  return;
+                }
+                setStepGoalModalVisible(true);
+              }}
+              rightElement={
+                !billing.isPlus ? (
+                  <View
+                    className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                    style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                  >
+                    <Ionicons name="sparkles" size={10} color="#b45309" />
+                    <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                      {t("luarlyPlus.limits.plusBadge")}
+                    </Text>
+                  </View>
+                ) : undefined
+              }
+            />
+            <View className="mx-4 h-px bg-neutral-100" />
+          </>
+        ) : null}
+        <SettingRow
+          icon="notifications-outline"
+          label={t("profile.rows.notifications")}
+          sublabel={t("profile.rows.notificationsSublabel")}
+          onPress={() => router.push("/notification-settings")}
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="language-outline"
+          label={t("profile.rows.language")}
+          sublabel={languageLabel}
+          onPress={() => setLanguageModalVisible(true)}
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="settings-outline"
+          label={t("profile.rows.appSettings")}
+          sublabel={t("settings.systemSettingsDescription")}
+          onPress={onOpenAppSettings}
+          tintColor="#6366f1"
+        />
+      </SectionCard>
+
+      <Text
+        className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
+        style={{ fontFamily: Pixelify.semibold }}
+      >
+        {t("profile.sections.about")}
+      </Text>
+      <SectionCard>
+        <SettingRow
+          icon="information-circle-outline"
+          label={t("profile.rows.appVersion")}
+          sublabel={t("profile.rows.appVersionValue", { version: APP_VERSION })}
+          tintColor="#64748b"
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="people-outline"
+          label={t("profile.rows.aboutUs")}
+          onPress={() => router.push("/about-us")}
+          tintColor="#64748b"
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="help-circle-outline"
+          label={t("profile.rows.helpCenter")}
+          onPress={() => router.push("/help-center")}
+          tintColor="#64748b"
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="sparkles-outline"
+          label={t("profile.rows.replayOnboarding")}
+          onPress={startOnboardingReplay}
+          tintColor="#64748b"
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="document-text-outline"
+          label={t("profile.rows.termsConditions")}
+          onPress={() => router.push("/terms")}
+          tintColor="#64748b"
+        />
+        <View className="mx-4 h-px bg-neutral-100" />
+        <SettingRow
+          icon="shield-checkmark-outline"
+          label={t("profile.rows.privacyPolicy")}
+          onPress={() => router.push("/privacy-policy")}
+          tintColor="#64748b"
+        />
+      </SectionCard>
+
+      {signedIn ? (
+        <Pressable
+          onPress={onSignOut}
+          className="items-center rounded-2xl bg-white py-4 active:opacity-80"
+          style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.05,
+            shadowRadius: 6,
+            elevation: 2,
+          }}
+        >
+          <Text
+            className="text-base text-red-500"
+            style={{ fontFamily: Pixelify.semibold }}
+          >
+            {t("common.signOut")}
+          </Text>
+        </Pressable>
+      ) : null}
+    </>
+  );
+
   return (
     <View className="flex-1 bg-neutral-100">
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: gutter(20),
+          paddingHorizontal: isExpanded ? gutter(20, WIDE_MAX_WIDTH) : gutter(20),
           paddingBottom: insets.bottom + 100,
         }}
         showsVerticalScrollIndicator={false}
@@ -218,391 +612,19 @@ export default function ProfileScreen() {
           {t("profile.title")}
         </Text>
 
-        <ProfileSummaryCard
-          displayName={profile.displayName}
-          handle={profile.handle}
-          xpLabel={xpLabel}
-          xpProgress={xpProgress}
-          onOpenWardrobe={onOpenWardrobe}
-          onOpenXpBreakdown={onOpenXpBreakdown}
-          goalsDone={stats.goalsDone}
-          goalsTotal={stats.goalsTotal}
-          goalStreak={stats.goalStreak}
-          stepsToday={stats.stepsToday}
-          distanceMiles={stats.distanceMiles}
-          hoursWorked={stats.hoursStudied}
-          isPlus={billing.isPlus}
-        />
+        {isExpanded ? (
+          <View className="flex-row items-start" style={{ gap: 24 }}>
+            {/* Starts level with the first settings card, under its section label. */}
+            <View className="min-w-0 flex-1" style={{ paddingTop: 24 }}>{summarySection}</View>
+            <View className="min-w-0 flex-1">{settingsSection}</View>
+          </View>
+        ) : (
+          <>
+            {summarySection}
 
-        {/* Luarly+ Membership Entry Card */}
-        {MONETIZATION_ENABLED ? (
-          <Pressable
-            onPress={() => router.push("/luarly-plus")}
-            accessibilityRole="button"
-            accessibilityLabel={
-              billing.isPlus
-                ? t("profile.luarlyPlus.activeTitle")
-                : t("profile.luarlyPlus.upgradeTitle")
-            }
-            className="mb-4 overflow-hidden rounded-2xl active:opacity-85"
-            style={{
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.05,
-              shadowRadius: 8,
-              elevation: 2,
-            }}
-          >
-            <LinearGradient
-              colors={billing.isPlus ? ["#ffffff", "#f4fbf7"] : ["#ffffff", "#fdfaf0"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                borderWidth: 1,
-                borderColor: billing.isPlus ? "#d1fae5" : "#efe6cc",
-                borderRadius: 16,
-              }}
-            >
-              <View
-                className="size-9 items-center justify-center rounded-xl"
-                style={{ backgroundColor: billing.isPlus ? "#ecfdf5" : "#fbf3d5" }}
-              >
-                <Ionicons
-                  name="sparkles-outline"
-                  size={19}
-                  color={billing.isPlus ? LUA_GREEN : "#b4831d"}
-                />
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="text-sm text-neutral-900"
-                  style={{ fontFamily: Pixelify.semibold }}
-                >
-                  {billing.isPlus
-                    ? t("profile.luarlyPlus.activeTitle")
-                    : billing.winbackEligible
-                      ? t("profile.luarlyPlus.winbackTitle")
-                      : t("profile.luarlyPlus.upgradeTitle")}
-                </Text>
-                <Text
-                  className="mt-0.5 text-xs text-neutral-500"
-                  style={{ fontFamily: Pixelify.regular }}
-                  numberOfLines={1}
-                >
-                  {billing.isPlus
-                    ? t("profile.luarlyPlus.activeSubtitle")
-                    : billing.winbackEligible
-                      ? t("profile.luarlyPlus.winbackSubtitle")
-                      : t("profile.luarlyPlus.upgradeSubtitle")}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
-            </LinearGradient>
-          </Pressable>
-        ) : null}
-
-        <Text
-          className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
-          style={{ fontFamily: Pixelify.semibold }}
-        >
-          {t("profile.sections.account")}
-        </Text>
-        <SectionCard>
-          {signedIn ? (
-            <SettingRow
-              icon="mail-outline"
-              label={t("profile.rows.signedIn")}
-              sublabel={account.email ?? undefined}
-            />
-          ) : (
-            <SettingRow
-              icon="person-add-outline"
-              label={t("profile.rows.signIn")}
-              sublabel={t("profile.rows.signInSublabel")}
-              onPress={() => router.push("/sign-in")}
-            />
-          )}
-          {/* Cloud Backup is Luarly+ only, so the free build leaves it out. */}
-          {MONETIZATION_ENABLED ? (
-            <>
-              <View className="mx-4 h-px bg-neutral-100" />
-              <SettingRow
-                icon={
-                  cloudSync.status === "synced" && billing.isPlus && signedIn
-                    ? "cloud-done-outline"
-                    : "cloud-upload-outline"
-                }
-                label={t("cloudSync.rowLabel")}
-                sublabel={cloudSyncSublabel}
-                onPress={onPressCloudSync}
-                tintColor="#0284c7"
-                rightElement={
-                  !billing.isPlus ? (
-                    <View
-                      className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
-                      style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
-                    >
-                      <Ionicons name="sparkles" size={10} color="#b45309" />
-                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
-                        {t("luarlyPlus.limits.plusBadge")}
-                      </Text>
-                    </View>
-                  ) : !signedIn ? (
-                    <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
-                  ) : cloudSync.status === "syncing" ? (
-                    <ActivityIndicator size="small" color="#0284c7" />
-                  ) : (
-                    <View
-                      className="rounded-full px-2.5 py-1"
-                      style={{
-                        backgroundColor: cloudSync.status === "error" ? "#fef2f2" : "#f0f9ff",
-                        borderWidth: 1,
-                        borderColor: cloudSync.status === "error" ? "#fecaca" : "#bae6fd",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: Pixelify.bold,
-                          fontSize: 11,
-                          color: cloudSync.status === "error" ? "#dc2626" : "#0369a1",
-                        }}
-                      >
-                        {cloudSync.status === "error" ? t("cloudSync.retryCta") : t("cloudSync.syncNowCta")}
-                      </Text>
-                    </View>
-                  )
-                }
-              />
-            </>
-          ) : null}
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="people-outline"
-            label={t("profile.rows.friends")}
-            sublabel={
-              incomingRequests > 0
-                ? t("profile.rows.friendsRequests", { count: incomingRequests })
-                : t("profile.rows.friendsSublabel")
-            }
-            onPress={() => router.push("/friends")}
-            rightElement={
-              <View className="flex-row items-center gap-2">
-                {incomingRequests > 0 ? (
-                  <View className="min-w-5 items-center rounded-full bg-red-500 px-1.5 py-0.5">
-                    <Text className="text-xs text-white" style={{ fontFamily: Pixelify.bold }}>
-                      {incomingRequests > 9 ? "9+" : incomingRequests}
-                    </Text>
-                  </View>
-                ) : null}
-                <Ionicons name="chevron-forward" size={18} color="#a3a3a3" />
-              </View>
-            }
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="person-outline"
-            label={t("profile.rows.manageProfile")}
-            sublabel={t("profile.rows.manageProfileSublabel")}
-            onPress={onManageProfile}
-          />
-        </SectionCard>
-
-        <Text
-          className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
-          style={{ fontFamily: Pixelify.semibold }}
-        >
-          {t("profile.sections.preferences")}
-        </Text>
-        <SectionCard>
-          {/* Rest Mode and a custom step goal are Luarly+ only, so the free build leaves them out. */}
-          {MONETIZATION_ENABLED ? (
-            <>
-              <SettingRow
-                icon={resting ? "shield-checkmark" : "shield-checkmark-outline"}
-                label={t("restMode.title")}
-                sublabel={
-                  !billing.isPlus
-                    ? t("restMode.freeSublabel")
-                    : resting
-                      ? lockedOnToday
-                        ? t("restMode.lockedOnSublabel")
-                        : t("restMode.activeSublabel")
-                      : lockedOffToday
-                        ? t("restMode.lockedOffSublabel")
-                        : t("restMode.offSublabel")
-                }
-                onPress={() => promptToggleRestMode(billing.isPlus)}
-                tintColor="#0d9488"
-                rightElement={
-                  !billing.isPlus ? (
-                    <View
-                      className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
-                      style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
-                    >
-                      <Ionicons name="sparkles" size={10} color="#b45309" />
-                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
-                        {t("luarlyPlus.limits.plusBadge")}
-                      </Text>
-                    </View>
-                  ) : resting ? (
-                    <View
-                      className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                      style={{ backgroundColor: "#0d9488" }}
-                    >
-                      {lockedOnToday ? <Ionicons name="lock-closed" size={10} color="#ffffff" /> : null}
-                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#ffffff" }}>
-                        {t("restMode.onBadge")}
-                      </Text>
-                    </View>
-                  ) : (
-                    <View
-                      className="rounded-full px-2.5 py-1"
-                      style={{
-                        backgroundColor: lockedOffToday ? "#f5f5f5" : "#fafafa",
-                        borderWidth: 1,
-                        borderColor: "#e5e5e5",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: Pixelify.bold,
-                          fontSize: 11,
-                          color: lockedOffToday ? "#a3a3a3" : "#525252",
-                        }}
-                      >
-                        {t("restMode.offBadge")}
-                      </Text>
-                    </View>
-                  )
-                }
-              />
-              <View className="mx-4 h-px bg-neutral-100" />
-              <SettingRow
-                icon="walk-outline"
-                label={t("stepGoal.rowLabel")}
-                sublabel={t("stepGoal.rowSublabel", { steps: formatXp(dailyStepGoal, getAppLocale()) })}
-                onPress={() => {
-                  if (!billing.isPlus) {
-                    showLuarlyPlusLimitPrompt("customStepGoal");
-                    return;
-                  }
-                  setStepGoalModalVisible(true);
-                }}
-                rightElement={
-                  !billing.isPlus ? (
-                    <View
-                      className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
-                      style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
-                    >
-                      <Ionicons name="sparkles" size={10} color="#b45309" />
-                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
-                        {t("luarlyPlus.limits.plusBadge")}
-                      </Text>
-                    </View>
-                  ) : undefined
-                }
-              />
-              <View className="mx-4 h-px bg-neutral-100" />
-            </>
-          ) : null}
-          <SettingRow
-            icon="notifications-outline"
-            label={t("profile.rows.notifications")}
-            sublabel={t("profile.rows.notificationsSublabel")}
-            onPress={() => router.push("/notification-settings")}
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="language-outline"
-            label={t("profile.rows.language")}
-            sublabel={languageLabel}
-            onPress={() => setLanguageModalVisible(true)}
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="settings-outline"
-            label={t("profile.rows.appSettings")}
-            sublabel={t("settings.systemSettingsDescription")}
-            onPress={onOpenAppSettings}
-            tintColor="#6366f1"
-          />
-        </SectionCard>
-
-        <Text
-          className="mb-2 ml-1 text-xs uppercase tracking-widest text-neutral-400"
-          style={{ fontFamily: Pixelify.semibold }}
-        >
-          {t("profile.sections.about")}
-        </Text>
-        <SectionCard>
-          <SettingRow
-            icon="information-circle-outline"
-            label={t("profile.rows.appVersion")}
-            sublabel={t("profile.rows.appVersionValue", { version: APP_VERSION })}
-            tintColor="#64748b"
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="people-outline"
-            label={t("profile.rows.aboutUs")}
-            onPress={() => router.push("/about-us")}
-            tintColor="#64748b"
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="help-circle-outline"
-            label={t("profile.rows.helpCenter")}
-            onPress={() => router.push("/help-center")}
-            tintColor="#64748b"
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="sparkles-outline"
-            label={t("profile.rows.replayOnboarding")}
-            onPress={startOnboardingReplay}
-            tintColor="#64748b"
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="document-text-outline"
-            label={t("profile.rows.termsConditions")}
-            onPress={() => router.push("/terms")}
-            tintColor="#64748b"
-          />
-          <View className="mx-4 h-px bg-neutral-100" />
-          <SettingRow
-            icon="shield-checkmark-outline"
-            label={t("profile.rows.privacyPolicy")}
-            onPress={() => router.push("/privacy-policy")}
-            tintColor="#64748b"
-          />
-        </SectionCard>
-
-        {signedIn ? (
-          <Pressable
-            onPress={onSignOut}
-            className="items-center rounded-2xl bg-white py-4 active:opacity-80"
-            style={{
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.05,
-              shadowRadius: 6,
-              elevation: 2,
-            }}
-          >
-            <Text
-              className="text-base text-red-500"
-              style={{ fontFamily: Pixelify.semibold }}
-            >
-              {t("common.signOut")}
-            </Text>
-          </Pressable>
-        ) : null}
+            {settingsSection}
+          </>
+        )}
       </ScrollView>
 
       <LanguagePickerModal
