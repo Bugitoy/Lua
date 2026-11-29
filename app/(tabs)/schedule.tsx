@@ -58,7 +58,7 @@ import {
 } from "@/lib/scheduleActions";
 import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
 import { undoTemplateApply } from "@/lib/scheduleTemplates";
-import { useScreenLayout } from "@/lib/screenLayout";
+import { useScreenLayout, WIDE_MAX_WIDTH } from "@/lib/screenLayout";
 
 /** Past days are read-only, today is live, later days hold planned goals. */
 type DayKind = "past" | "today" | "future";
@@ -131,7 +131,7 @@ function draftFor(target: GoalTarget, today: string): GoalDraft {
 export default function ScheduleScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { gutter } = useScreenLayout();
+  const { gutter, isExpanded } = useScreenLayout();
   const scheduledItems = useScheduledItems();
   const plans = useGoalPlans();
   const history = useDayHistory();
@@ -649,13 +649,156 @@ export default function ScheduleScreen() {
   const tabBarClearance = Platform.OS === "ios" ? 88 : 72;
   const fabBottom = insets.bottom + tabBarClearance - 74;
 
+  // Calendar and goals stack on phones and portrait tablets, and sit side by side in landscape.
+  const calendarSection = (
+    <>
+      <ScheduleCalendar
+        selectedDay={selectedDay}
+        today={today}
+        onSelectDay={selectDay}
+        countFor={countFor}
+        lockedBeforeDay={!isPlus ? freeCutoffDay : undefined}
+      />
+
+      {coopInvites.some((inv) => !inv.isSender && inv.status === "pending") ? (
+        <View className="mt-4">
+          <CoopInvitesSection
+            invites={coopInvites}
+            incomingOnly
+            onAccepted={(inv) => selectDay(inv.day >= today ? inv.day : today)}
+          />
+        </View>
+      ) : null}
+    </>
+  );
+  const goalsSection = (
+    <>
+      {/* GOALS · 2/6 DONE */}
+      <View className={`mb-3 ${isExpanded ? "mt-1" : "mt-6"} flex-row items-center justify-between gap-2 px-1`}>
+        <Text
+          className="text-neutral-500"
+          style={{ fontFamily: Pixelify.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase" }}
+        >
+          {!selectedDayLocked && listDetail
+            ? `${t("schedule.list.title")} · ${listDetail}`
+            : t("schedule.list.title")}
+        </Text>
+        {!isPlus && kind !== "past" && cards.length >= FREE_MAX_GOALS_PER_DAY ? (
+          MONETIZATION_ENABLED ? (
+            <Pressable
+              onPress={() => openLuarlyPlusScreen()}
+              accessibilityRole="button"
+              hitSlop={6}
+              className="flex-row items-center gap-1 rounded-full border px-2.5 py-0.5 active:opacity-75"
+              style={{ backgroundColor: "#fef3c7", borderColor: ACH.gold }}
+            >
+              <Ionicons name="sparkles" size={11} color="#b45309" />
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: ACH.shopText }}>
+                {t("luarlyPlus.limits.dailyGoalsChip", {
+                  count: cards.length,
+                  max: FREE_MAX_GOALS_PER_DAY,
+                })}
+              </Text>
+            </Pressable>
+          ) : (
+            <View
+              accessible
+              accessibilityLabel={t("freeLimits.dailyGoalsMessage", { max: FREE_MAX_GOALS_PER_DAY })}
+              className="rounded-full border px-2.5 py-0.5"
+              style={{ backgroundColor: "#f5f5f5", borderColor: "#e5e5e5" }}
+            >
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#525252" }}>
+                {`${cards.length}/${FREE_MAX_GOALS_PER_DAY}`}
+              </Text>
+            </View>
+          )
+        ) : MONETIZATION_ENABLED && saveableDayGoals.length > 0 ? (
+          <Pressable
+            onPress={openSaveDayAsTemplate}
+            accessibilityRole="button"
+            accessibilityLabel={t("schedule.templates.saveDayAction")}
+            hitSlop={8}
+            className="flex-row items-center gap-1 active:opacity-70"
+          >
+            <Ionicons
+              name={isPlus ? "bookmark-outline" : "sparkles"}
+              size={13}
+              color={isPlus ? "#15803D" : "#b45309"}
+            />
+            <Text
+              style={{
+                fontFamily: Pixelify.semibold,
+                fontSize: 12,
+                color: isPlus ? "#15803D" : "#b45309",
+              }}
+            >
+              {t("schedule.templates.saveDayAction")}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {!selectedDayLocked && showFilters ? (
+        <View className="mb-3 flex-row items-center gap-2">
+          <FilterChip label={t("schedule.filter.all", { count: cards.length })} active={filter === "all"} onPress={() => setFilter("all")} />
+          <FilterChip label={t("schedule.filter.done", { count: doneCount })} active={filter === "done"} onPress={() => setFilter("done")} />
+          <FilterChip label={t("schedule.filter.missed", { count: missedCount })} active={filter === "missed"} onPress={() => setFilter("missed")} />
+        </View>
+      ) : null}
+
+      {selectedDayLocked ? (
+        <View className="rounded-3xl border border-amber-200 bg-white px-5 py-6">
+          <LockedHistoryPrompt
+            title={
+              MONETIZATION_ENABLED
+                ? t("luarlyPlus.limits.historyTitle")
+                : t("freeLimits.historyTitle", { days: FREE_HISTORY_WINDOW_DAYS })
+            }
+            message={t(
+              MONETIZATION_ENABLED
+                ? "luarlyPlus.limits.historyScheduleMessage"
+                : "freeLimits.historyScheduleMessage",
+              { days: FREE_HISTORY_WINDOW_DAYS },
+            )}
+          />
+        </View>
+      ) : cards.length === 0 ? (
+        <View className="items-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-10">
+          <Ionicons name={kind === "today" ? "flag-outline" : "calendar-outline"} size={32} color="#a3a3a3" />
+          <Text
+            className="mt-3 text-center text-neutral-700"
+            style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
+          >
+            {t(`schedule.empty.${kind}Title`)}
+          </Text>
+          {kind !== "future" ? (
+            <Text
+              className="mt-1 text-center text-neutral-500"
+              style={{ fontFamily: Pixelify.regular, fontSize: 12 }}
+            >
+              {t(`schedule.empty.${kind}Description`)}
+            </Text>
+          ) : null}
+        </View>
+      ) : shownCards.length === 0 ? (
+        <View className="items-center rounded-3xl bg-white px-6 py-8">
+          <Text className="text-center text-neutral-500" style={{ fontFamily: Pixelify.medium, fontSize: 12 }}>
+            {t(filter === "done" ? "schedule.filter.noneDone" : "schedule.filter.noneMissed")}
+          </Text>
+        </View>
+      ) : (
+        <GoalList goals={goalRows} />
+      )}
+    </>
+  );
+
   return (
     <View className="flex-1" style={{ backgroundColor: PAGE_GREY }}>
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: gutter(24),
+          paddingHorizontal: isExpanded ? gutter(24, WIDE_MAX_WIDTH) : gutter(24),
           paddingBottom: insets.bottom + 160,
         }}
         showsVerticalScrollIndicator={false}
@@ -702,139 +845,16 @@ export default function ScheduleScreen() {
           </Link>
         </View>
 
-        <ScheduleCalendar
-          selectedDay={selectedDay}
-          today={today}
-          onSelectDay={selectDay}
-          countFor={countFor}
-          lockedBeforeDay={!isPlus ? freeCutoffDay : undefined}
-        />
-
-        {coopInvites.some((inv) => !inv.isSender && inv.status === "pending") ? (
-          <View className="mt-4">
-            <CoopInvitesSection
-              invites={coopInvites}
-              incomingOnly
-              onAccepted={(inv) => selectDay(inv.day >= today ? inv.day : today)}
-            />
-          </View>
-        ) : null}
-
-        {/* GOALS · 2/6 DONE */}
-        <View className="mb-3 mt-6 flex-row items-center justify-between gap-2 px-1">
-          <Text
-            className="text-neutral-500"
-            style={{ fontFamily: Pixelify.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase" }}
-          >
-            {!selectedDayLocked && listDetail
-              ? `${t("schedule.list.title")} · ${listDetail}`
-              : t("schedule.list.title")}
-          </Text>
-          {!isPlus && kind !== "past" && cards.length >= FREE_MAX_GOALS_PER_DAY ? (
-            MONETIZATION_ENABLED ? (
-              <Pressable
-                onPress={() => openLuarlyPlusScreen()}
-                accessibilityRole="button"
-                hitSlop={6}
-                className="flex-row items-center gap-1 rounded-full border px-2.5 py-0.5 active:opacity-75"
-                style={{ backgroundColor: "#fef3c7", borderColor: ACH.gold }}
-              >
-                <Ionicons name="sparkles" size={11} color="#b45309" />
-                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: ACH.shopText }}>
-                  {t("luarlyPlus.limits.dailyGoalsChip", {
-                    count: cards.length,
-                    max: FREE_MAX_GOALS_PER_DAY,
-                  })}
-                </Text>
-              </Pressable>
-            ) : (
-              <View
-                accessible
-                accessibilityLabel={t("freeLimits.dailyGoalsMessage", { max: FREE_MAX_GOALS_PER_DAY })}
-                className="rounded-full border px-2.5 py-0.5"
-                style={{ backgroundColor: "#f5f5f5", borderColor: "#e5e5e5" }}
-              >
-                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#525252" }}>
-                  {`${cards.length}/${FREE_MAX_GOALS_PER_DAY}`}
-                </Text>
-              </View>
-            )
-          ) : MONETIZATION_ENABLED && saveableDayGoals.length > 0 ? (
-            <Pressable
-              onPress={openSaveDayAsTemplate}
-              accessibilityRole="button"
-              accessibilityLabel={t("schedule.templates.saveDayAction")}
-              hitSlop={8}
-              className="flex-row items-center gap-1 active:opacity-70"
-            >
-              <Ionicons
-                name={isPlus ? "bookmark-outline" : "sparkles"}
-                size={13}
-                color={isPlus ? "#15803D" : "#b45309"}
-              />
-              <Text
-                style={{
-                  fontFamily: Pixelify.semibold,
-                  fontSize: 12,
-                  color: isPlus ? "#15803D" : "#b45309",
-                }}
-              >
-                {t("schedule.templates.saveDayAction")}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-
-        {!selectedDayLocked && showFilters ? (
-          <View className="mb-3 flex-row items-center gap-2">
-            <FilterChip label={t("schedule.filter.all", { count: cards.length })} active={filter === "all"} onPress={() => setFilter("all")} />
-            <FilterChip label={t("schedule.filter.done", { count: doneCount })} active={filter === "done"} onPress={() => setFilter("done")} />
-            <FilterChip label={t("schedule.filter.missed", { count: missedCount })} active={filter === "missed"} onPress={() => setFilter("missed")} />
-          </View>
-        ) : null}
-
-        {selectedDayLocked ? (
-          <View className="rounded-3xl border border-amber-200 bg-white px-5 py-6">
-            <LockedHistoryPrompt
-              title={
-                MONETIZATION_ENABLED
-                  ? t("luarlyPlus.limits.historyTitle")
-                  : t("freeLimits.historyTitle", { days: FREE_HISTORY_WINDOW_DAYS })
-              }
-              message={t(
-                MONETIZATION_ENABLED
-                  ? "luarlyPlus.limits.historyScheduleMessage"
-                  : "freeLimits.historyScheduleMessage",
-                { days: FREE_HISTORY_WINDOW_DAYS },
-              )}
-            />
-          </View>
-        ) : cards.length === 0 ? (
-          <View className="items-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-10">
-            <Ionicons name={kind === "today" ? "flag-outline" : "calendar-outline"} size={32} color="#a3a3a3" />
-            <Text
-              className="mt-3 text-center text-neutral-700"
-              style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
-            >
-              {t(`schedule.empty.${kind}Title`)}
-            </Text>
-            {kind !== "future" ? (
-              <Text
-                className="mt-1 text-center text-neutral-500"
-                style={{ fontFamily: Pixelify.regular, fontSize: 12 }}
-              >
-                {t(`schedule.empty.${kind}Description`)}
-              </Text>
-            ) : null}
-          </View>
-        ) : shownCards.length === 0 ? (
-          <View className="items-center rounded-3xl bg-white px-6 py-8">
-            <Text className="text-center text-neutral-500" style={{ fontFamily: Pixelify.medium, fontSize: 12 }}>
-              {t(filter === "done" ? "schedule.filter.noneDone" : "schedule.filter.noneMissed")}
-            </Text>
+        {isExpanded ? (
+          <View className="flex-row items-start" style={{ gap: 32 }}>
+            <View className="flex-1">{calendarSection}</View>
+            <View className="flex-1">{goalsSection}</View>
           </View>
         ) : (
-          <GoalList goals={goalRows} />
+          <>
+            {calendarSection}
+            {goalsSection}
+          </>
         )}
       </ScrollView>
 

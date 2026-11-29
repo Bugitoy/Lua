@@ -15,6 +15,8 @@ export const EXPANDED_MIN_WIDTH = 840;
 
 /** Widest a single column of text, cards and settings should get. */
 export const CONTENT_MAX_WIDTH = 720;
+/** Widest a two-pane layout gets on landscape tablets. */
+export const WIDE_MAX_WIDTH = 1120;
 /** Widest a sheet or pop-up gets once it's shown as a centred dialog. */
 export const DIALOG_MAX_WIDTH = 560;
 
