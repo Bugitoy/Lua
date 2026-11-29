@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 
 import {
+  ALL_COSTUME_IDS,
   COSTUMES,
+  isPlusCostumeId,
   ITEMS,
   PALETTE_SKINS,
   type CostumeId,
@@ -9,6 +11,7 @@ import {
   type Slot,
 } from "@/constants/luaSprites";
 import { useAchievements, type Equipped } from "@/lib/achievementsStore";
+import { useIsPlus } from "@/lib/billing";
 import { useStatsXp } from "@/lib/xp";
 
 /** What a Lua avatar wears. A costume replaces the body and every item. */
@@ -103,7 +106,7 @@ export function parseLook(raw: unknown): AvatarLook {
   }
   return {
     skin: PALETTE_SKINS.find((s) => s.id === r.skin)?.id ?? "classic",
-    costume: COSTUMES.find((c) => c.id === r.costume)?.id ?? null,
+    costume: ALL_COSTUME_IDS.find((id) => id === r.costume) ?? null,
     equipped,
   };
 }
@@ -113,9 +116,10 @@ export function backdropFor(seed: string): string {
   return BACKDROPS[hashSeed(seed) % BACKDROPS.length];
 }
 
-/** The signed-in player's Lua, wearing only what their XP has unlocked. */
+/** The signed-in player's Lua, wearing only what their XP and Luarly+ status allow. */
 export function useMyLook(): AvatarLook {
   const statsXp = useStatsXp();
+  const isPlus = useIsPlus();
   const { skin, costume, equipped, devXpBonus } = useAchievements();
   const xp = Math.max(0, statsXp + devXpBonus);
 
@@ -125,6 +129,7 @@ export function useMyLook(): AvatarLook {
       if (item.unlockXp <= xp && equipped[item.slot] === item.id) owned[item.slot] = item.id;
     }
     const skinUnlocked = PALETTE_SKINS.some((s) => s.id === skin && s.unlockXp <= xp);
-    return { skin: skinUnlocked ? skin : "classic", costume, equipped: owned };
-  }, [xp, skin, costume, equipped]);
+    const activeCostume = costume && isPlusCostumeId(costume) && !isPlus ? null : costume;
+    return { skin: skinUnlocked ? skin : "classic", costume: activeCostume, equipped: owned };
+  }, [xp, skin, costume, equipped, isPlus]);
 }

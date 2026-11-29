@@ -15,6 +15,8 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
+import { PlusCostumeBubble } from "@/components/achievements/PlusCostumeBubble";
+import { RoundedCheckmark } from "@/components/achievements/RoundedCheckmark";
 import { drawPreviews, makePreviewModel, MAX_FRAME_STEP_S } from "@/components/achievements/previewArt";
 import { SKIN_ICON_CROP, SpriteIcon } from "@/components/achievements/SpriteCell";
 import type { AchievementSheets } from "@/components/achievements/spriteSheets";
@@ -42,7 +44,9 @@ import {
   SKIN_ICON_CELLS,
   rewardI18nKey,
   rewardKey,
+  type CostumeId,
   type PaletteSkinId,
+  type PlusCostumeId,
 } from "@/constants/luaSprites";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 
@@ -77,6 +81,12 @@ type UnlockPathProps = {
   sheets: AchievementSheets;
   /** Palette skin in use; item previews are drawn in it. */
   skin: PaletteSkinId;
+  /** Whether the user has an active Luarly+ subscription (for the exclusive costume bubble). */
+  isPlus: boolean;
+  /** Currently equipped costume, used to show the selected checkmark on the Luarly+ bubble. */
+  equippedCostume: CostumeId | null;
+  /** Tapping the Luarly+ bubble beside START (opens paywall when Free, equips when subscribed). */
+  onSelectPlusCostume: (id: PlusCostumeId) => void;
   unlockedCount: number;
   /** Counting-up XP, and the same count 140 ms and 420 ms behind it for the tile flash. */
   xp: SharedValue<number>;
@@ -94,6 +104,9 @@ function UnlockPathImpl({
   width,
   sheets,
   skin,
+  isPlus,
+  equippedCostume,
+  onSelectPlusCostume,
   unlockedCount,
   xp,
   xpFlashWhite,
@@ -228,6 +241,18 @@ function UnlockPathImpl({
           <Text className="text-[10px] text-white" style={{ fontFamily: Pixelify.bold, letterSpacing: 0.5 }}>
             {t("achievements.path.start")}
           </Text>
+        </View>
+
+        {/* Gold Luarly+ exclusive 2-costume swipe carousel beside START */}
+        <View className="absolute" style={{ right: 0, top: 2, zIndex: 4 }}>
+          <PlusCostumeBubble
+            size={previewSize}
+            isPlus={isPlus}
+            equippedCostume={equippedCostume}
+            previewTime={previewTime}
+            reduceMotion={reduceMotion}
+            onSelectCostume={onSelectPlusCostume}
+          />
         </View>
 
         {UNLOCK_ROUTE.milestones.map((m, i) => (
@@ -387,11 +412,11 @@ function UnlockPathImpl({
                       : { backgroundColor: "#ffffff", borderWidth: 1, borderColor: ACH.border }
                   }
                 >
-                  <Ionicons
-                    name={state === "done" ? "checkmark" : "lock-closed"}
-                    size={state === "done" ? 11 : 9}
-                    color={state === "done" ? "#ffffff" : ACH.textSecondary}
-                  />
+                  {state === "done" ? (
+                    <RoundedCheckmark size={10.5} color="#ffffff" />
+                  ) : (
+                    <Ionicons name="lock-closed" size={9} color={ACH.textSecondary} />
+                  )}
                 </View>
               </View>
             </Fragment>

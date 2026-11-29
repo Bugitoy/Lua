@@ -34,7 +34,8 @@ export type ItemId =
   | "crown";
 export type Slot = "feet" | "legs" | "head" | "face" | "neck" | "top" | "back";
 export type PaletteSkinId = "classic" | "mint" | "strawberry" | "midnight" | "gold";
-export type CostumeId =
+/** Costumes sold as one-time non-consumable IAPs in the Costume Shop. */
+export type ShopCostumeId =
   | "soldier"
   | "samurai"
   | "office"
@@ -51,6 +52,15 @@ export type CostumeId =
   | "robot"
   | "viking"
   | "hero";
+/** Exclusive full costumes included with an active Luarly+ subscription (not sold in the shop). */
+export type PlusCostumeId = "phoenix" | "dragon";
+export type CostumeId = ShopCostumeId | PlusCostumeId;
+
+export const PLUS_COSTUMES: readonly PlusCostumeId[] = ["phoenix", "dragon"] as const;
+
+export function isPlusCostumeId(value: unknown): value is PlusCostumeId {
+  return value === "phoenix" || value === "dragon";
+}
 
 export type Reward =
   | { kind: "item"; id: ItemId; slot: Slot; xp: number }
@@ -107,7 +117,7 @@ export const PALETTE_SKINS: { id: PaletteSkinId; unlockXp: number }[] = [
  * Store-localized `priceString` values from Google Play / App Store always take
  * precedence at runtime; `fallbackPrice` is only used before store metadata loads.
  */
-export const COSTUMES: { id: CostumeId; productId: `costume_${CostumeId}`; fallbackPrice: string }[] = [
+export const COSTUMES: { id: ShopCostumeId; productId: `costume_${ShopCostumeId}`; fallbackPrice: string }[] = [
   { id: "soldier", productId: "costume_soldier", fallbackPrice: "$5.99" },
   { id: "samurai", productId: "costume_samurai", fallbackPrice: "$6.99" },
   { id: "office", productId: "costume_office", fallbackPrice: "$4.99" },
@@ -125,6 +135,20 @@ export const COSTUMES: { id: CostumeId; productId: `costume_${CostumeId}`; fallb
   { id: "viking", productId: "costume_viking", fallbackPrice: "$5.99" },
   { id: "hero", productId: "costume_hero", fallbackPrice: "$6.99" },
 ];
+
+const SHOP_COSTUME_ID_SET = new Set<string>(COSTUMES.map((c) => c.id));
+export const ALL_COSTUME_IDS: readonly CostumeId[] = [
+  ...COSTUMES.map((c) => c.id),
+  ...PLUS_COSTUMES,
+];
+
+export function isShopCostumeId(value: unknown): value is ShopCostumeId {
+  return typeof value === "string" && SHOP_COSTUME_ID_SET.has(value);
+}
+
+export function isCostumeId(value: unknown): value is CostumeId {
+  return isShopCostumeId(value) || isPlusCostumeId(value);
+}
 
 type Cell = [row: number, col: number];
 
@@ -175,8 +199,8 @@ export const SKIN_ICON_CELLS: Record<PaletteSkinId, { unlocked: Cell; locked: Ce
   gold: { unlocked: [2, 0], locked: [1, 3] },
 };
 
-/** A still front view of each costume, on the shared baseline, for shop and wardrobe tiles. */
+/** A still front view of each shop costume, on the shared baseline, for shop and wardrobe tiles. */
 export const COSTUME_STILLS = require("../assets/images/lua_sheets_v4/sheets_1024/skins_costumes.png");
 export const COSTUME_CELLS = Object.fromEntries(
   COSTUMES.map((c, i) => [c.id, [Math.floor(i / 4), i % 4]]),
-) as Record<CostumeId, Cell>;
+) as Record<ShopCostumeId, Cell>;

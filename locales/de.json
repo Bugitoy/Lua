@@ -745,7 +745,8 @@
     "toast": {
       "unlocked": "{{item}} freigeschaltet!",
       "earnToUnlock": "Verdiene {{xp}} XP zum Freischalten",
-      "skinOn": "{{name}}-Skin an!"
+      "skinOn": "{{name}}-Skin an!",
+      "costumeOn": "{{name}}-Kostüm an!"
     },
     "wardrobe": {
       "title": "Kleiderschrank",
@@ -765,7 +766,9 @@
       "start": "START",
       "earn": "Verdiene {{xp}} XP",
       "preview": "Vorschau",
-      "unlocked": "Freigeschaltet"
+      "unlocked": "Freigeschaltet",
+      "plusBadge": "Luarly+",
+      "wearing": "Getragen"
     },
     "shop": {
       "button": "SHOP",
@@ -825,7 +828,9 @@
       "cowboy": "Cowboy",
       "robot": "Roboter",
       "viking": "Wikinger",
-      "hero": "Superheld"
+      "hero": "Superheld",
+      "dragon": "Drache",
+      "phoenix": "Phönix"
     },
     "a11y": {
       "avatar": "Lua",
@@ -845,7 +850,9 @@
       "shopHint": "Kostüm-Skins für Lua",
       "closeShop": "Shop schließen",
       "milestoneUnlocked": "{{item}}, freigeschaltet bei {{xp}} XP",
-      "milestoneLocked": "{{item}}, gesperrt, wird bei {{xp}} XP freigeschaltet"
+      "milestoneLocked": "{{item}}, gesperrt, wird bei {{xp}} XP freigeschaltet",
+      "plusCostumeFree": "{{name}}-Kostüm, exklusiv für Luarly+, tippen zum Upgraden oder wischen zur Vorschau",
+      "plusCostumeSubscribed": "{{name}}-Kostüm, exklusiv für Luarly+, tippen zum Tragen oder wischen zum Wechseln"
     }
   },
   "health": {

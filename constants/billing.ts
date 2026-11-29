@@ -1,4 +1,4 @@
-import type { CostumeId } from "@/constants/luaSprites";
+import type { ShopCostumeId } from "@/constants/luaSprites";
 
 /**
  * Canonical Google Play, Apple App Store, and RevenueCat identifiers for Luarly.
@@ -61,9 +61,9 @@ export const LUARLY_PLUS_FALLBACK_PRICING = {
   trialDays: 7,
 } as const;
 
-export type CostumeProductId = `costume_${CostumeId}`;
+export type CostumeProductId = `costume_${ShopCostumeId}`;
 
-export const COSTUME_PRODUCT_IDS: Record<CostumeId, CostumeProductId> = {
+export const COSTUME_PRODUCT_IDS: Record<ShopCostumeId, CostumeProductId> = {
   soldier: "costume_soldier",
   samurai: "costume_samurai",
   office: "costume_office",
@@ -84,14 +84,14 @@ export const COSTUME_PRODUCT_IDS: Record<CostumeId, CostumeProductId> = {
 
 export const ALL_COSTUME_PRODUCT_IDS: CostumeProductId[] = Object.values(COSTUME_PRODUCT_IDS);
 
-const PRODUCT_TO_COSTUME: Record<string, CostumeId> = Object.fromEntries(
-  (Object.entries(COSTUME_PRODUCT_IDS) as [CostumeId, CostumeProductId][]).map(
+const PRODUCT_TO_COSTUME: Record<string, ShopCostumeId> = Object.fromEntries(
+  (Object.entries(COSTUME_PRODUCT_IDS) as [ShopCostumeId, CostumeProductId][]).map(
     ([costumeId, productId]) => [productId, costumeId],
   ),
 );
 
-/** Resolves a Google Play / App Store / RevenueCat product ID back to a local CostumeId. */
-export function costumeIdFromProductId(productId: string): CostumeId | null {
+/** Resolves a Google Play / App Store / RevenueCat product ID back to a local ShopCostumeId. */
+export function costumeIdFromProductId(productId: string): ShopCostumeId | null {
   if (!productId) return null;
   const direct = PRODUCT_TO_COSTUME[productId];
   if (direct) return direct;

@@ -27,7 +27,7 @@ import {
   type LuarlyPlusOfferMode,
   type LuarlyPlusPlanId,
 } from "@/constants/billing";
-import type { CostumeId } from "@/constants/luaSprites";
+import type { ShopCostumeId } from "@/constants/luaSprites";
 import { getAccount, subscribeAccount } from "@/lib/account";
 import { grantPurchasedCostume, syncOwnedCostumesFromBilling } from "@/lib/achievementsStore";
 import { supabase } from "@/lib/supabase";
@@ -68,11 +68,11 @@ export type BillingErrorCode =
   | "unknown";
 
 export type BillingActionResult =
-  | { ok: true; isPlus: boolean; ownedCostumes: CostumeId[] }
+  | { ok: true; isPlus: boolean; ownedCostumes: ShopCostumeId[] }
   | { ok: false; error: BillingErrorCode; cancelled?: boolean };
 
 export type RestorePurchasesResult =
-  | { ok: true; isPlus: boolean; ownedCostumes: CostumeId[]; foundAny: boolean }
+  | { ok: true; isPlus: boolean; ownedCostumes: ShopCostumeId[]; foundAny: boolean }
   | { ok: false; error: BillingErrorCode };
 
 export type PromoCodeResult =
@@ -120,10 +120,10 @@ export type BillingState = {
   everSubscribed: boolean;
   /** True when the user qualifies for the 50% off ($2.50) win-back offer. */
   winbackEligible: boolean;
-  /** Store-verified owned costume IDs. */
-  ownedCostumes: CostumeId[];
+  /** Store-verified owned shop costume IDs. */
+  ownedCostumes: ShopCostumeId[];
   /** Store-localized product info for each Costume Shop item. */
-  costumeProducts: Partial<Record<CostumeId, PurchasesStoreProduct>>;
+  costumeProducts: Partial<Record<ShopCostumeId, PurchasesStoreProduct>>;
   /** Cached offerings from RevenueCat. */
   offerings: PurchasesOfferings | null;
   /** Active server-validated promo code in this session, if any. */
@@ -141,7 +141,7 @@ type CachedSnapshot = {
   willRenew: boolean;
   expiresAtIso: string | null;
   everSubscribed: boolean;
-  ownedCostumes: CostumeId[];
+  ownedCostumes: ShopCostumeId[];
 };
 
 type FunnelMeta = {
@@ -239,8 +239,8 @@ function inferPlanFromProductId(productId: string | null | undefined): LuarlyPlu
   return null;
 }
 
-function extractOwnedCostumesFromCustomerInfo(info: CustomerInfo): CostumeId[] {
-  const found = new Set<CostumeId>();
+function extractOwnedCostumesFromCustomerInfo(info: CustomerInfo): ShopCostumeId[] {
+  const found = new Set<ShopCostumeId>();
   const candidates = [
     ...info.allPurchasedProductIdentifiers,
     ...info.nonSubscriptionTransactions.map((tx) => tx.productIdentifier),
@@ -293,9 +293,9 @@ async function hydrateLocalCaches(): Promise<void> {
       const notExpired = !expiresAtIso || Date.parse(expiresAtIso) > Date.now();
       const cachedPlus = snap.isPlus === true && notExpired;
       const cachedCostumes = Array.isArray(snap.ownedCostumes)
-        ? (snap.ownedCostumes.filter((id): id is CostumeId =>
+        ? (snap.ownedCostumes.filter((id): id is ShopCostumeId =>
             Object.prototype.hasOwnProperty.call(COSTUME_PRODUCT_IDS, id),
-          ) as CostumeId[])
+          ) as ShopCostumeId[])
         : [];
       if (cachedCostumes.length > 0) {
         syncOwnedCostumesFromBilling(cachedCostumes);
@@ -388,9 +388,9 @@ async function syncServerEntitlementsReadOnly(userId: string): Promise<void> {
     if (error || !data) return;
 
     const serverCostumes = Array.isArray(data.owned_costumes)
-      ? (data.owned_costumes.filter((id: unknown): id is CostumeId =>
+      ? (data.owned_costumes.filter((id: unknown): id is ShopCostumeId =>
           typeof id === "string" && Object.prototype.hasOwnProperty.call(COSTUME_PRODUCT_IDS, id),
-        ) as CostumeId[])
+        ) as ShopCostumeId[])
       : [];
     if (serverCostumes.length > 0) {
       syncOwnedCostumesFromBilling(serverCostumes);
@@ -479,7 +479,7 @@ export async function refreshBillingCatalog(): Promise<void> {
     }
 
     if (productsResult.status === "fulfilled") {
-      const map: Partial<Record<CostumeId, PurchasesStoreProduct>> = { ...state.costumeProducts };
+      const map: Partial<Record<ShopCostumeId, PurchasesStoreProduct>> = { ...state.costumeProducts };
       for (const product of productsResult.value) {
         const costumeId = costumeIdFromProductId(product.identifier);
         if (costumeId) map[costumeId] = product;
@@ -832,7 +832,7 @@ export async function purchaseLuarlyPlus(
 }
 
 /** Launches Google Play / App Store one-time non-consumable checkout for a Costume Shop skin. */
-export async function purchaseCostume(costumeId: CostumeId): Promise<BillingActionResult> {
+export async function purchaseCostume(costumeId: ShopCostumeId): Promise<BillingActionResult> {
   if (!sdkConfigured) {
     return {
       ok: false,

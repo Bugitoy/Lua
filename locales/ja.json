@@ -743,7 +743,8 @@
     "toast": {
       "unlocked": "{{item}}をアンロック！",
       "earnToUnlock": "{{xp}} XP でアンロック",
-      "skinOn": "{{name}}スキンを装備！"
+      "skinOn": "{{name}}スキンを装備！",
+      "costumeOn": "{{name}}のコスチュームを着用！"
     },
     "wardrobe": {
       "title": "クローゼット",
@@ -763,7 +764,9 @@
       "start": "スタート",
       "earn": "{{xp}} XP で獲得",
       "preview": "プレビュー",
-      "unlocked": "アンロック済み"
+      "unlocked": "アンロック済み",
+      "plusBadge": "Luarly+",
+      "wearing": "着用中"
     },
     "shop": {
       "button": "ショップ",
@@ -823,7 +826,9 @@
       "cowboy": "カウボーイ",
       "robot": "ロボット",
       "viking": "バイキング",
-      "hero": "スーパーヒーロー"
+      "hero": "スーパーヒーロー",
+      "dragon": "ドラゴン",
+      "phoenix": "フェニックス"
     },
     "a11y": {
       "avatar": "Lua",
@@ -843,7 +848,9 @@
       "shopHint": "Lua のコスチュームスキン",
       "closeShop": "ショップを閉じる",
       "milestoneUnlocked": "{{item}}、{{xp}} XP でアンロック済み",
-      "milestoneLocked": "{{item}}、ロック中、{{xp}} XP でアンロック"
+      "milestoneLocked": "{{item}}、ロック中、{{xp}} XP でアンロック",
+      "plusCostumeFree": "{{name}}コスチューム（Luarly+限定）、タップしてアップグレード、スワイプで切替",
+      "plusCostumeSubscribed": "{{name}}コスチューム（Luarly+限定）、タップして着用、スワイプで切替"
     }
   },
   "health": {

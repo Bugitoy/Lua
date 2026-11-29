@@ -34,27 +34,31 @@ import { Wardrobe } from "@/components/achievements/Wardrobe";
 import { XpBar } from "@/components/achievements/XpBar";
 import { Pixelify } from "@/constants/fonts";
 import {
+  isPlusCostumeId,
   ITEMS,
   PALETTE_SKINS,
   REWARDS,
   rewardI18nKey,
-  type CostumeId,
   type ItemId,
   type PaletteSkinId,
+  type PlusCostumeId,
+  type ShopCostumeId,
 } from "@/constants/luaSprites";
 import { useIsOnScreen } from "@/hooks/useIsOnScreen";
 import {
+  applySkin,
   getSeenXp,
   markShopOpened,
   setSeenXp,
   takeOffCostume,
   takeOffItem,
   useAchievements,
-  applySkin,
   wearCostume,
   wearItems,
+  wearPlusCostume,
   type Equipped,
 } from "@/lib/achievementsStore";
+import { useIsPlus } from "@/lib/billing";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { useStatsXp, useXpLoaded } from "@/lib/xp";
 
@@ -100,8 +104,10 @@ export default function AchievementsScreen() {
   const onScreen = useIsOnScreen();
   const active = isFocused && onScreen;
 
-  const { equipped, hydrated, devXpBonus, skin, costume, ownedCostumes, shopOpened } =
+  const { equipped, hydrated, devXpBonus, skin, costume: rawCostume, ownedCostumes, shopOpened } =
     useAchievements();
+  const isPlus = useIsPlus();
+  const costume = rawCostume && isPlusCostumeId(rawCostume) && !isPlus ? null : rawCostume;
   const sheets = useAchievementSheets();
   const statsXp = useStatsXp();
   const xpLoaded = useXpLoaded();
@@ -245,11 +251,33 @@ export default function AchievementsScreen() {
     avatar.current?.celebrateLook();
   }, [unlockedXp, costume, skin, locale, t]);
 
-  const onPressCostume = useCallback((id: CostumeId) => {
+  const onPressCostume = useCallback((id: ShopCostumeId) => {
     if (costume === id) return;
     wearCostume(id);
     avatar.current?.celebrateLook();
   }, [costume]);
+
+  const onSelectPlusCostume = useCallback(
+    (id: PlusCostumeId) => {
+      if (!isPlus) {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        router.push("/luarly-plus");
+        return;
+      }
+      if (costume === id) {
+        void Haptics.selectionAsync();
+        takeOffCostume();
+        return;
+      }
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      wearPlusCostume(id);
+      avatar.current?.celebrateLook(
+        { type: "costume", id },
+        t("achievements.toast.costumeOn", { name: t(`achievements.costumes.${id}`) }),
+      );
+    },
+    [costume, isPlus, t],
+  );
 
   const openShop = useCallback(() => {
     markShopOpened();
@@ -265,12 +293,12 @@ export default function AchievementsScreen() {
     setShopOpen(false);
   }, []);
 
-  const onPurchasedCostume = useCallback((_id: CostumeId) => {
+  const onPurchasedCostume = useCallback((_id: ShopCostumeId) => {
     setShopOpen(false);
     avatar.current?.celebrateLook();
   }, []);
 
-  const onUseCostume = useCallback((id: CostumeId) => {
+  const onUseCostume = useCallback((id: ShopCostumeId) => {
     wearCostume(id);
     setShopOpen(false);
     avatar.current?.celebrateLook();
@@ -420,6 +448,9 @@ export default function AchievementsScreen() {
               width={columnWidth}
               sheets={sheets}
               skin={skin}
+              isPlus={isPlus}
+              equippedCostume={costume}
+              onSelectPlusCostume={onSelectPlusCostume}
               unlockedCount={unlockedCount}
               xp={xpCounter}
               xpFlashWhite={xpFlashWhite}

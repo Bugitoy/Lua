@@ -2,10 +2,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef } from "react";
 import { AppState } from "react-native";
 
+import { isPlusCostumeId } from "@/constants/luaSprites";
 import { useAccount } from "@/lib/account";
+import { clearPlusCostumeIfEquipped, useAchievements } from "@/lib/achievementsStore";
 import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook } from "@/lib/avatarLook";
-import { startBilling } from "@/lib/billing";
+import { startBilling, useBilling } from "@/lib/billing";
 import { claimIncomingCheers } from "@/lib/cheers";
 import { claimIncomingCoopBonuses, refreshCoop } from "@/lib/coop";
 import { getDayHistory, startDayHistory, type DayRecord } from "@/lib/dayHistory";
@@ -111,6 +113,8 @@ const CHEER_CHECK_COOLDOWN_MS = 15_000;
 
 export function AccountSync() {
   const { status, userId } = useAccount();
+  const billing = useBilling();
+  const achievements = useAchievements();
   const xpLoaded = useXpLoaded();
   const scheduleLoaded = useScheduleLoaded();
   const xp = useStatsXp();
@@ -129,6 +133,20 @@ export function AccountSync() {
     startPushNotifications();
     startBilling();
   }, []);
+
+  // Automatically remove any Luarly+ exclusive costume once billing confirms
+  // the subscription is no longer active.
+  useEffect(() => {
+    const billingResolved =
+      billing.status === "ready" ||
+      billing.status === "unconfigured" ||
+      billing.status === "unavailable" ||
+      billing.devPreviewPlus !== null;
+    if (!billingResolved) return;
+    if (achievements.hydrated && !billing.isPlus && isPlusCostumeId(achievements.costume)) {
+      clearPlusCostumeIfEquipped();
+    }
+  }, [billing.status, billing.isPlus, billing.devPreviewPlus, achievements.hydrated, achievements.costume]);
 
   useEffect(() => {
     setMonitoringUser(status === "signedIn" ? userId : null);

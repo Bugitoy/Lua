@@ -745,7 +745,8 @@
     "toast": {
       "unlocked": "{{item}} desbloqueado!",
       "earnToUnlock": "Ganhe {{xp}} XP para desbloquear",
-      "skinOn": "Skin {{name}} ativada!"
+      "skinOn": "Skin {{name}} ativada!",
+      "costumeOn": "Fantasia {{name}} equipada!"
     },
     "wardrobe": {
       "title": "Guarda-roupa",
@@ -765,7 +766,9 @@
       "start": "INÍCIO",
       "earn": "Ganhe {{xp}} XP",
       "preview": "Prévia",
-      "unlocked": "Desbloqueado"
+      "unlocked": "Desbloqueado",
+      "plusBadge": "Luarly+",
+      "wearing": "Usando"
     },
     "shop": {
       "button": "LOJA",
@@ -825,7 +828,9 @@
       "cowboy": "Cowboy",
       "robot": "Robô",
       "viking": "Viking",
-      "hero": "Super-herói"
+      "hero": "Super-herói",
+      "dragon": "Dragão",
+      "phoenix": "Fênix"
     },
     "a11y": {
       "avatar": "Lua",
@@ -845,7 +850,9 @@
       "shopHint": "Trajes para a Lua",
       "closeShop": "Fechar loja",
       "milestoneUnlocked": "{{item}}, desbloqueado com {{xp}} XP",
-      "milestoneLocked": "{{item}}, bloqueado, desbloqueia com {{xp}} XP"
+      "milestoneLocked": "{{item}}, bloqueado, desbloqueia com {{xp}} XP",
+      "plusCostumeFree": "Fantasia {{name}}, exclusiva Luarly+, toque para assinar ou deslize para ver",
+      "plusCostumeSubscribed": "Fantasia {{name}}, exclusiva Luarly+, toque para usar ou deslize para trocar"
     }
   },
   "health": {

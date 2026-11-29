@@ -745,7 +745,8 @@
     "toast": {
       "unlocked": "{{item}} अनलॉक हुआ!",
       "earnToUnlock": "अनलॉक करने के लिए {{xp}} XP कमाएँ",
-      "skinOn": "{{name}} स्किन लग गई!"
+      "skinOn": "{{name}} स्किन लग गई!",
+      "costumeOn": "{{name}} पोशाक पहनी!"
     },
     "wardrobe": {
       "title": "अलमारी",
@@ -765,7 +766,9 @@
       "start": "शुरू",
       "earn": "{{xp}} XP कमाएँ",
       "preview": "झलक",
-      "unlocked": "अनलॉक"
+      "unlocked": "अनलॉक",
+      "plusBadge": "Luarly+",
+      "wearing": "पहना हुआ"
     },
     "shop": {
       "button": "दुकान",
@@ -825,7 +828,9 @@
       "cowboy": "काउबॉय",
       "robot": "रोबोट",
       "viking": "वाइकिंग",
-      "hero": "सुपरहीरो"
+      "hero": "सुपरहीरो",
+      "dragon": "ड्रैगन",
+      "phoenix": "फ़ीनिक्स"
     },
     "a11y": {
       "avatar": "Lua",
@@ -845,7 +850,9 @@
       "shopHint": "Lua की पोशाक स्किन",
       "closeShop": "दुकान बंद करें",
       "milestoneUnlocked": "{{item}}, {{xp}} XP पर अनलॉक हुआ",
-      "milestoneLocked": "{{item}}, लॉक, {{xp}} XP पर अनलॉक होगा"
+      "milestoneLocked": "{{item}}, लॉक, {{xp}} XP पर अनलॉक होगा",
+      "plusCostumeFree": "{{name}} पोशाक, Luarly+ विशेष, अपग्रेड करने के लिए टैप करें या स्वाइप करें",
+      "plusCostumeSubscribed": "{{name}} पोशाक, Luarly+ विशेष, पहनने के लिए टैप करें या बदलने के लिए स्वाइप करें"
     }
   },
   "health": {

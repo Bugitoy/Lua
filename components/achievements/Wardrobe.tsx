@@ -19,6 +19,7 @@ import {
   type CostumeId,
   type ItemId,
   type PaletteSkinId,
+  type ShopCostumeId,
 } from "@/constants/luaSprites";
 import type { Equipped } from "@/lib/achievementsStore";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
@@ -40,10 +41,10 @@ type WardrobeProps = {
   equipped: Equipped;
   skin: PaletteSkinId;
   costume: CostumeId | null;
-  ownedCostumes: CostumeId[];
+  ownedCostumes: ShopCostumeId[];
   onPressItem: (id: ItemId) => void;
   onPressSkin: (id: PaletteSkinId) => void;
-  onPressCostume: (id: CostumeId) => void;
+  onPressCostume: (id: ShopCostumeId) => void;
 };
 
 function WardrobeImpl({

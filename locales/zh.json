@@ -743,7 +743,8 @@
     "toast": {
       "unlocked": "已解锁{{item}}！",
       "earnToUnlock": "获得 {{xp}} XP 即可解锁",
-      "skinOn": "已换上{{name}}皮肤！"
+      "skinOn": "已换上{{name}}皮肤！",
+      "costumeOn": "已换上{{name}}套装！"
     },
     "wardrobe": {
       "title": "衣橱",
@@ -763,7 +764,9 @@
       "start": "起点",
       "earn": "获得 {{xp}} XP",
       "preview": "预览",
-      "unlocked": "已解锁"
+      "unlocked": "已解锁",
+      "plusBadge": "Luarly+",
+      "wearing": "穿戴中"
     },
     "shop": {
       "button": "商店",
@@ -823,7 +826,9 @@
       "cowboy": "牛仔",
       "robot": "机器人",
       "viking": "维京人",
-      "hero": "超级英雄"
+      "hero": "超级英雄",
+      "dragon": "神龙",
+      "phoenix": "凤凰"
     },
     "a11y": {
       "avatar": "Lua",
@@ -843,7 +848,9 @@
       "shopHint": "Lua 的套装皮肤",
       "closeShop": "关闭商店",
       "milestoneUnlocked": "{{item}}，已在 {{xp}} XP 时解锁",
-      "milestoneLocked": "{{item}}，未解锁，{{xp}} XP 时解锁"
+      "milestoneLocked": "{{item}}，未解锁，{{xp}} XP 时解锁",
+      "plusCostumeFree": "{{name}}套装，Luarly+ 专属，点按升级或滑动预览",
+      "plusCostumeSubscribed": "{{name}}套装，Luarly+ 专属，点按穿戴或滑动切换"
     }
   },
   "health": {

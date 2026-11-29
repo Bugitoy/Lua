@@ -25,11 +25,13 @@ import {
   stepStage,
   type StageSim,
 } from "@/components/achievements/stageArt";
+import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { ACH } from "@/components/achievements/theme";
 import { Pixelify } from "@/constants/fonts";
 import {
   COSTUME_CELLS,
   ICON_CELLS,
+  isShopCostumeId,
   SKIN_ICON_CELLS,
   type CostumeId,
   type ItemId,
@@ -302,7 +304,16 @@ function ToastGlyph({ sheets, icon }: { sheets: AchievementSheets; icon: ToastIc
       />
     );
   }
-  return <SpriteStill image={sheets.costumeStills} cell={COSTUME_CELLS[icon.id]} size={28} />;
+  if (isShopCostumeId(icon.id)) {
+    return <SpriteStill image={sheets.costumeStills} cell={COSTUME_CELLS[icon.id]} size={28} />;
+  }
+  return (
+    <SpriteAvatar
+      look={{ skin: "classic", costume: icon.id, equipped: {} }}
+      size={24}
+      backdrop="transparent"
+    />
+  );
 }
 
 /** Skips re-rendering the avatar when the screen re-renders for unrelated state. */

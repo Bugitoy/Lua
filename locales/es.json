@@ -745,7 +745,8 @@
     "toast": {
       "unlocked": "¡Desbloqueaste {{item}}!",
       "earnToUnlock": "Gana {{xp}} XP para desbloquear",
-      "skinOn": "¡Skin {{name}} puesta!"
+      "skinOn": "¡Skin {{name}} puesta!",
+      "costumeOn": "¡Disfraz de {{name}} puesto!"
     },
     "wardrobe": {
       "title": "Armario",
@@ -765,7 +766,9 @@
       "start": "INICIO",
       "earn": "Gana {{xp}} XP",
       "preview": "Vista previa",
-      "unlocked": "Desbloqueado"
+      "unlocked": "Desbloqueado",
+      "plusBadge": "Luarly+",
+      "wearing": "Puesto"
     },
     "shop": {
       "button": "TIENDA",
@@ -825,7 +828,9 @@
       "cowboy": "Vaquero",
       "robot": "Robot",
       "viking": "Vikingo",
-      "hero": "Superhéroe"
+      "hero": "Superhéroe",
+      "dragon": "Dragón",
+      "phoenix": "Fénix"
     },
     "a11y": {
       "avatar": "Lua",
@@ -845,7 +850,9 @@
       "shopHint": "Trajes para Lua",
       "closeShop": "Cerrar tienda",
       "milestoneUnlocked": "{{item}}, desbloqueado con {{xp}} XP",
-      "milestoneLocked": "{{item}}, bloqueado, se desbloquea con {{xp}} XP"
+      "milestoneLocked": "{{item}}, bloqueado, se desbloquea con {{xp}} XP",
+      "plusCostumeFree": "Disfraz de {{name}}, exclusivo de Luarly+, toca para mejorar o desliza para ver",
+      "plusCostumeSubscribed": "Disfraz de {{name}}, exclusivo de Luarly+, toca para usar o desliza para cambiar"
     }
   },
   "health": {

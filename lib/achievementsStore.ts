@@ -3,12 +3,16 @@ import { useSyncExternalStore } from "react";
 
 import {
   COSTUMES,
+  isPlusCostumeId,
+  isShopCostumeId,
   ITEMS,
   PALETTE_SKINS,
   type CostumeId,
   type Item,
   type ItemId,
   type PaletteSkinId,
+  type PlusCostumeId,
+  type ShopCostumeId,
   type Slot,
 } from "@/constants/luaSprites";
 
@@ -21,7 +25,7 @@ type Look = {
   /** Colour skin in use, or the last one used while a costume is on. */
   skin: PaletteSkinId;
   costume: CostumeId | null;
-  ownedCostumes: CostumeId[];
+  ownedCostumes: ShopCostumeId[];
   /** Hides the shop button's NEW tag once the shop has been opened. */
   shopOpened: boolean;
   /** Highest XP the achievements screen has shown; rewards past it go on without the unlock show. */
@@ -80,19 +84,18 @@ function sanitizeEquipped(raw: unknown): Equipped {
   return out;
 }
 
-function isCostumeId(value: unknown): value is CostumeId {
-  return COSTUMES.some((c) => c.id === value);
-}
-
 function sanitizeLook(raw: unknown): Look {
   if (!raw || typeof raw !== "object") return EMPTY_LOOK;
   const record = raw as Record<string, unknown>;
   const ownedCostumes = Array.isArray(record.ownedCostumes)
     ? COSTUMES.map((c) => c.id).filter((id) => (record.ownedCostumes as unknown[]).includes(id))
     : [];
-  const costume = isCostumeId(record.costume) && ownedCostumes.includes(record.costume)
+  // Keep a saved Luarly+ costume across cold-start until billing confirms entitlement.
+  const costume: CostumeId | null = isPlusCostumeId(record.costume)
     ? record.costume
-    : null;
+    : isShopCostumeId(record.costume) && ownedCostumes.includes(record.costume)
+      ? record.costume
+      : null;
   return {
     skin: PALETTE_SKINS.find((s) => s.id === record.skin)?.id ?? "classic",
     costume,
@@ -167,9 +170,14 @@ export function applySkin(skin: PaletteSkinId) {
   commit({ skin, costume: null });
 }
 
-/** Puts on a costume the player owns. The clothes stay equipped underneath. */
-export function wearCostume(id: CostumeId) {
+/** Puts on a shop costume the player owns. The clothes stay equipped underneath. */
+export function wearCostume(id: ShopCostumeId) {
   if (!state.ownedCostumes.includes(id)) return;
+  commit({ costume: id });
+}
+
+/** Puts on one of the 2 exclusive Luarly+ costumes (caller verifies active subscription). */
+export function wearPlusCostume(id: PlusCostumeId) {
   commit({ costume: id });
 }
 
@@ -177,7 +185,15 @@ export function takeOffCostume() {
   if (state.costume) commit({ costume: null });
 }
 
-export function addOwnedCostume(id: CostumeId) {
+/**
+ * Automatically removes any equipped Luarly+ exclusive costume when a
+ * subscription expires, reverting Lua cleanly to her owned skin & wardrobe.
+ */
+export function clearPlusCostumeIfEquipped() {
+  if (isPlusCostumeId(state.costume)) commit({ costume: null });
+}
+
+export function addOwnedCostume(id: ShopCostumeId) {
   if (state.ownedCostumes.includes(id)) return;
   const owned = new Set([...state.ownedCostumes, id]);
   commit({ ownedCostumes: COSTUMES.map((c) => c.id).filter((c) => owned.has(c)) });
@@ -189,7 +205,7 @@ export function addOwnedCostume(id: CostumeId) {
  * Awaits local hydration first so saved clothes/skins are never clobbered on cold start.
  * Works on both Free and Lua+ accounts.
  */
-export function syncOwnedCostumesFromBilling(ids: readonly CostumeId[]) {
+export function syncOwnedCostumesFromBilling(ids: readonly ShopCostumeId[]) {
   if (ids.length === 0) return;
   void loadState().then(() => {
     const current = new Set(state.ownedCostumes);
@@ -208,7 +224,7 @@ export function syncOwnedCostumesFromBilling(ids: readonly CostumeId[]) {
 /**
  * Marks a costume owned and immediately equips it after a verified store purchase completes.
  */
-export function grantPurchasedCostume(id: CostumeId) {
+export function grantPurchasedCostume(id: ShopCostumeId) {
   void loadState().then(() => {
     const owned = new Set([...state.ownedCostumes, id]);
     commit({

@@ -743,7 +743,8 @@
     "toast": {
       "unlocked": "{{item}} 잠금 해제!",
       "earnToUnlock": "{{xp}} XP를 모으면 잠금 해제",
-      "skinOn": "{{name}} 스킨 착용!"
+      "skinOn": "{{name}} 스킨 착용!",
+      "costumeOn": "{{name}} 코스튬 착용!"
     },
     "wardrobe": {
       "title": "옷장",
@@ -763,7 +764,9 @@
       "start": "시작",
       "earn": "{{xp}} XP 획득",
       "preview": "미리보기",
-      "unlocked": "잠금 해제됨"
+      "unlocked": "잠금 해제됨",
+      "plusBadge": "Luarly+",
+      "wearing": "착용 중"
     },
     "shop": {
       "button": "상점",
@@ -823,7 +826,9 @@
       "cowboy": "카우보이",
       "robot": "로봇",
       "viking": "바이킹",
-      "hero": "슈퍼히어로"
+      "hero": "슈퍼히어로",
+      "dragon": "드래곤",
+      "phoenix": "피닉스"
     },
     "a11y": {
       "avatar": "Lua",
@@ -843,7 +848,9 @@
       "shopHint": "Lua의 코스튬 스킨",
       "closeShop": "상점 닫기",
       "milestoneUnlocked": "{{item}}, {{xp}} XP에 잠금 해제됨",
-      "milestoneLocked": "{{item}}, 잠김, {{xp}} XP에 잠금 해제"
+      "milestoneLocked": "{{item}}, 잠김, {{xp}} XP에 잠금 해제",
+      "plusCostumeFree": "{{name}} 코스튬, Luarly+ 전용, 탭하여 업그레이드하거나 스와이프하여 미리보기",
+      "plusCostumeSubscribed": "{{name}} 코스튬, Luarly+ 전용, 탭하여 착용하거나 스와이프하여 전환"
     }
   },
   "health": {

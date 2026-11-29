@@ -745,7 +745,8 @@
     "toast": {
       "unlocked": "{{item}} sbloccato!",
       "earnToUnlock": "Guadagna {{xp}} XP per sbloccare",
-      "skinOn": "Skin {{name}} attiva!"
+      "skinOn": "Skin {{name}} attiva!",
+      "costumeOn": "Costume {{name}} indossato!"
     },
     "wardrobe": {
       "title": "Guardaroba",
@@ -765,7 +766,9 @@
       "start": "VIA",
       "earn": "Guadagna {{xp}} XP",
       "preview": "Anteprima",
-      "unlocked": "Sbloccato"
+      "unlocked": "Sbloccato",
+      "plusBadge": "Luarly+",
+      "wearing": "Indossato"
     },
     "shop": {
       "button": "NEGOZIO",
@@ -825,7 +828,9 @@
       "cowboy": "Cowboy",
       "robot": "Robot",
       "viking": "Vichingo",
-      "hero": "Supereroe"
+      "hero": "Supereroe",
+      "dragon": "Drago",
+      "phoenix": "Fenice"
     },
     "a11y": {
       "avatar": "Lua",
@@ -845,7 +850,9 @@
       "shopHint": "Costumi per Lua",
       "closeShop": "Chiudi il negozio",
       "milestoneUnlocked": "{{item}}, sbloccato a {{xp}} XP",
-      "milestoneLocked": "{{item}}, bloccato, si sblocca a {{xp}} XP"
+      "milestoneLocked": "{{item}}, bloccato, si sblocca a {{xp}} XP",
+      "plusCostumeFree": "Costume {{name}}, esclusivo Luarly+, tocca per passare a Luarly+ o scorri per vedere",
+      "plusCostumeSubscribed": "Costume {{name}}, esclusivo Luarly+, tocca per indossare o scorri per cambiare"
     }
   },
   "health": {

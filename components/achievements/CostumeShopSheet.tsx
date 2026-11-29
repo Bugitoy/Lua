@@ -28,7 +28,7 @@ import { SpriteStill } from "@/components/achievements/SpriteCell";
 import { ACH, CARD_STYLE } from "@/components/achievements/theme";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
-import { COSTUME_CELLS, COSTUMES, type CostumeId } from "@/constants/luaSprites";
+import { COSTUME_CELLS, COSTUMES, type CostumeId, type ShopCostumeId } from "@/constants/luaSprites";
 import { showAppNotice } from "@/lib/appAlert";
 import {
   purchaseCostume,
@@ -50,12 +50,12 @@ const EXIT_MS = 300;
 type CostumeShopSheetProps = {
   visible: boolean;
   costumeStills: SkImage | null;
-  ownedCostumes: CostumeId[];
+  ownedCostumes: ShopCostumeId[];
   using: CostumeId | null;
   onClose: () => void;
   /** Called after a verified store purchase succeeds and unlocks the costume. */
-  onPurchased: (id: CostumeId) => void;
-  onUse: (id: CostumeId) => void;
+  onPurchased: (id: ShopCostumeId) => void;
+  onUse: (id: ShopCostumeId) => void;
 };
 
 /**
@@ -116,13 +116,13 @@ function CostumeShopContent({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const billing = useBilling();
-  const [confirm, setConfirm] = useState<CostumeId | null>(null);
+  const [confirm, setConfirm] = useState<ShopCostumeId | null>(null);
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const busy = purchasing || restoring;
 
   const owned = useMemo(
-    () => new Set<CostumeId>([...ownedCostumes, ...billing.ownedCostumes]),
+    () => new Set<ShopCostumeId>([...ownedCostumes, ...billing.ownedCostumes]),
     [ownedCostumes, billing.ownedCostumes],
   );
 
@@ -209,7 +209,7 @@ function CostumeShopContent({
   }, [busy, onClose]);
 
   const priceFor = useCallback(
-    (id: CostumeId): string => {
+    (id: ShopCostumeId): string => {
       const storePrice = billing.costumeProducts[id]?.priceString;
       if (storePrice) return storePrice;
       if (billing.configured && billing.loadingCatalog) return "…";
@@ -415,12 +415,12 @@ function ShopGrid({
   onUse,
 }: {
   costumeStills: SkImage | null;
-  owned: Set<CostumeId>;
+  owned: Set<ShopCostumeId>;
   using: CostumeId | null;
-  priceFor: (id: CostumeId) => string;
+  priceFor: (id: ShopCostumeId) => string;
   disabled: boolean;
-  onBuy: (id: CostumeId) => void;
-  onUse: (id: CostumeId) => void;
+  onBuy: (id: ShopCostumeId) => void;
+  onUse: (id: ShopCostumeId) => void;
 }) {
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
@@ -513,7 +513,7 @@ function ConfirmStep({
   onCancel,
   onBuy,
 }: {
-  id: CostumeId;
+  id: ShopCostumeId;
   price: string;
   costumeStills: SkImage | null;
   purchasing: boolean;

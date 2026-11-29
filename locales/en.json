@@ -746,7 +746,8 @@
     "toast": {
       "unlocked": "Unlocked {{item}}!",
       "earnToUnlock": "Earn {{xp}} XP to unlock",
-      "skinOn": "{{name}} skin on!"
+      "skinOn": "{{name}} skin on!",
+      "costumeOn": "{{name}} costume on!"
     },
     "wardrobe": {
       "title": "Wardrobe",
@@ -766,7 +767,9 @@
       "start": "START",
       "earn": "Earn {{xp}} XP",
       "preview": "Preview",
-      "unlocked": "Unlocked"
+      "unlocked": "Unlocked",
+      "plusBadge": "Luarly+",
+      "wearing": "Wearing"
     },
     "shop": {
       "button": "SHOP",
@@ -826,7 +829,9 @@
       "cowboy": "Cowboy",
       "robot": "Robot",
       "viking": "Viking",
-      "hero": "Superhero"
+      "hero": "Superhero",
+      "dragon": "Dragon",
+      "phoenix": "Phoenix"
     },
     "a11y": {
       "avatar": "Lua",
@@ -846,7 +851,9 @@
       "shopHint": "Costume skins for Lua",
       "closeShop": "Close shop",
       "milestoneUnlocked": "{{item}}, unlocked at {{xp}} XP",
-      "milestoneLocked": "{{item}}, locked, unlocks at {{xp}} XP"
+      "milestoneLocked": "{{item}}, locked, unlocks at {{xp}} XP",
+      "plusCostumeFree": "{{name}} costume, Luarly+ exclusive, tap to upgrade or swipe to preview",
+      "plusCostumeSubscribed": "{{name}} costume, Luarly+ exclusive, tap to wear or swipe to switch"
     }
   },
   "health": {
