@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "Copia en la nube y sincronización",
       "cloudSyncMessage": "Pásate a Luarly+ para guardar automáticamente tu horario, plantillas, XP, historial y armario y sincronizarlos entre dispositivos."
     }
+  },
+  "restMode": {
+    "title": "Modo Descanso",
+    "healthTitle": "Modo Descanso activo",
+    "healthSubtitle": "Salud y racha en pausa · 0 XP ganado.",
+    "freeSublabel": "Pausa tu salud y racha cuando necesites descansar",
+    "offSublabel": "Pausa tu salud y racha cuando necesites descansar",
+    "activeSublabel": "Activo · Toca para reanudar",
+    "lockedOnSublabel": "Activo · Bloqueado hasta mañana",
+    "lockedOffSublabel": "Reanudado hoy · Disponible mañana",
+    "onBadge": "ACTIVO",
+    "offBadge": "NO",
+    "pausedPill": "PAUSA",
+    "mapBadge": "PAUSA",
+    "dayChip": "Día de descanso",
+    "healthPausedValue": "En pausa",
+    "xpPausedBanner": "Modo Descanso activo · 0 XP ganado hoy",
+    "confirmOnTitle": "¿Activar Modo Descanso?",
+    "confirmOnMessage": "Tu salud y racha se pausan sin ganar XP. Bloqueado hasta mañana.",
+    "enableAction": "Activar",
+    "confirmOffTitle": "¿Terminar Modo Descanso?",
+    "confirmOffMessage": "Reanuda el seguimiento normal de salud, racha y XP hoy.",
+    "resumeAction": "Reanudar",
+    "lockedOnTitle": "Bloqueado hasta mañana",
+    "lockedOnMessage": "El Modo Descanso sigue activo hasta mañana.",
+    "lockedOffTitle": "Disponible mañana",
+    "lockedOffMessage": "Podrás volver a activar el Modo Descanso mañana.",
+    "cheerReceivedNoXp": "¡{{name}} te envió ánimos!"
   }
 }

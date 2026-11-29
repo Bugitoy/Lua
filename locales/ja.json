@@ -1408,5 +1408,33 @@
       "cloudSyncTitle": "クラウドバックアップ＆同期",
       "cloudSyncMessage": "Luarly+にアップグレードすると、スケジュール・テンプレート・XP・履歴・ワードローブを自動バックアップして複数端末で同期できます。"
     }
+  },
+  "restMode": {
+    "title": "休息モード",
+    "healthTitle": "休息モード中",
+    "healthSubtitle": "体力と連続記録を一時停止中 · 獲得XP 0。",
+    "freeSublabel": "休みたいときに体力と連続記録を守る",
+    "offSublabel": "休みたいときに体力と連続記録を守る",
+    "activeSublabel": "オン · タップして再開",
+    "lockedOnSublabel": "オン · 明日までロック中",
+    "lockedOffSublabel": "本日再開済み · 明日また利用可能",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "一時停止",
+    "mapBadge": "休息中",
+    "dayChip": "休息日",
+    "healthPausedValue": "一時停止",
+    "xpPausedBanner": "休息モード中 · 本日の獲得XPは0です",
+    "confirmOnTitle": "休息モードをオンにしますか？",
+    "confirmOnMessage": "体力と連続記録が一時停止し、XPは獲得されません。明日まで変更できません。",
+    "enableAction": "オンにする",
+    "confirmOffTitle": "休息モードを終了しますか？",
+    "confirmOffMessage": "今日から通常の体力・連続記録・XPの記録を再開します。",
+    "resumeAction": "再開する",
+    "lockedOnTitle": "明日までロック中",
+    "lockedOnMessage": "休息モードは明日までオンのままです。",
+    "lockedOffTitle": "明日から利用可能",
+    "lockedOffMessage": "休息モードは明日またオンにできます。",
+    "cheerReceivedNoXp": "{{name}}さんから応援が届きました！"
   }
 }

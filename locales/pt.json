@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "Backup na nuvem e sincronização",
       "cloudSyncMessage": "Faça upgrade para o Luarly+ para fazer backup automático da sua agenda, modelos, XP, histórico e guarda-roupa e sincronizar entre dispositivos."
     }
+  },
+  "restMode": {
+    "title": "Modo Descanso",
+    "healthTitle": "Modo Descanso ativo",
+    "healthSubtitle": "Saúde e sequência pausadas · 0 XP ganho.",
+    "freeSublabel": "Pause saúde e sequência quando precisar descansar",
+    "offSublabel": "Pause saúde e sequência quando precisar descansar",
+    "activeSublabel": "Ativo · Toque para retomar",
+    "lockedOnSublabel": "Ativo · Bloqueado até amanhã",
+    "lockedOffSublabel": "Retomado hoje · Disponível amanhã",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "PAUSA",
+    "mapBadge": "PAUSA",
+    "dayChip": "Dia de descanso",
+    "healthPausedValue": "Pausada",
+    "xpPausedBanner": "Modo Descanso ativo · 0 XP ganho hoje",
+    "confirmOnTitle": "Ativar Modo Descanso?",
+    "confirmOnMessage": "Saúde e sequência pausam com 0 XP ganho. Bloqueado até amanhã.",
+    "enableAction": "Ativar",
+    "confirmOffTitle": "Encerrar Modo Descanso?",
+    "confirmOffMessage": "Retome o acompanhamento normal de saúde, sequência e XP hoje.",
+    "resumeAction": "Retomar",
+    "lockedOnTitle": "Bloqueado até amanhã",
+    "lockedOnMessage": "O Modo Descanso fica ativo até amanhã.",
+    "lockedOffTitle": "Disponível amanhã",
+    "lockedOffMessage": "Você poderá ativar o Modo Descanso novamente amanhã.",
+    "cheerReceivedNoXp": "{{name}} torceu por você!"
   }
 }

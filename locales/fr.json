@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "Sauvegarde et synchro cloud",
       "cloudSyncMessage": "Passez à Luarly+ pour sauvegarder automatiquement votre emploi du temps, modèles, XP, historique et garde-robe sur tous vos appareils."
     }
+  },
+  "restMode": {
+    "title": "Mode Repos",
+    "healthTitle": "Mode Repos actif",
+    "healthSubtitle": "Santé et série en pause · 0 XP gagné.",
+    "freeSublabel": "Mettez santé et série en pause quand vous en avez besoin",
+    "offSublabel": "Mettez santé et série en pause quand vous en avez besoin",
+    "activeSublabel": "Actif · Touchez pour reprendre",
+    "lockedOnSublabel": "Actif · Verrouillé jusqu'à demain",
+    "lockedOffSublabel": "Repris aujourd'hui · Disponible demain",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "PAUSE",
+    "mapBadge": "REPOS",
+    "dayChip": "Jour de repos",
+    "healthPausedValue": "En pause",
+    "xpPausedBanner": "Mode Repos actif · 0 XP gagné aujourd'hui",
+    "confirmOnTitle": "Activer le Mode Repos ?",
+    "confirmOnMessage": "Santé et série en pause avec 0 XP gagné. Verrouillé jusqu'à demain.",
+    "enableAction": "Activer",
+    "confirmOffTitle": "Quitter le Mode Repos ?",
+    "confirmOffMessage": "Reprendre le suivi normal de la santé, série et XP aujourd'hui.",
+    "resumeAction": "Reprendre",
+    "lockedOnTitle": "Verrouillé jusqu'à demain",
+    "lockedOnMessage": "Le Mode Repos reste actif jusqu'à demain.",
+    "lockedOffTitle": "Disponible demain",
+    "lockedOffMessage": "Vous pourrez réactiver le Mode Repos demain.",
+    "cheerReceivedNoXp": "{{name}} vous a encouragé !"
   }
 }

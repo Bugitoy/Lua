@@ -12,6 +12,7 @@ import i18n from "@/lib/i18n";
 import { formatAppTime } from "@/lib/i18n/formatLocale";
 import { getProfile, loadProfile } from "@/lib/profileStore";
 import { notifyCoopBonus, notifyCoopInvite } from "@/lib/pushNotifications";
+import { isRestModeActive } from "@/lib/restMode";
 import { addGoal, isGoalDayAtLimit } from "@/lib/scheduleActions";
 import type { ScheduledItem } from "@/lib/scheduleStore";
 import type { SocialPerson } from "@/lib/social";
@@ -457,6 +458,7 @@ export async function checkCoopBonuses(pinId: string): Promise<number> {
       if (r.kind === "walk_together") walkTogetherXp += xp;
       else coopGoalXp += xp;
     }
+    if (isRestModeActive()) return 0;
     let totalAwarded = 0;
     for (const g of groups) {
       if (g.totalXp <= 0) continue;
@@ -490,7 +492,7 @@ let claimingBonuses = false;
  * away (e.g., when a friend arrived at the same spot later).
  */
 export async function claimIncomingCoopBonuses(): Promise<number> {
-  if (claimingBonuses || !supabase || getAccount().status !== "signedIn") return 0;
+  if (claimingBonuses || !supabase || getAccount().status !== "signedIn" || isRestModeActive()) return 0;
   claimingBonuses = true;
   try {
     const { data, error } = await supabase.rpc("claim_incoming_coop_bonuses");

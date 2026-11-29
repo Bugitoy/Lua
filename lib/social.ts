@@ -377,8 +377,9 @@ export async function claimChallengeReward(
     p_challenge_id: challenge.id,
   });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
-  const xp = typeof data === "number" ? data : 0;
-  if (xp > 0) await awardSocialXp(xp, "challenges");
+  const rawXp = typeof data === "number" ? data : 0;
+  const awarded = rawXp > 0 ? await awardSocialXp(rawXp, "challenges") : false;
+  const xp = awarded ? rawXp : 0;
   void refreshSocial();
   const outcome: "won" | "tied" | "participated" =
     challenge.winnerId === activeUserId ? "won" : challenge.winnerId === null ? "tied" : "participated";
@@ -484,8 +485,9 @@ export async function claimSharedStreakReward(
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
   const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
   const milestone = typeof row?.milestone === "number" ? row.milestone : 0;
-  const xp = typeof row?.xp === "number" ? row.xp : 0;
-  if (xp > 0) await awardSocialXp(xp, "sharedStreaks");
+  const rawXp = typeof row?.xp === "number" ? row.xp : 0;
+  const awarded = rawXp > 0 ? await awardSocialXp(rawXp, "sharedStreaks") : false;
+  const xp = awarded ? rawXp : 0;
   void refreshSocial();
   return { ok: true, milestone, xp };
 }

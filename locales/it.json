@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "Backup cloud e sincronizzazione",
       "cloudSyncMessage": "Passa a Luarly+ per salvare automaticamente programma, modelli, XP, cronologia e guardaroba e sincronizzarli su tutti i dispositivi."
     }
+  },
+  "restMode": {
+    "title": "Modalità Riposo",
+    "healthTitle": "Modalità Riposo attiva",
+    "healthSubtitle": "Salute e serie in pausa · 0 XP guadagnati.",
+    "freeSublabel": "Metti in pausa salute e serie quando hai bisogno di riposo",
+    "offSublabel": "Metti in pausa salute e serie quando hai bisogno di riposo",
+    "activeSublabel": "Attiva · Tocca per riprendere",
+    "lockedOnSublabel": "Attiva · Bloccata fino a domani",
+    "lockedOffSublabel": "Ripresa oggi · Disponibile domani",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "PAUSA",
+    "mapBadge": "RIPOSO",
+    "dayChip": "Giorno di riposo",
+    "healthPausedValue": "In pausa",
+    "xpPausedBanner": "Modalità Riposo attiva · 0 XP oggi",
+    "confirmOnTitle": "Attivare la Modalità Riposo?",
+    "confirmOnMessage": "Salute e serie in pausa con 0 XP guadagnati. Bloccata fino a domani.",
+    "enableAction": "Attiva",
+    "confirmOffTitle": "Terminare la Modalità Riposo?",
+    "confirmOffMessage": "Riprendi il normale monitoraggio di salute, serie e XP oggi.",
+    "resumeAction": "Riprendi",
+    "lockedOnTitle": "Bloccata fino a domani",
+    "lockedOnMessage": "La Modalità Riposo resta attiva fino a domani.",
+    "lockedOffTitle": "Disponibile domani",
+    "lockedOffMessage": "Potrai riattivare la Modalità Riposo domani.",
+    "cheerReceivedNoXp": "{{name}} ha fatto il tifo per te!"
   }
 }

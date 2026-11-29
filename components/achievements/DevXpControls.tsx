@@ -5,7 +5,11 @@ import { ACH } from "@/components/achievements/theme";
 import { XP_STOPS } from "@/components/achievements/unlockRoute";
 import { Pixelify } from "@/constants/fonts";
 import { resetLook, setDevXpBonus } from "@/lib/achievementsStore";
+import { showAppNotice } from "@/lib/appAlert";
 import { setDevPreviewPlus, useBilling } from "@/lib/billing";
+import { dayKey } from "@/lib/dayKey";
+import i18n from "@/lib/i18n";
+import { devUnlockRestModeDay, useRestMode } from "@/lib/restMode";
 
 type DevXpControlsProps = {
   /** XP from game stats, before the dev bonus. */
@@ -16,6 +20,11 @@ type DevXpControlsProps = {
 /** The prototype's demo buttons, for trying unlocks & Lua+ states locally. */
 export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
   const billing = useBilling();
+  const restMode = useRestMode();
+  const today = dayKey();
+  const restLockedToday =
+    (restMode.active && restMode.activatedDay === today) ||
+    (!restMode.active && restMode.deactivatedDay === today);
   const xp = statsXp + devXpBonus;
   const maxXp = XP_STOPS[XP_STOPS.length - 1];
   const secondary = [
@@ -94,6 +103,17 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
           </Text>
         </Pressable>
       </View>
+      {restLockedToday ? (
+        <Pressable
+          onPress={devUnlockRestModeDay}
+          className="items-center justify-center rounded-xl border active:opacity-70"
+          style={{ height: 36, backgroundColor: "#f0fdfa", borderColor: "#99f6e4" }}
+        >
+          <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: "#0f766e" }}>
+            Unlock Rest Mode day lock (dev)
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

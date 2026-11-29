@@ -16,6 +16,7 @@ import { useGameStatsSelector } from "@/lib/gameStats";
 import i18n from "@/lib/i18n";
 import { setMonitoringUser } from "@/lib/monitoring";
 import { startPushNotifications, usePushNotificationNavigation } from "@/lib/pushNotifications";
+import { clearRestModeOnSubscriptionEnd, useRestMode } from "@/lib/restMode";
 import { useScheduleLoaded } from "@/lib/scheduleStore";
 import { supabase } from "@/lib/supabase";
 import { useTodayRecord } from "@/lib/todayRecord";
@@ -115,6 +116,7 @@ export function AccountSync() {
   const { status, userId } = useAccount();
   const billing = useBilling();
   const achievements = useAchievements();
+  const restMode = useRestMode();
   const xpLoaded = useXpLoaded();
   const scheduleLoaded = useScheduleLoaded();
   const xp = useStatsXp();
@@ -134,8 +136,8 @@ export function AccountSync() {
     startBilling();
   }, []);
 
-  // Automatically remove any Luarly+ exclusive costume once billing confirms
-  // the subscription is no longer active.
+  // Automatically remove any Luarly+ exclusive costume and exit Rest Mode once
+  // billing confirms the subscription is no longer active.
   useEffect(() => {
     const billingResolved =
       billing.status === "ready" ||
@@ -146,7 +148,19 @@ export function AccountSync() {
     if (achievements.hydrated && !billing.isPlus && isPlusCostumeId(achievements.costume)) {
       clearPlusCostumeIfEquipped();
     }
-  }, [billing.status, billing.isPlus, billing.devPreviewPlus, achievements.hydrated, achievements.costume]);
+    if (restMode.hydrated && !billing.isPlus && (restMode.active || restMode.deactivatedDay)) {
+      clearRestModeOnSubscriptionEnd();
+    }
+  }, [
+    billing.status,
+    billing.isPlus,
+    billing.devPreviewPlus,
+    achievements.hydrated,
+    achievements.costume,
+    restMode.hydrated,
+    restMode.active,
+    restMode.deactivatedDay,
+  ]);
 
   useEffect(() => {
     setMonitoringUser(status === "signedIn" ? userId : null);
@@ -184,8 +198,10 @@ export function AccountSync() {
         });
       } else if (result.healthPercentGained > 0) {
         message = i18n.t("cheers.receivedHealth", { name: who, health: result.healthPercentGained });
-      } else {
+      } else if (result.xpGained > 0) {
         message = i18n.t("cheers.receivedXp", { name: who, xp: result.xpGained });
+      } else {
+        message = i18n.t("restMode.cheerReceivedNoXp", { name: who });
       }
       showAppNotice(
         {

@@ -341,8 +341,10 @@ function BestStreak({
   const startDay = lockedBeforeDay && lockedBeforeDay > yearStart ? lockedBeforeDay : yearStart;
   let best = 0;
   let run = 0;
-  for (let day = `${year}-01-01`; day <= `${year}-12-31` && day <= todayKey; day = addDays(day, 1)) {
-    run = isStreakDay(recordFor(day)) ? run + 1 : 0;
+  for (let day = startDay; day <= yearEnd && day <= todayKey; day = addDays(day, 1)) {
+    const rec = recordFor(day);
+    if (rec?.restDay) continue;
+    run = isStreakDay(rec) ? run + 1 : 0;
     best = Math.max(best, run);
   }
   if (best === 0) return <View />;

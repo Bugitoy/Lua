@@ -1408,5 +1408,33 @@
       "cloudSyncTitle": "云端备份与多设备同步",
       "cloudSyncMessage": "升级至 Luarly+，自动备份你的日程、模板、XP、历史记录和衣橱，并在多台设备间无缝同步。"
     }
+  },
+  "restMode": {
+    "title": "休息模式",
+    "healthTitle": "休息模式已开启",
+    "healthSubtitle": "生命值与连胜已暂停 · 获得 0 XP。",
+    "freeSublabel": "需要休息时暂停生命值与连胜",
+    "offSublabel": "需要休息时暂停生命值与连胜",
+    "activeSublabel": "已开启 · 点击恢复正常记录",
+    "lockedOnSublabel": "已开启 · 锁定至明天",
+    "lockedOffSublabel": "今日已恢复 · 明天可再开启",
+    "onBadge": "开启",
+    "offBadge": "关闭",
+    "pausedPill": "已暂停",
+    "mapBadge": "休息",
+    "dayChip": "休息日",
+    "healthPausedValue": "已暂停",
+    "xpPausedBanner": "休息模式已开启 · 今日获得 0 XP",
+    "confirmOnTitle": "开启休息模式？",
+    "confirmOnMessage": "生命值与连胜将暂停，且不会获得 XP。开启后将锁定至明天。",
+    "enableAction": "开启",
+    "confirmOffTitle": "结束休息模式？",
+    "confirmOffMessage": "今天立即恢复正常的生命值、连胜与 XP 记录。",
+    "resumeAction": "恢复",
+    "lockedOnTitle": "已锁定至明天",
+    "lockedOnMessage": "休息模式将保持开启至明天。",
+    "lockedOffTitle": "明天可用",
+    "lockedOffMessage": "休息模式将于明天可重新开启。",
+    "cheerReceivedNoXp": "{{name}} 为你加油了！"
   }
 }

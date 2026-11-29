@@ -51,6 +51,8 @@ export type DayRecord = {
   healthAfter: number | null;
   /** Step goal reached and every goal done (the day that heals Lua). */
   fullDay: boolean;
+  /** True when Luarly+ Rest / Sick Day Mode was active: 0 health loss, streak preserved without incrementing. */
+  restDay?: boolean;
   goals: GoalRecord[];
   /** Made-up test day (from the old sample-data tool); removable with `removeSampleDays` without touching real days. */
   sample?: boolean;
@@ -89,6 +91,7 @@ function sanitize(raw: unknown): DayRecord | null {
     healthBefore: health(r.healthBefore),
     healthAfter: health(r.healthAfter),
     fullDay: r.fullDay === true,
+    ...(r.restDay === true ? { restDay: true } : {}),
     goals: Array.isArray(r.goals)
       ? (r.goals as Record<string, unknown>[])
           .filter((g) => g && typeof g.id === "string")
@@ -239,16 +242,22 @@ export function useDayHistory(): DayHistory {
 /**
  * A streak day: the day had at least one goal and every one was ticked off.
  * Steps don't matter here (they still count toward Lua's health); a day with
- * no goals doesn't count.
+ * no goals doesn't count. A Rest / Sick Day never increments the streak.
  */
 export function isStreakDay(record: DayRecord | undefined): boolean {
-  return record != null && record.goals.length > 0 && record.goals.every((g) => g.completed);
+  return (
+    record != null &&
+    record.restDay !== true &&
+    record.goals.length > 0 &&
+    record.goals.every((g) => g.completed)
+  );
 }
 
 /**
  * Streak days in a row, counting back from yesterday, plus today if every
- * goal today is already ticked off. A day without goals, or with any goal
- * left unticked, breaks it, and so does a missing record.
+ * goal today is already ticked off. Rest days bridge across without breaking
+ * or incrementing the streak; any non-rest day without goals or with an
+ * unticked goal breaks it, and so does a missing record.
  */
 export function streakFrom(records: DayHistory, today: string, todayCounts: boolean): number {
   let streak = todayCounts ? 1 : 0;
@@ -258,7 +267,9 @@ export function streakFrom(records: DayHistory, today: string, todayCounts: bool
     const y = cursor.getFullYear();
     const m = String(cursor.getMonth() + 1).padStart(2, "0");
     const d = String(cursor.getDate()).padStart(2, "0");
-    if (!isStreakDay(records[`${y}-${m}-${d}`])) break;
+    const rec = records[`${y}-${m}-${d}`];
+    if (rec?.restDay) continue;
+    if (!isStreakDay(rec)) break;
     streak++;
   }
   return streak;

@@ -6,6 +6,7 @@ import { saveDailyProgress, startDailyProgress } from "@/lib/dailyProgress";
 import { dayKey } from "@/lib/dayKey";
 import { getGameStats, updateGameStats } from "@/lib/gameStats";
 import { notifyCheer } from "@/lib/pushNotifications";
+import { isRestModeActive } from "@/lib/restMode";
 import { supabase } from "@/lib/supabase";
 import { awardSocialXp } from "@/lib/xpLedger";
 
@@ -210,7 +211,7 @@ export async function claimIncomingCheers(): Promise<ClaimedCheersResult | null>
         currentHealth = Math.min(1, currentHealth + gain);
         healedToday += gain;
         totalHealthGain += gain;
-      } else {
+      } else if (!isRestModeActive()) {
         totalXpGain += CHEER_FALLBACK_XP;
       }
     }

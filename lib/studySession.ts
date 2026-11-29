@@ -9,6 +9,7 @@ import {
 } from "@/lib/coop";
 import { dayKey } from "@/lib/dayKey";
 import { updateGameStats } from "@/lib/gameStats";
+import { isRestModeActive } from "@/lib/restMode";
 import { addGoalTime, type ScheduledItem } from "@/lib/scheduleStore";
 import {
   WORK_TIMER_COOP_XP_PER_10_MIN,
@@ -164,7 +165,7 @@ function previewWorkXp(
   sessionSoloMs: number,
   sessionCoopMs: number,
 ): { xp: number; capReached: boolean } {
-  if (mode !== "work") return { xp: 0, capReached: false };
+  if (mode !== "work" || isRestModeActive()) return { xp: 0, capReached: false };
   const daily = getTodayDaily(dayKey());
   const totalMs = daily.soloMs + daily.coopMs + sessionSoloMs + sessionCoopMs;
   const totalCredit =
@@ -320,7 +321,7 @@ export function stopStudySession(): number {
   if (mode === "work") updateGameStats({ hoursStudied: finalHoursStudied });
   if (mode !== "untyped") addGoalTime(activeGoalId, elapsedMs);
 
-  if (mode === "work" && (finalSoloWorkMs > 0 || finalCoopWorkMs > 0)) {
+  if (mode === "work" && !isRestModeActive() && (finalSoloWorkMs > 0 || finalCoopWorkMs > 0)) {
     const today = dayKey();
     void commitDailyWorkXp(today, finalSoloWorkMs, finalCoopWorkMs).then((earnedXp) => {
       if (earnedXp <= 0) return;

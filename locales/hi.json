@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "क्लाउड बैकअप और मल्टी-डिवाइस सिंक",
       "cloudSyncMessage": "अपना शेड्यूल, टेम्पलेट्स, XP, इतिहास और वॉर्डरोब ऑटोमैटिक बैकअप करने और सभी डिवाइस पर सिंक रखने के लिए Luarly+ पर अपग्रेड करें।"
     }
+  },
+  "restMode": {
+    "title": "रेस्ट मोड",
+    "healthTitle": "रेस्ट मोड चालू है",
+    "healthSubtitle": "हेल्थ और स्ट्रीक रुके हैं · 0 XP मिला।",
+    "freeSublabel": "ब्रेक के समय हेल्थ और स्ट्रीक सुरक्षित रखें",
+    "offSublabel": "ब्रेक के समय हेल्थ और स्ट्रीक सुरक्षित रखें",
+    "activeSublabel": "चालू · सामान्य ट्रैकिंग फिर शुरू करें",
+    "lockedOnSublabel": "चालू · कल तक लॉक है",
+    "lockedOffSublabel": "आज फिर शुरू किया · कल उपलब्ध होगा",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "रुका हुआ",
+    "mapBadge": "रेस्ट",
+    "dayChip": "रेस्ट डे",
+    "healthPausedValue": "रुका हुआ",
+    "xpPausedBanner": "रेस्ट मोड चालू है · आज 0 XP मिला",
+    "confirmOnTitle": "रेस्ट मोड चालू करें?",
+    "confirmOnMessage": "हेल्थ और स्ट्रीक रुक जाएंगे और 0 XP मिलेगा। कल तक लॉक रहेगा।",
+    "enableAction": "चालू करें",
+    "confirmOffTitle": "रेस्ट मोड बंद करें?",
+    "confirmOffMessage": "आज से सामान्य हेल्थ, स्ट्रीक और XP ट्रैकिंग फिर शुरू करें।",
+    "resumeAction": "फिर शुरू करें",
+    "lockedOnTitle": "कल तक लॉक है",
+    "lockedOnMessage": "रेस्ट मोड कल तक चालू रहेगा।",
+    "lockedOffTitle": "कल उपलब्ध होगा",
+    "lockedOffMessage": "आप कल फिर से रेस्ट मोड चालू कर सकते हैं।",
+    "cheerReceivedNoXp": "{{name}} ने आपका उत्साह बढ़ाया!"
   }
 }

@@ -10,6 +10,13 @@ import {
 } from "@/constants/tierLimits";
 import { showAppAlert, showAppNotice } from "@/lib/appAlert";
 import i18n from "@/lib/i18n";
+import {
+  canEnableRestModeToday,
+  disableRestMode,
+  enableRestMode,
+  isRestModeActive,
+  isRestModeLockedToday,
+} from "@/lib/restMode";
 
 export type LuarlyPlusLimitReason =
   | "dailyGoals"
@@ -118,5 +125,77 @@ export function showLuarlyPlusLimitPrompt(
       },
     ],
     cancelLabel: i18n.t("common.notNow"),
+  });
+}
+
+/** Handles tapping the Rest / Sick Day Mode control from Health Status or Profile. */
+export function promptToggleRestMode(isPlus: boolean): void {
+  if (!isPlus) {
+    showLuarlyPlusLimitPrompt("restMode");
+    return;
+  }
+
+  if (isRestModeActive()) {
+    if (isRestModeLockedToday()) {
+      showAppNotice(
+        {
+          icon: "lock-closed-outline",
+          tone: "primary",
+          title: i18n.t("restMode.lockedOnTitle"),
+          message: i18n.t("restMode.lockedOnMessage"),
+        },
+        i18n.t("common.ok"),
+      );
+      return;
+    }
+    showAppAlert({
+      icon: "sunny-outline",
+      tone: "primary",
+      title: i18n.t("restMode.confirmOffTitle"),
+      message: i18n.t("restMode.confirmOffMessage"),
+      buttons: [
+        {
+          label: i18n.t("restMode.resumeAction"),
+          tone: "primary",
+          onPress: () => {
+            const res = disableRestMode();
+            if (res.ok) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          },
+        },
+      ],
+      cancelLabel: i18n.t("common.cancel"),
+    });
+    return;
+  }
+
+  if (!canEnableRestModeToday()) {
+    showAppNotice(
+      {
+        icon: "time-outline",
+        tone: "primary",
+        title: i18n.t("restMode.lockedOffTitle"),
+        message: i18n.t("restMode.lockedOffMessage"),
+      },
+      i18n.t("common.ok"),
+    );
+    return;
+  }
+
+  showAppAlert({
+    icon: "shield-checkmark-outline",
+    tone: "primary",
+    title: i18n.t("restMode.confirmOnTitle"),
+    message: i18n.t("restMode.confirmOnMessage"),
+    buttons: [
+      {
+        label: i18n.t("restMode.enableAction"),
+        tone: "primary",
+        onPress: () => {
+          const res = enableRestMode();
+          if (res.ok) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        },
+      },
+    ],
+    cancelLabel: i18n.t("common.cancel"),
   });
 }

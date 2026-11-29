@@ -61,7 +61,11 @@ export function DayDetailCard({
         <Text className="shrink text-base text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
           {title}
         </Text>
-        {isToday ? (
+        {locked ? (
+          <Chip label={t("luarlyPlus.limits.plusBadge")} color="#d97706" />
+        ) : record?.restDay ? (
+          <Chip label={t("restMode.dayChip")} color="#0d9488" />
+        ) : isToday ? (
           <Chip label={t("common.today")} color="#f59e0b" />
         ) : record?.fullDay ? (
           <Chip label={t("stats.day.fullDay")} color={LUA_GREEN} />
@@ -215,7 +219,10 @@ function HealthFigure({ record, isToday }: { record: DayRecord; isToday: boolean
   const { healthBefore, healthAfter } = record;
   let value = t("common.emDash");
   let color: string | undefined;
-  if (isToday) {
+  if (record.restDay) {
+    value = t("restMode.healthPausedValue");
+    color = "#0d9488";
+  } else if (isToday) {
     value = t("stats.day.inProgress");
   } else if (healthBefore != null && healthAfter != null) {
     const change = Math.round((healthAfter - healthBefore) * 1000) / 10;

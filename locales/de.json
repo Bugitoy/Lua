@@ -1410,5 +1410,33 @@
       "cloudSyncTitle": "Cloud-Backup & Geräte-Sync",
       "cloudSyncMessage": "Upgrade auf Luarly+, um Zeitplan, Vorlagen, XP, Verlauf und Garderobe automatisch zu sichern und geräteübergreifend zu synchronisieren."
     }
+  },
+  "restMode": {
+    "title": "Ruhemodus",
+    "healthTitle": "Ruhemodus aktiv",
+    "healthSubtitle": "Gesundheit & Serie pausiert · 0 XP verdient.",
+    "freeSublabel": "Pausiere Gesundheit & Serie bei einer Pause",
+    "offSublabel": "Pausiere Gesundheit & Serie bei einer Pause",
+    "activeSublabel": "Aktiv · Tippen zum Fortsetzen",
+    "lockedOnSublabel": "Aktiv · Bis morgen gesperrt",
+    "lockedOffSublabel": "Heute fortgesetzt · Morgen wieder verfügbar",
+    "onBadge": "AN",
+    "offBadge": "AUS",
+    "pausedPill": "PAUSIERT",
+    "mapBadge": "RUHE",
+    "dayChip": "Ruhetag",
+    "healthPausedValue": "Pausiert",
+    "xpPausedBanner": "Ruhemodus aktiv · Heute 0 XP verdient",
+    "confirmOnTitle": "Ruhemodus aktivieren?",
+    "confirmOnMessage": "Gesundheit und Serie pausieren ohne XP. Bis morgen gesperrt.",
+    "enableAction": "Aktivieren",
+    "confirmOffTitle": "Ruhemodus beenden?",
+    "confirmOffMessage": "Normales Gesundheits-, Serien- und XP-Tracking heute fortsetzen.",
+    "resumeAction": "Fortsetzen",
+    "lockedOnTitle": "Bis morgen gesperrt",
+    "lockedOnMessage": "Der Ruhemodus bleibt bis morgen aktiv.",
+    "lockedOffTitle": "Morgen verfügbar",
+    "lockedOffMessage": "Der Ruhemodus kann morgen wieder aktiviert werden.",
+    "cheerReceivedNoXp": "{{name}} hat dich angefeuert!"
   }
 }

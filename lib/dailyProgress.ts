@@ -13,6 +13,7 @@ import { getGameStats, subscribeGameStats, updateGameStats } from "@/lib/gameSta
 import { missedGoalRecord, plansOn, startGoalPlans, takePlansForDay } from "@/lib/goalPlans";
 import { startGoalTypes } from "@/lib/goalTypes";
 import { restoreDistanceMiles } from "@/lib/odometerRecorder";
+import { isRestModeActive, startRestMode, subscribeRestMode } from "@/lib/restMode";
 import {
   clearSchedule,
   getScheduleDay,
@@ -55,6 +56,8 @@ type SavedDay = DayResult & {
   distanceMiles: number;
   /** Lifetime work hours when this day began; today's work time is the difference. */
   dayStartHours: number;
+  /** True if Luarly+ Rest Mode was active on this saved day. */
+  restDay?: boolean;
 };
 
 /** What's known about a day as it closes. */
@@ -62,6 +65,7 @@ type ClosingDay = DayResult & {
   meters: number;
   workHours: number;
   goals: GoalRecord[];
+  restDay?: boolean;
 };
 
 let currentDay: string | null = null;
@@ -91,6 +95,7 @@ function sanitize(raw: unknown): SavedDay | null {
     hoursStudied: num(r.hoursStudied),
     distanceMiles: num(r.distanceMiles),
     dayStartHours: num(r.dayStartHours),
+    ...(r.restDay === true ? { restDay: true } : {}),
   };
 }
 
@@ -118,6 +123,7 @@ export function saveDailyProgress(): void {
     hoursStudied: stats.hoursStudied,
     distanceMiles: stats.distanceMiles,
     dayStartHours,
+    ...(isRestModeActive() ? { restDay: true } : {}),
   };
   const json = JSON.stringify(saved);
   if (json === lastSaved) return;
@@ -127,13 +133,14 @@ export function saveDailyProgress(): void {
 
 /**
  * Keeps `goalStreak` in game stats equal to days in a row with every goal
- * ticked off (see `isStreakDay`). Call after history changes.
+ * ticked off (see `isStreakDay`). Rest days preserve the streak at N without
+ * incrementing to N+1. Call after history or Rest Mode changes.
  */
 export function syncStreak(): void {
   if (!currentDay) return;
   const stats = getGameStats();
-  // Today joins the streak as soon as its last goal is ticked off.
-  const todayCounts = stats.goalsTotal > 0 && stats.goalsDone >= stats.goalsTotal;
+  // Today joins the streak as soon as its last goal is ticked off — unless resting.
+  const todayCounts = !isRestModeActive() && stats.goalsTotal > 0 && stats.goalsDone >= stats.goalsTotal;
   const goalStreak = streakFrom(getDayHistory(), currentDay, todayCounts);
   if (goalStreak !== stats.goalStreak) updateGameStats({ goalStreak });
 }
@@ -156,7 +163,8 @@ async function closeDays(
 ): Promise<number> {
   const phoneSteps = await stepsOnDay(lastDay);
   const result: DayResult = { ...last, stepsToday: Math.max(last.stepsToday, phoneSteps ?? 0) };
-  let next = healthAfterDay(health, result);
+  const lastIsRest = last.restDay === true || isRestModeActive();
+  let next = lastIsRest ? health : healthAfterDay(health, result);
   recordDay({
     day: lastDay,
     steps: result.stepsToday,
@@ -165,10 +173,12 @@ async function closeDays(
     xpEarned: xpEarnedOn(lastDay),
     healthBefore: health,
     healthAfter: next,
-    fullDay: dayScore(result) >= 1,
+    fullDay: lastIsRest ? false : dayScore(result) >= 1,
+    ...(lastIsRest ? { restDay: true } : {}),
     goals: last.goals,
   });
 
+  const skippedIsRest = isRestModeActive();
   for (const skipped of daysBetween(lastDay, today)) {
     const steps = (await stepsOnDay(skipped)) ?? 0;
     // Lua wasn't open that day, so nothing planned for it was reached.
@@ -184,7 +194,8 @@ async function closeDays(
       xpEarned: 0,
       healthBefore: before,
       healthAfter: next,
-      fullDay: dayScore(missed) >= 1,
+      fullDay: skippedIsRest ? false : dayScore(missed) >= 1,
+      ...(skippedIsRest ? { restDay: true } : {}),
       goals,
     });
   }
@@ -223,6 +234,7 @@ export function startDailyProgress(): Promise<void> {
     try {
       const [raw] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEY),
+        startRestMode(),
         startXpLedger(),
         startSchedule(),
         startGoalPlans(),
@@ -262,6 +274,7 @@ export function startDailyProgress(): Promise<void> {
             meters: saved.gpsMeters,
             workHours: Math.max(0, saved.hoursStudied - saved.dayStartHours),
             goals: goals ?? [],
+            restDay: saved.restDay,
           },
           today,
         );
@@ -279,6 +292,10 @@ export function startDailyProgress(): Promise<void> {
     currentDay = today;
     dayStartHealth ??= getGameStats().healthRatio;
     subscribeGameStats(onStatsChange);
+    subscribeRestMode(() => {
+      syncStreak();
+      saveDailyProgress();
+    });
     syncStreak();
     saveDailyProgress();
   })();
@@ -306,6 +323,7 @@ export async function checkDayRollover(): Promise<void> {
         meters: getGpsMetersToday(),
         workHours: Math.max(0, stats.hoursStudied - dayStartHours),
         goals,
+        restDay: isRestModeActive(),
       },
       today,
     );

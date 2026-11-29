@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { dayKey } from "@/lib/dayKey";
 import { getGameStats, subscribeGameStats } from "@/lib/gameStats";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
+import { isRestModeActive, startRestMode, subscribeRestMode } from "@/lib/restMode";
 import { getGpsMetersToday } from "@/lib/stepCounter";
 import {
   ARRIVAL_MIN_METERS,
@@ -196,6 +197,14 @@ function syncStepXp(): void {
   if (!state.hydrated) return;
   const steps = getGameStats().stepsToday;
   const earned = Math.floor(steps / STEPS_PER_XP);
+  if (isRestModeActive()) {
+    // Absorb step watermark during Rest Mode so those steps earn 0 XP now and later.
+    const absorbed: Partial<Ledger> = {};
+    if (earned > state.stepXpPaid) absorbed.stepXpPaid = earned;
+    if (!state.stepGoalPaid && steps >= DAILY_STEP_GOAL) absorbed.stepGoalPaid = true;
+    if (Object.keys(absorbed).length > 0) commit(absorbed);
+    return;
+  }
   const next: Partial<Ledger> = {};
   let gained = 0;
   let nextBreakdown: XpDailyBreakdown | null = null;
@@ -228,7 +237,10 @@ export function startXpLedger(): Promise<void> {
   loadPromise = (async () => {
     let saved: Ledger | null = null;
     try {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      const [raw] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEY),
+        startRestMode(),
+      ]);
       if (raw) saved = sanitize(JSON.parse(raw));
     } catch {
       // Start from zero.
@@ -245,6 +257,7 @@ export function startXpLedger(): Promise<void> {
     state = { ...ledger, hydrated: true };
     notify();
     subscribeGameStats(syncStepXp);
+    subscribeRestMode(syncStepXp);
     syncStepXp();
   })();
   return loadPromise;
@@ -262,6 +275,7 @@ export async function measureGoalArrival(goal: LatLngPoint, arrivalId: string): 
   const steps = getGameStats().stepsToday;
   const meters = getGpsMetersToday();
   await startXpLedger();
+  if (isRestModeActive()) return false;
 
   const walkedSteps = steps - state.baselineSteps;
   const walkedMeters = meters - state.baselineMeters;
@@ -282,6 +296,7 @@ export async function measureGoalArrival(goal: LatLngPoint, arrivalId: string): 
 /** Pays a visit's held XP when the first of its goals is ticked off. Returns whether XP was paid. */
 export async function payGoalArrival(arrivalId: string): Promise<boolean> {
   await startXpLedger();
+  if (isRestModeActive()) return false;
   if (!state.unpaidArrivals.includes(arrivalId)) return false;
   commit({
     totalXp: state.totalXp + GOAL_ARRIVAL_XP,
@@ -295,10 +310,11 @@ export async function payGoalArrival(arrivalId: string): Promise<boolean> {
 }
 
 /** Awards bonus XP from Work timer or social interactions (co-op, cheers, challenges, streaks). */
-export async function awardSocialXp(amount: number, source?: SocialXpSource): Promise<void> {
+export async function awardSocialXp(amount: number, source?: SocialXpSource): Promise<boolean> {
   const bonus = Math.max(0, Math.round(amount));
-  if (bonus <= 0) return;
+  if (bonus <= 0) return false;
   await startXpLedger();
+  if (isRestModeActive()) return false;
   commit({
     totalXp: state.totalXp + bonus,
     ...(source
@@ -310,6 +326,7 @@ export async function awardSocialXp(amount: number, source?: SocialXpSource): Pr
         }
       : {}),
   });
+  return true;
 }
 
 /**

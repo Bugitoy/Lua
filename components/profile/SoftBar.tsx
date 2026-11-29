@@ -14,10 +14,19 @@ export const SOFT_BAR = {
   ink: "#15803d",
 } as const;
 
+/** Calm teal tint used when Luarly+ Rest / Sick Day Mode pauses health decay. */
+export const REST_BAR = {
+  borderColor: "#99f6e4",
+  fill: "#ccfbf1",
+  ink: "#0f766e",
+} as const;
+
 type SoftBarProps = {
   /** How full the bar is, 0 to 1. */
   progress: number;
   height?: number;
+  fillColor?: string;
+  borderColor?: string;
   /** Drawn over the bar, e.g. "69 XP". */
   children?: ReactNode;
   accessibilityLabel?: string;
@@ -27,7 +36,14 @@ type SoftBarProps = {
  * A white bar with a soft grey border, filled light green from the left
  * right up to the border, with a straight edge where the fill ends.
  */
-export function SoftBar({ progress, height = SOFT_BAR.height, children, accessibilityLabel }: SoftBarProps) {
+export function SoftBar({
+  progress,
+  height = SOFT_BAR.height,
+  fillColor = SOFT_BAR.fill,
+  borderColor = SOFT_BAR.borderColor,
+  children,
+  accessibilityLabel,
+}: SoftBarProps) {
   const p = Math.min(1, Math.max(0, progress || 0));
   return (
     <View
@@ -40,14 +56,14 @@ export function SoftBar({ progress, height = SOFT_BAR.height, children, accessib
         height,
         borderRadius: SOFT_BAR.radius,
         borderWidth: SOFT_BAR.border,
-        borderColor: SOFT_BAR.borderColor,
+        borderColor,
       }}
     >
       <View className="absolute" style={{ top: SOFT_BAR.inset, bottom: SOFT_BAR.inset, left: SOFT_BAR.inset, right: SOFT_BAR.inset }}>
         {p > 0 ? (
           <View
             // A straight end; the bar's rounded corners clip its start.
-            style={{ height: "100%", width: `${p * 100}%`, backgroundColor: SOFT_BAR.fill }}
+            style={{ height: "100%", width: `${p * 100}%`, backgroundColor: fillColor }}
           />
         ) : null}
       </View>

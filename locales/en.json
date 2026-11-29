@@ -1471,5 +1471,33 @@
       "cloudSyncTitle": "Cloud Backup & Multi-Device Sync",
       "cloudSyncMessage": "Upgrade to Luarly+ to automatically back up your schedule, templates, XP, history, and wardrobe — and sync seamlessly across devices."
     }
+  },
+  "restMode": {
+    "title": "Rest Mode",
+    "healthTitle": "Rest Mode active",
+    "healthSubtitle": "Health & streak paused · 0 XP earned.",
+    "freeSublabel": "Pause health & streak when you need a break",
+    "offSublabel": "Pause health & streak when you need a break",
+    "activeSublabel": "Active · Tap to resume tracking",
+    "lockedOnSublabel": "Active · Locked until tomorrow",
+    "lockedOffSublabel": "Resumed today · Available tomorrow",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "PAUSED",
+    "mapBadge": "REST",
+    "dayChip": "Rest Day",
+    "healthPausedValue": "Paused",
+    "xpPausedBanner": "Rest Mode active · 0 XP earned today",
+    "confirmOnTitle": "Turn on Rest Mode?",
+    "confirmOnMessage": "Health and streak pause with 0 XP earned. Locked until tomorrow.",
+    "enableAction": "Turn on",
+    "confirmOffTitle": "End Rest Mode?",
+    "confirmOffMessage": "Resume normal health, streak, and XP tracking today.",
+    "resumeAction": "Resume",
+    "lockedOnTitle": "Locked until tomorrow",
+    "lockedOnMessage": "Rest Mode stays on until tomorrow.",
+    "lockedOffTitle": "Available tomorrow",
+    "lockedOffMessage": "Rest Mode can be turned back on tomorrow.",
+    "cheerReceivedNoXp": "{{name}} cheered for you!"
   }
 }

@@ -31,6 +31,7 @@ import { getDayStartHours } from "@/lib/dailyProgress";
 import { formatHours } from "@/lib/formatters";
 import { useGameStats } from "@/lib/gameStats";
 import { formatAppDate, getAppLocale } from "@/lib/i18n/formatLocale";
+import { useRestMode } from "@/lib/restMode";
 import { CHEER_FALLBACK_XP } from "@/lib/cheers";
 import {
   COOP_GOAL_BONUS_XP,
@@ -286,6 +287,7 @@ export default function XpBreakdownScreen() {
   const realDailyBreakdown = useXpDailyBreakdown();
   const { devXpBonus } = useAchievements();
   const { stats } = useGameStats();
+  const restMode = useRestMode();
 
   // Snapshot the session once on open so `before` vs `add` stays consistent during playback.
   const [session, setSession] = useState<{
@@ -721,6 +723,17 @@ export default function XpBreakdownScreen() {
             >
               {todayDateLabel}
             </Text>
+            {restMode.active ? (
+              <View
+                className="mt-2.5 flex-row items-center gap-2 rounded-xl px-3 py-2"
+                style={{ backgroundColor: "#f0fdfa", borderWidth: 1, borderColor: "#99f6e4" }}
+              >
+                <Ionicons name="shield-checkmark" size={15} color="#0d9488" />
+                <Text style={{ fontFamily: Pixelify.semibold, fontSize: 12, color: "#0f766e" }}>
+                  {t("restMode.xpPausedBanner")}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           {/* Health-bar-style XP Card (4px #DCFCE7 border + soft shadow) */}

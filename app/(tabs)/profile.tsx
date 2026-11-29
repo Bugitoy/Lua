@@ -17,12 +17,15 @@ import { signOut, useAccount } from "@/lib/account";
 import { useAchievements } from "@/lib/achievementsStore";
 import { showAppAlert } from "@/lib/appAlert";
 import { useBilling } from "@/lib/billing";
+import { dayKey } from "@/lib/dayKey";
 import { useIncomingCount } from "@/lib/friends";
 import { useGameStats } from "@/lib/gameStats";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { useLanguagePreference } from "@/lib/i18n/LanguageProvider";
 import { startOnboardingReplay } from "@/lib/onboarding";
+import { promptToggleRestMode, showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import { useProfile } from "@/lib/profileStore";
+import { useRestMode } from "@/lib/restMode";
 import { useStatsXp } from "@/lib/xp";
 
 
@@ -107,6 +110,11 @@ export default function ProfileScreen() {
   const { profile } = useProfile();
   const account = useAccount();
   const billing = useBilling();
+  const restMode = useRestMode();
+  const today = dayKey();
+  const resting = restMode.active;
+  const lockedOnToday = resting && restMode.activatedDay === today;
+  const lockedOffToday = !resting && restMode.deactivatedDay === today;
   const signedIn = account.status === "signedIn";
   const incomingRequests = useIncomingCount();
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
@@ -305,6 +313,66 @@ export default function ProfileScreen() {
           {t("profile.sections.preferences")}
         </Text>
         <SectionCard>
+          <SettingRow
+            icon={resting ? "shield-checkmark" : "shield-checkmark-outline"}
+            label={t("restMode.title")}
+            sublabel={
+              !billing.isPlus
+                ? t("restMode.freeSublabel")
+                : resting
+                  ? lockedOnToday
+                    ? t("restMode.lockedOnSublabel")
+                    : t("restMode.activeSublabel")
+                  : lockedOffToday
+                    ? t("restMode.lockedOffSublabel")
+                    : t("restMode.offSublabel")
+            }
+            onPress={() => promptToggleRestMode(billing.isPlus)}
+            tintColor="#0d9488"
+            rightElement={
+              !billing.isPlus ? (
+                <View
+                  className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                  style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                >
+                  <Ionicons name="sparkles" size={10} color="#b45309" />
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                    {t("luarlyPlus.limits.plusBadge")}
+                  </Text>
+                </View>
+              ) : resting ? (
+                <View
+                  className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
+                  style={{ backgroundColor: "#0d9488" }}
+                >
+                  {lockedOnToday ? <Ionicons name="lock-closed" size={10} color="#ffffff" /> : null}
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#ffffff" }}>
+                    {t("restMode.onBadge")}
+                  </Text>
+                </View>
+              ) : (
+                <View
+                  className="rounded-full px-2.5 py-1"
+                  style={{
+                    backgroundColor: lockedOffToday ? "#f5f5f5" : "#fafafa",
+                    borderWidth: 1,
+                    borderColor: "#e5e5e5",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: Pixelify.bold,
+                      fontSize: 11,
+                      color: lockedOffToday ? "#a3a3a3" : "#525252",
+                    }}
+                  >
+                    {t("restMode.offBadge")}
+                  </Text>
+                </View>
+              )
+            }
+          />
+          <View className="mx-4 h-px bg-neutral-100" />
           <SettingRow
             icon="notifications-outline"
             label={t("profile.rows.notifications")}

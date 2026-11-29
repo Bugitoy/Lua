@@ -1408,5 +1408,33 @@
       "cloudSyncTitle": "클라우드 백업 및 멀티 기기 동기화",
       "cloudSyncMessage": "Luarly+로 업그레이드하면 일정, 템플릿, XP, 기록, 옷장이 자동 백업되어 여러 기기에서 매끄럽게 동기화됩니다."
     }
+  },
+  "restMode": {
+    "title": "휴식 모드",
+    "healthTitle": "휴식 모드 활성",
+    "healthSubtitle": "체력과 스트릭 일시정지 · XP 0 획득.",
+    "freeSublabel": "휴식이 필요할 때 체력과 스트릭 보호",
+    "offSublabel": "휴식이 필요할 때 체력과 스트릭 보호",
+    "activeSublabel": "켜짐 · 탭하여 기록 재개",
+    "lockedOnSublabel": "켜짐 · 내일까지 잠금",
+    "lockedOffSublabel": "오늘 재개함 · 내일 다시 가능",
+    "onBadge": "ON",
+    "offBadge": "OFF",
+    "pausedPill": "일시정지",
+    "mapBadge": "휴식",
+    "dayChip": "휴식일",
+    "healthPausedValue": "일시정지",
+    "xpPausedBanner": "휴식 모드 활성 · 오늘 XP 0 획득",
+    "confirmOnTitle": "휴식 모드를 켤까요?",
+    "confirmOnMessage": "체력과 스트릭이 일시정지되며 XP를 얻지 않습니다. 내일까지 유지됩니다.",
+    "enableAction": "켜기",
+    "confirmOffTitle": "휴식 모드를 종료할까요?",
+    "confirmOffMessage": "오늘부터 일반 체력, 스트릭, XP 기록을 재개합니다.",
+    "resumeAction": "재개",
+    "lockedOnTitle": "내일까지 잠금",
+    "lockedOnMessage": "휴식 모드는 내일까지 켜진 상태로 유지됩니다.",
+    "lockedOffTitle": "내일 사용 가능",
+    "lockedOffMessage": "휴식 모드는 내일 다시 켤 수 있습니다.",
+    "cheerReceivedNoXp": "{{name}}님이 응원했어요!"
   }
 }

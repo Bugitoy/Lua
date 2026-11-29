@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { memo, useState } from "react";
@@ -6,10 +7,11 @@ import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 
 import { DualLuaSessionView } from "@/components/coop/DualLuaSessionView";
 import { StudyProgressRingSkia } from "@/components/map/StudyProgressRingSkia";
-import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
+import { REST_BAR, SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { NearbyCoopFriend } from "@/lib/coop";
+import { useRestMode } from "@/lib/restMode";
 import { useStudySessionSelector } from "@/lib/studySession";
 
 type MapHealthBarCardProps = {
@@ -71,6 +73,8 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
   onStopStudy,
 }: MapHealthBarCardProps) {
   const { t } = useTranslation();
+  const restMode = useRestMode();
+  const resting = restMode.active;
   const studyStartedAtMs = useStudySessionSelector((s) => (isStudying ? s.startedAtMs : null));
   const timerXpLive = useStudySessionSelector((s) => (isStudying ? s.timerXpLive : 0));
   const timerCapReached = useStudySessionSelector((s) => isStudying && s.timerCapReached);
@@ -118,19 +122,41 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
             accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
             className="active:opacity-80"
           >
-            <Text
-              className="text-left text-sm text-neutral-800"
-              style={{ fontFamily: Pixelify.bold }}
-            >
-              {t("map.healthBar.title")}
-            </Text>
+            <View className="flex-row items-center justify-between">
+              <Text
+                className="text-left text-sm text-neutral-800"
+                style={{ fontFamily: Pixelify.bold }}
+              >
+                {t("map.healthBar.title")}
+              </Text>
+              {resting ? (
+                <View
+                  className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                  style={{ backgroundColor: "#ccfbf1" }}
+                >
+                  <Ionicons name="shield-checkmark" size={11} color="#0f766e" />
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#0f766e" }}>
+                    {t("restMode.mapBadge")}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <View className="mt-1.5">
               <SoftBar
                 progress={healthRatio}
                 height={32}
+                fillColor={resting ? REST_BAR.fill : SOFT_BAR.fill}
+                borderColor={resting ? REST_BAR.borderColor : SOFT_BAR.borderColor}
                 accessibilityLabel={`${t("map.healthBar.title")} ${Math.round(healthRatio * 100)}%`}
               >
-                <Text className="px-3" style={{ fontFamily: Pixelify.bold, fontSize: 12, color: SOFT_BAR.ink }}>
+                <Text
+                  className="px-3"
+                  style={{
+                    fontFamily: Pixelify.bold,
+                    fontSize: 12,
+                    color: resting ? REST_BAR.ink : SOFT_BAR.ink,
+                  }}
+                >
                   {`${Math.round(healthRatio * 100)}%`}
                 </Text>
               </SoftBar>
