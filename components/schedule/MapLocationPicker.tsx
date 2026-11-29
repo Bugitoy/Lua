@@ -16,6 +16,7 @@ import { useMapPinBitmap } from "@/components/map/mapPinMarker";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN, MAP_REGION_DELTA } from "@/constants/mapAssets";
 import { reverseGeocode, type NearbyPlace } from "@/lib/nearbyPlacesProvider";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /** Zoomed-out fallback when we have neither GPS nor a previous pick. */
 const WORLD_REGION_DELTA = 60;
@@ -46,6 +47,7 @@ export function MapLocationPicker({
 }: MapLocationPickerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { isWide, gutter } = useScreenLayout();
   const pickerPin = useMapPinBitmap("destination", false);
   const mapRef = useRef<MapView | null>(null);
 
@@ -201,8 +203,8 @@ export function MapLocationPicker({
       </View>
 
       <View
-        className="absolute left-3 right-3 flex-row items-center rounded-2xl bg-white px-4 py-3"
-        style={[styles.shadow, { top: insets.top + 8 }]}
+        className={`absolute left-3 flex-row items-center rounded-2xl bg-white px-4 py-3 ${isWide ? "" : "right-3"}`}
+        style={[styles.shadow, { top: insets.top + 8 }, isWide ? { width: 440 } : null]}
       >
         <Pressable
           onPress={onCancel}
@@ -239,11 +241,22 @@ export function MapLocationPicker({
         </Pressable>
       ) : null}
 
+      {/* Phones: a bottom sheet. Tablets: a floating card at the bottom centre. */}
       <View
-        className="absolute bottom-0 left-0 right-0 rounded-t-3xl bg-white px-5 pt-4"
+        className={
+          isWide
+            ? "absolute rounded-3xl bg-white px-5 pb-5 pt-4"
+            : "absolute bottom-0 left-0 right-0 rounded-t-3xl bg-white px-5 pt-4"
+        }
         style={[
           styles.shadow,
-          { paddingBottom: Math.max(insets.bottom, 16) + 12 },
+          isWide
+            ? {
+                bottom: Math.max(insets.bottom, 16) + 16,
+                left: gutter(16, 480),
+                right: gutter(16, 480),
+              }
+            : { paddingBottom: Math.max(insets.bottom, 16) + 12 },
         ]}
       >
         <View className="mb-3 flex-row items-center">
