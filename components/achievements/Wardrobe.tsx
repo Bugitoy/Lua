@@ -45,6 +45,8 @@ type WardrobeProps = {
   onPressItem: (id: ItemId) => void;
   onPressSkin: (id: PaletteSkinId) => void;
   onPressCostume: (id: ShopCostumeId) => void;
+  /** Called with the tab that was just opened (not when a tab is closed). */
+  onOpenTab?: (tab: WardrobeTab) => void;
 };
 
 function WardrobeImpl({
@@ -61,11 +63,13 @@ function WardrobeImpl({
   onPressItem,
   onPressSkin,
   onPressCostume,
+  onOpenTab,
 }: WardrobeProps) {
   const { t } = useTranslation();
   const locale = getAppLocale();
   const [openTab, setOpenTab] = useState<WardrobeTab | null>(null);
   const toggleTab = (tab: WardrobeTab) => {
+    if (openTab !== tab) onOpenTab?.(tab);
     setOpenTab((current) => (current === tab ? null : tab));
   };
 

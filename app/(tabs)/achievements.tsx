@@ -66,8 +66,13 @@ import { useScreenLayout } from "@/lib/screenLayout";
 
 const MAX_COLUMN_WIDTH = 430;
 const SIDE_MARGIN = 16;
-/** Space between the Lua pane and the wardrobe pane on landscape tablets. */
+/** Space between the Lua pane and the milestones pane on landscape tablets. */
 const PANE_GAP = 48;
+/**
+ * Spare room around each landscape pane so badges and shadows that poke past the
+ * column (like the Shop's "NEW" tag) aren't clipped by the pane's scroll view.
+ */
+const PANE_BLEED = 12;
 const COUNT_UP = { duration: 1100, easing: Easing.out(Easing.cubic) };
 /** How far the white and bright-green tile flashes trail the counting XP. */
 const FLASH_WHITE_MS = 140;
@@ -332,6 +337,20 @@ export default function AchievementsScreen() {
       ? t("achievements.a11y.avatarWearing", { items: wornNames.join(", ") })
       : t("achievements.a11y.avatar");
 
+  // Landscape tablets: opening Wardrobe or Skins scrolls the Lua pane so the grid is in view.
+  const luaPaneScroll = useRef<ScrollView>(null);
+  const wardrobeY = useRef(0);
+  const onWardrobeLayout = useCallback((e: LayoutChangeEvent) => {
+    wardrobeY.current = e.nativeEvent.layout.y;
+  }, []);
+  const revealWardrobe = useCallback(() => {
+    // Wait a frame for the grid to render so the pane has room to scroll.
+    requestAnimationFrame(() => {
+      // The pane's content starts below its top padding (insets.top + 12); keep a 12 dp margin.
+      luaPaneScroll.current?.scrollTo({ y: wardrobeY.current + insets.top, animated: true });
+    });
+  }, [insets.top]);
+
   // Built once, then placed in one column (phones, portrait tablets) or two panes.
   const luaPane = (
     <>
@@ -426,8 +445,8 @@ export default function AchievementsScreen() {
       </Text>
     </>
   );
-  const wardrobePane = (
-    <>
+  const wardrobe = (
+    <View onLayout={onWardrobeLayout}>
       <Wardrobe
         width={columnWidth}
         icons={sheets.icons}
@@ -442,8 +461,12 @@ export default function AchievementsScreen() {
         onPressItem={onPressItem}
         onPressSkin={onPressSkin}
         onPressCostume={onPressCostume}
+        onOpenTab={isExpanded ? revealWardrobe : undefined}
       />
-
+    </View>
+  );
+  const milestonesPane = (
+    <>
       <View onLayout={onUnlockPathLayout}>
         <UnlockPath
           width={columnWidth}
@@ -474,24 +497,37 @@ export default function AchievementsScreen() {
       {isExpanded ? (
         <View
           className="flex-1 flex-row justify-center"
-          style={{ paddingHorizontal: SIDE_MARGIN, gap: PANE_GAP }}
+          style={{ paddingHorizontal: SIDE_MARGIN - PANE_BLEED, gap: PANE_GAP - 2 * PANE_BLEED }}
         >
+          {/* Left: everything about Lua's look. Right: the milestones path, full height. */}
           <ScrollView
-            style={{ flexGrow: 0, width: columnWidth }}
-            contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32 }}
+            ref={luaPaneScroll}
+            style={{ flexGrow: 0, width: columnWidth + 2 * PANE_BLEED }}
+            contentContainerStyle={{
+              paddingTop: insets.top + 12,
+              paddingBottom: 32,
+              paddingHorizontal: PANE_BLEED,
+            }}
             showsVerticalScrollIndicator={false}
           >
-            <View>{luaPane}</View>
+            <View>
+              {luaPane}
+              {wardrobe}
+            </View>
           </ScrollView>
           <Animated.ScrollView
-            style={{ flexGrow: 0, width: columnWidth }}
+            style={{ flexGrow: 0, width: columnWidth + 2 * PANE_BLEED }}
             onScroll={onScroll}
             scrollEventThrottle={16}
-            contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 32 }}
+            contentContainerStyle={{
+              paddingTop: insets.top + 12,
+              paddingBottom: 32,
+              paddingHorizontal: PANE_BLEED,
+            }}
             showsVerticalScrollIndicator={false}
           >
             {/* Wrapped so the milestones path measures its offset as in the single column. */}
-            <View>{wardrobePane}</View>
+            <View>{milestonesPane}</View>
           </Animated.ScrollView>
         </View>
       ) : (
@@ -509,7 +545,8 @@ export default function AchievementsScreen() {
         >
           <View style={{ width: columnWidth }}>
             {luaPane}
-            {wardrobePane}
+            {wardrobe}
+            {milestonesPane}
           </View>
         </Animated.ScrollView>
       )}
