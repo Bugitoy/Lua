@@ -157,7 +157,7 @@ function page({ slug, doc, description }) {
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/" aria-label="Luarly home"><img src="/logo.svg" alt="" width="32" height="28" /><span>Luarly</span></a>
+        <a class="brand" href="/" aria-label="Luarly home"><span>Luarly</span></a>
         <nav class="site-nav" aria-label="Main">
           <a href="/#how">How it works</a>
           <a href="/#features">Features</a>
@@ -197,7 +197,7 @@ ${sections}
 
     <footer class="site-footer">
       <div class="wrap">
-        <div class="foot-brand"><img src="/logo.svg" alt="" width="32" height="28" /><span class="name">Luarly</span><span class="copy"><span>©</span> ${iso.slice(0, 4)} Luarly</span></div>
+        <div class="foot-brand"><span class="name">Luarly</span><span class="copy"><span>©</span> ${iso.slice(0, 4)} Luarly</span></div>
         <ul class="footer-links">
           <li><a href="/privacy"${slug === "privacy" ? ' aria-current="page"' : ""}>Privacy</a></li>
           <li><a href="/terms"${slug === "terms" ? ' aria-current="page"' : ""}>Terms</a></li>
