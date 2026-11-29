@@ -185,6 +185,7 @@ export default function ProfileScreen() {
           stepsToday={stats.stepsToday}
           distanceMiles={stats.distanceMiles}
           hoursWorked={stats.hoursStudied}
+          isPlus={billing.isPlus}
         />
 
         {/* Luarly+ Membership Entry Card */}

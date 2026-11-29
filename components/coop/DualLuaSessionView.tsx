@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { GlowingInlineText } from "@/components/plus/PlusFlair";
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import type { NearbyCoopFriend } from "@/lib/coop";
@@ -103,13 +104,13 @@ export const DualLuaSessionView = memo(function DualLuaSessionView({
         </View>
 
         <View className="min-w-0 flex-1">
-          <Text
+          <GlowingInlineText
             numberOfLines={1}
-            className="text-neutral-800"
-            style={{ fontFamily: Pixelify.semibold, fontSize: 12 }}
-          >
-            {statusText}
-          </Text>
+            text={statusText}
+            name={primary.displayName}
+            isPlus={primary.isPlus}
+            style={{ color: "#262626", fontFamily: Pixelify.semibold, fontSize: 12 }}
+          />
           {isStudying && isWorkMode && timerXpLive > 0 ? (
             <View className="mt-1 self-start rounded-full bg-amber-100 px-2 py-0.5">
               <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#b45309" }}>

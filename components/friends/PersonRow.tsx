@@ -4,9 +4,12 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { formatXp } from "@/components/achievements/theme";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { useAccount } from "@/lib/account";
+import { useIsPlus } from "@/lib/billing";
 import { NEEDS_CHEER_THRESHOLD } from "@/lib/cheers";
 import type { PublicProfile } from "@/lib/friends";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
@@ -23,6 +26,9 @@ type PersonRowProps = {
 /** Someone else's Lua, name, @username, XP and streak. */
 export function PersonRow({ person, right, onPress, showNeedsCheer }: PersonRowProps) {
   const { t } = useTranslation();
+  const { userId } = useAccount();
+  const myIsPlus = useIsPlus();
+  const personIsPlus = person.isPlus === true || (userId != null && person.id === userId && myIsPlus);
   const needsCheer = showNeedsCheer && person.healthRatio < NEEDS_CHEER_THRESHOLD;
   return (
     <Pressable
@@ -36,13 +42,12 @@ export function PersonRow({ person, right, onPress, showNeedsCheer }: PersonRowP
       </View>
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-1.5">
-          <Text
-            className="shrink text-neutral-900"
-            style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
+          <GlowingUsername
+            text={person.displayName}
+            isPlus={personIsPlus}
+            style={{ fontFamily: Pixelify.semibold, fontSize: 14, color: "#171717", flexShrink: 1 }}
             numberOfLines={1}
-          >
-            {person.displayName}
-          </Text>
+          />
           {needsCheer ? (
             <View
               className="flex-row items-center gap-0.5 rounded-full px-1.5 py-0.5"

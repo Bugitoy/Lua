@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAccount } from "@/lib/account";
 import { parseLook, useMyLook, type AvatarLook } from "@/lib/avatarLook";
+import { useIsPlus } from "@/lib/billing";
 import { weekStart } from "@/lib/calendarGrid";
 import { useDayHistory } from "@/lib/dayHistory";
 import { useFriends } from "@/lib/friends";
@@ -34,6 +35,7 @@ export type LeaderEntry = {
   distanceMiles: number;
   hoursStudied: number;
   streak: number;
+  isPlus?: boolean;
 };
 
 export type LeaderboardStatus = "signedOut" | "loading" | "ready" | "error";
@@ -68,6 +70,7 @@ function toLeaderEntry(row: Record<string, unknown>): LeaderEntry {
     distanceMiles: round1(meters * MILES_PER_METER),
     hoursStudied: round1(workHours),
     streak: typeof row.streak === "number" ? row.streak : 0,
+    isPlus: row.is_plus === true,
   };
 }
 
@@ -182,6 +185,7 @@ export function useMyLeaderEntry(period: LeaderboardPeriod): LeaderEntry {
   const history = useDayHistory();
   const streak = useGameStatsSelector((s) => s.goalStreak);
   const look = useMyLook();
+  const isPlus = useIsPlus();
   const name = t("common.you");
 
   return useMemo(() => {
@@ -217,8 +221,9 @@ export function useMyLeaderEntry(period: LeaderboardPeriod): LeaderEntry {
       distanceMiles: round1(meters * MILES_PER_METER),
       hoursStudied: round1(workHours),
       streak,
+      isPlus,
     };
-  }, [period, today, history, streak, look, name]);
+  }, [period, today, history, streak, look, name, isPlus]);
 }
 
 /** Formats an entry's number for what the board is ranked by: "9/10", "5.8 mi" or "3h 30m". */

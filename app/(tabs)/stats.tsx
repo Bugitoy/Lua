@@ -252,6 +252,7 @@ export default function StatsScreen() {
                     username: entry.username,
                     look: entry.look,
                     streak: entry.streak,
+                    isPlus: entry.isPlus,
                     ...(leaderPeriod === "today"
                       ? {
                           todayGoalsDone: entry.goalsDone,

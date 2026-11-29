@@ -330,6 +330,7 @@ export function stopStudySession(): number {
         pushCoopCelebration({
           friendName: partner.displayName,
           friendLook: partner.look,
+          friendIsPlus: partner.isPlus,
           placeName: meta?.location || meta?.title || partner.placeName,
           hasCoopGoal: false,
           hasWalkTogether: false,

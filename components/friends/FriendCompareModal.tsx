@@ -37,6 +37,7 @@ import {
 } from "@/components/achievements/stageArt";
 import { formatXp } from "@/components/achievements/theme";
 import { openPersonMenu } from "@/components/friends/personMenu";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -93,6 +94,7 @@ export type FriendCompareTarget = {
   streak?: number;
   healthRatio?: number;
   challengeWins?: number;
+  isPlus?: boolean;
   /** Optional today figures already known by the caller (e.g. today's leaderboard). */
   todayGoalsDone?: number;
   todayGoalsTotal?: number;
@@ -368,7 +370,7 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
         );
       }
     },
-    [friendId, challengeBusy, card?.displayName, friend?.displayName, t],
+    [friendId, challengeBusy, card?.displayName, friend?.displayName, onClose, t],
   );
 
   const onPressChallenge = useCallback(() => {
@@ -619,13 +621,13 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
             <View className="w-full flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1">
                 <View className="flex-row items-center gap-2">
-                  <Text
-                    className="shrink text-xl text-neutral-900"
-                    style={{ fontFamily: Pixelify.bold }}
+                  <GlowingUsername
+                    text={displayName}
+                    isPlus={card?.isPlus ?? friend?.isPlus ?? false}
+                    style={{ fontFamily: Pixelify.bold, fontSize: 20, color: "#171717", flexShrink: 1 }}
+                    sparkleSize={14}
                     numberOfLines={1}
-                  >
-                    {displayName}
-                  </Text>
+                  />
                   {friendWins > 0 ? (
                     <View className="flex-row items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5">
                       <Ionicons name="trophy" size={12} color="#d97706" />
@@ -699,13 +701,15 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
                     onPress={() => onTapSprite("me")}
                     accessibilityLabel={t("common.you")}
                   />
-                  <Text
-                    className="mt-1 text-center text-sm text-neutral-900"
-                    style={{ fontFamily: Pixelify.bold }}
-                    numberOfLines={1}
-                  >
-                    {t("common.you")}
-                  </Text>
+                  <View className="mt-1">
+                    <GlowingUsername
+                      text={t("common.you")}
+                      isPlus={billing.isPlus}
+                      centered
+                      style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#171717", textAlign: "center" }}
+                      numberOfLines={1}
+                    />
+                  </View>
                   <Text
                     className="text-center text-xs text-neutral-600"
                     style={{ fontFamily: Pixelify.medium }}
@@ -752,13 +756,15 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
                       </Text>
                     </Animated.View>
                   </View>
-                  <Text
-                    className="mt-1 text-center text-sm text-neutral-900"
-                    style={{ fontFamily: Pixelify.bold }}
-                    numberOfLines={1}
-                  >
-                    {displayName}
-                  </Text>
+                  <View className="mt-1">
+                    <GlowingUsername
+                      text={displayName}
+                      isPlus={card?.isPlus ?? friend?.isPlus ?? false}
+                      centered
+                      style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#171717", textAlign: "center" }}
+                      numberOfLines={1}
+                    />
+                  </View>
                   <Text
                     className="text-center text-xs text-neutral-600"
                     style={{ fontFamily: Pixelify.medium }}
@@ -781,29 +787,32 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
             {/* Side-by-side stats table */}
             <View className="mt-3 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50">
               <View className="flex-row items-center bg-neutral-100 px-3.5 py-2">
-                <Text
-                  className="flex-1 text-xs"
+                <GlowingUsername
+                  text={t("common.you")}
+                  isPlus={billing.isPlus}
                   style={{
+                    flex: 1,
+                    fontSize: 12,
                     fontFamily: Pixelify.bold,
                     color: focusSide === "me" ? LUA_GREEN : "#404040",
                   }}
                   numberOfLines={1}
-                >
-                  {t("common.you")}
-                </Text>
+                />
                 <Text className="w-24 text-center text-[11px] uppercase text-neutral-400" style={{ fontFamily: Pixelify.semibold }}>
                   {t("friendCard.stats.header")}
                 </Text>
-                <Text
-                  className="flex-1 text-right text-xs"
+                <GlowingUsername
+                  text={displayName}
+                  isPlus={card?.isPlus ?? friend?.isPlus ?? false}
                   style={{
+                    flex: 1,
+                    textAlign: "right",
+                    fontSize: 12,
                     fontFamily: Pixelify.bold,
                     color: focusSide === "friend" ? LUA_GREEN : "#404040",
                   }}
                   numberOfLines={1}
-                >
-                  {displayName}
-                </Text>
+                />
               </View>
 
               {compareRows.map((row, idx) => {

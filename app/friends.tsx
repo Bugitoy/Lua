@@ -22,10 +22,12 @@ import { FriendQr } from "@/components/friends/FriendQr";
 import { openPersonMenu } from "@/components/friends/personMenu";
 import { PersonRow, SmallButton, StatusPill } from "@/components/friends/PersonRow";
 import { ChallengesSection, SharedStreaksSection } from "@/components/friends/SocialCards";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
+import { useIsPlus } from "@/lib/billing";
 import { refreshCoop, useCoop } from "@/lib/coop";
 import { friendQrValue, inviteLink } from "@/lib/invite";
 import {
@@ -86,6 +88,7 @@ export default function FriendsScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const account = useAccount();
+  const isPlus = useIsPlus();
   const { status, connections } = useFriends();
   const { challenges, streaks, nudgedToday } = useSocial();
   const { invites: coopInvites } = useCoop();
@@ -485,9 +488,15 @@ export default function FriendsScreen() {
             >
               {account.friendCode ?? ""}
             </Text>
-            <Text className="text-sm text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
-              @{account.username ?? ""}
-            </Text>
+            <GlowingUsername
+              text={`@${account.username ?? ""}`}
+              isPlus={isPlus}
+              style={{
+                fontFamily: isPlus ? Pixelify.semibold : Pixelify.regular,
+                fontSize: 14,
+                color: "#737373",
+              }}
+            />
             <View className="mt-5 w-full flex-row gap-2">
               <Pressable
                 onPress={onShareCode}

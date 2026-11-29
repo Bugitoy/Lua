@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 
 import { getAccount, useAccount } from "@/lib/account";
 import { parseLook, useMyLook, type AvatarLook } from "@/lib/avatarLook";
+import { getBillingState } from "@/lib/billing";
 import { checkCoopBonuses } from "@/lib/coop";
 import { dayKey } from "@/lib/dayKey";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
@@ -33,6 +34,7 @@ export type PinReactor = {
   username: string;
   displayName: string;
   look: AvatarLook;
+  isPlus: boolean;
   reaction: PinReaction;
   createdAt: string;
 };
@@ -47,6 +49,7 @@ export type FriendArrivalPin = {
   streak: number;
   healthRatio: number;
   challengeWins: number;
+  isPlus: boolean;
   placeName: string;
   latitude: number;
   longitude: number;
@@ -90,6 +93,7 @@ function parseReactors(raw: unknown): PinReactor[] {
       username,
       displayName: String(r.display_name || username),
       look: parseLook(r.look),
+      isPlus: r.is_plus === true,
       reaction,
       createdAt: String(r.created_at ?? ""),
     });
@@ -113,6 +117,7 @@ function parsePin(row: Record<string, unknown>): FriendArrivalPin {
     streak: typeof row.streak === "number" ? row.streak : 0,
     healthRatio: Math.min(1, Math.max(0, rawHealth)),
     challengeWins: typeof row.challenge_wins === "number" ? row.challenge_wins : 0,
+    isPlus: row.is_plus === true,
     placeName: String(row.place_name ?? ""),
     latitude: typeof row.latitude === "number" ? row.latitude : 0,
     longitude: typeof row.longitude === "number" ? row.longitude : 0,
@@ -294,6 +299,7 @@ export function useFriendArrivalPins(active: boolean) {
               username: myUsername,
               displayName: myName,
               look: myLook,
+              isPlus: getBillingState().isPlus,
               reaction,
               createdAt: new Date().toISOString(),
             },

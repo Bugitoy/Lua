@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { PixelReactionIcon } from "@/components/map/PixelReactionIcon";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useAccount } from "@/lib/account";
 import type { PinReaction, PinReactor } from "@/lib/arrivalPins";
+import { useIsPlus } from "@/lib/billing";
 
 const REACTION_META: Record<
   PinReaction,
@@ -40,6 +42,7 @@ type PinReactorsModalProps = {
 export function PinReactorsModal({ target, onClose }: PinReactorsModalProps) {
   const { t } = useTranslation();
   const { userId: myUserId } = useAccount();
+  const isPlus = useIsPlus();
   const [tab, setTab] = useState<FilterTab>("all");
 
   useEffect(() => {
@@ -199,13 +202,12 @@ export function PinReactorsModal({ target, onClose }: PinReactorsModalProps) {
                       <SpriteAvatar look={reactor.look} backdrop="#f5f5f5" size={40} />
                       <View className="min-w-0 flex-1">
                         <View className="flex-row items-center gap-1.5">
-                          <Text
-                            className="shrink text-neutral-900"
-                            style={{ fontFamily: Pixelify.bold, fontSize: 14 }}
+                          <GlowingUsername
+                            text={reactor.displayName}
+                            isPlus={isMe ? isPlus : reactor.isPlus}
+                            style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#171717", flexShrink: 1 }}
                             numberOfLines={1}
-                          >
-                            {reactor.displayName}
-                          </Text>
+                          />
                           {isMe ? (
                             <View className="rounded-md bg-emerald-50 px-1.5 py-0.5">
                               <Text

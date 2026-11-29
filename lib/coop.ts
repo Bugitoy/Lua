@@ -60,6 +60,7 @@ export type CoopCelebration = {
   id: string;
   friendName: string;
   friendLook: AvatarLook;
+  friendIsPlus?: boolean;
   placeName: string;
   hasCoopGoal: boolean;
   hasWalkTogether: boolean;
@@ -72,6 +73,7 @@ export type NearbyCoopFriend = {
   username: string;
   displayName: string;
   look: AvatarLook;
+  isPlus?: boolean;
   placeName: string;
   isStudying: boolean;
   studyMode: "work" | "typed" | "untyped" | null;
@@ -123,6 +125,7 @@ function parsePerson(row: Record<string, unknown>): SocialPerson {
     streak: typeof row.friend_streak === "number" ? row.friend_streak : 0,
     healthRatio: Math.min(1, Math.max(0, rawHealth)),
     challengeWins: typeof row.friend_challenge_wins === "number" ? row.friend_challenge_wins : 0,
+    isPlus: row.friend_is_plus === true,
   };
 }
 
@@ -384,6 +387,7 @@ type RawBonusRow = {
   friend_username?: unknown;
   friend_display_name?: unknown;
   friend_look?: unknown;
+  friend_is_plus?: unknown;
   place_name?: unknown;
   kind?: unknown;
   xp?: unknown;
@@ -394,6 +398,7 @@ function groupBonusesByFriend(rows: RawBonusRow[]): {
   friendId: string;
   friendName: string;
   friendLook: AvatarLook;
+  friendIsPlus: boolean;
   placeName: string;
   hasCoopGoal: boolean;
   hasWalkTogether: boolean;
@@ -405,6 +410,7 @@ function groupBonusesByFriend(rows: RawBonusRow[]): {
       friendId: string;
       friendName: string;
       friendLook: AvatarLook;
+      friendIsPlus: boolean;
       placeName: string;
       hasCoopGoal: boolean;
       hasWalkTogether: boolean;
@@ -421,6 +427,7 @@ function groupBonusesByFriend(rows: RawBonusRow[]): {
     if (existing) {
       if (kind === "coop_goal") existing.hasCoopGoal = true;
       if (kind === "walk_together") existing.hasWalkTogether = true;
+      if (r.friend_is_plus === true) existing.friendIsPlus = true;
       existing.totalXp += xp;
     } else {
       const username = String(r.friend_username ?? "");
@@ -428,6 +435,7 @@ function groupBonusesByFriend(rows: RawBonusRow[]): {
         friendId,
         friendName: String(r.friend_display_name || username || i18n.t("cheers.receivedSomeone")),
         friendLook: parseLook(r.friend_look),
+        friendIsPlus: r.friend_is_plus === true,
         placeName: String(r.place_name ?? ""),
         hasCoopGoal: kind === "coop_goal",
         hasWalkTogether: kind === "walk_together",
@@ -466,6 +474,7 @@ export async function checkCoopBonuses(pinId: string): Promise<number> {
       pushCoopCelebration({
         friendName: g.friendName,
         friendLook: g.friendLook,
+        friendIsPlus: g.friendIsPlus,
         placeName: g.placeName,
         hasCoopGoal: g.hasCoopGoal,
         hasWalkTogether: g.hasWalkTogether,
@@ -514,6 +523,7 @@ export async function claimIncomingCoopBonuses(): Promise<number> {
       pushCoopCelebration({
         friendName: g.friendName,
         friendLook: g.friendLook,
+        friendIsPlus: g.friendIsPlus,
         placeName: g.placeName,
         hasCoopGoal: g.hasCoopGoal,
         hasWalkTogether: g.hasWalkTogether,
@@ -577,6 +587,7 @@ function parseNearbyFriend(row: Record<string, unknown>): NearbyCoopFriend {
     username,
     displayName: String(row.display_name || username),
     look: parseLook(row.look),
+    isPlus: row.is_plus === true,
     placeName: String(row.place_name ?? ""),
     isStudying: row.is_studying === true,
     studyMode,

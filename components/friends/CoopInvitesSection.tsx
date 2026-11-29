@@ -6,6 +6,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { SmallButton, StatusPill } from "@/components/friends/PersonRow";
+import { GlowingInlineText } from "@/components/plus/PlusFlair";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { showAppNotice } from "@/lib/appAlert";
@@ -55,6 +56,7 @@ function toCompareTarget(person: SocialPerson): FriendCompareTarget {
     streak: person.streak,
     healthRatio: person.healthRatio,
     challengeWins: person.challengeWins,
+    isPlus: person.isPlus,
   };
 }
 
@@ -180,15 +182,17 @@ export function CoopInvitesSection({
                     >
                       {inv.placeName}
                     </Text>
-                    <Text
+                    <GlowingInlineText
                       numberOfLines={1}
-                      className="mt-0.5 text-neutral-400"
-                      style={{ fontFamily: Pixelify.regular, fontSize: 10 }}
-                    >
-                      {inv.isSender
-                        ? t("coop.invites.sentMeta", { name: inv.friend.displayName, when })
-                        : t("coop.invites.fromMeta", { name: inv.friend.displayName, when })}
-                    </Text>
+                      text={
+                        inv.isSender
+                          ? t("coop.invites.sentMeta", { name: inv.friend.displayName, when })
+                          : t("coop.invites.fromMeta", { name: inv.friend.displayName, when })
+                      }
+                      name={inv.friend.displayName}
+                      isPlus={inv.friend.isPlus}
+                      style={{ fontFamily: Pixelify.regular, fontSize: 10, color: "#a3a3a3", marginTop: 2 }}
+                    />
                   </View>
 
                   {!inv.isSender && inv.status === "pending" ? (

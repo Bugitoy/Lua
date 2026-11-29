@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -32,9 +33,12 @@ export function LeaderRow({ entry, rank, value, showDetails, onPress }: LeaderRo
       <RankBadge rank={rank} />
       <SpriteAvatar look={entry.look} size={40} />
       <View className="min-w-0 flex-1">
-        <Text className="text-neutral-900" style={{ fontFamily: Pixelify.semibold, fontSize: 14 }} numberOfLines={1}>
-          {entry.name}
-        </Text>
+        <GlowingUsername
+          text={entry.name}
+          isPlus={entry.isPlus}
+          style={{ fontFamily: Pixelify.semibold, fontSize: 14, color: "#171717" }}
+          numberOfLines={1}
+        />
         {showDetails ? (
           <View className="mt-0.5 flex-row items-center gap-2">
             {entry.username ? (
@@ -77,9 +81,12 @@ export function MyLeaderRow({ entry, rank, value, showStreak }: MyLeaderRowProps
       <MySpriteAvatar size={40} ringWidth={2} ringColor={LUA_GREEN} />
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-1.5">
-          <Text className="text-neutral-900" style={{ fontFamily: Pixelify.bold, fontSize: 14 }}>
-            {entry.name}
-          </Text>
+          <GlowingUsername
+            text={entry.name}
+            isPlus={entry.isPlus}
+            style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#171717" }}
+            numberOfLines={1}
+          />
           <View className="rounded px-1.5 py-0.5" style={{ backgroundColor: `${LUA_GREEN}22` }}>
             <Text style={{ fontFamily: Pixelify.bold, fontSize: 9, color: LUA_GREEN }}>
               {t("stats.leaderboard.youBadge")}

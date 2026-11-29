@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { SmallButton, StatusPill } from "@/components/friends/PersonRow";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -57,6 +58,7 @@ function toCompareTarget(person: SocialPerson): FriendCompareTarget {
     streak: person.streak,
     healthRatio: person.healthRatio,
     challengeWins: person.challengeWins,
+    isPlus: person.isPlus,
   };
 }
 
@@ -71,6 +73,7 @@ export function ChallengesSection({
 }) {
   const { t } = useTranslation();
   const { userId } = useAccount();
+  const { isPlus } = useBilling();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (challenges.length === 0) return null;
@@ -151,13 +154,12 @@ export function ChallengesSection({
                 <View className="flex-row items-center gap-3">
                   <SpriteAvatar look={c.opponent.look} backdrop="transparent" size={40} />
                   <View className="min-w-0 flex-1">
-                    <Text
-                      className="text-neutral-900"
-                      style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
+                    <GlowingUsername
+                      text={c.opponent.displayName}
+                      isPlus={c.opponent.isPlus}
+                      style={{ fontFamily: Pixelify.semibold, fontSize: 14, color: "#171717" }}
                       numberOfLines={1}
-                    >
-                      {c.opponent.displayName}
-                    </Text>
+                    />
                     <View className="mt-0.5 flex-row items-center gap-1.5">
                       <Ionicons
                         name={c.metric === "distance" ? "footsteps" : "briefcase-outline"}
@@ -216,6 +218,7 @@ export function ChallengesSection({
                   <View className="mt-3 gap-1.5">
                     <ProgressLine
                       label={t("common.you")}
+                      isPlus={isPlus}
                       value={formatMetric(c, c.myValue)}
                       percent={myPct}
                       color={LUA_GREEN}
@@ -223,6 +226,7 @@ export function ChallengesSection({
                     />
                     <ProgressLine
                       label={c.opponent.displayName}
+                      isPlus={c.opponent.isPlus}
                       value={formatMetric(c, c.opponentValue)}
                       percent={oppPct}
                       color="#64748b"
@@ -241,12 +245,14 @@ export function ChallengesSection({
 
 function ProgressLine({
   label,
+  isPlus = false,
   value,
   percent,
   color,
   highlight,
 }: {
   label: string;
+  isPlus?: boolean;
   value: string;
   percent: number;
   color: string;
@@ -255,13 +261,17 @@ function ProgressLine({
   return (
     <View>
       <View className="mb-1 flex-row items-center justify-between">
-        <Text
-          className="shrink text-xs text-neutral-600"
-          style={{ fontFamily: highlight ? Pixelify.bold : Pixelify.regular }}
+        <GlowingUsername
+          text={label}
+          isPlus={isPlus}
+          style={{
+            fontFamily: highlight || isPlus ? Pixelify.bold : Pixelify.regular,
+            fontSize: 12,
+            color: "#525252",
+            flexShrink: 1,
+          }}
           numberOfLines={1}
-        >
-          {label}
-        </Text>
+        />
         <Text
           className="text-xs"
           style={{ fontFamily: Pixelify.bold, color: highlight ? color : "#525252" }}
@@ -373,13 +383,12 @@ export function SharedStreaksSection({
                 <SpriteAvatar look={s.friend.look} backdrop="transparent" size={40} />
                 <View className="min-w-0 flex-1">
                   <View className="flex-row items-center gap-1.5">
-                    <Text
-                      className="shrink text-neutral-900"
-                      style={{ fontFamily: Pixelify.semibold, fontSize: 14 }}
+                    <GlowingUsername
+                      text={s.friend.displayName}
+                      isPlus={s.friendIsPlus || s.friend.isPlus}
+                      style={{ fontFamily: Pixelify.semibold, fontSize: 14, color: "#171717", flexShrink: 1 }}
                       numberOfLines={1}
-                    >
-                      {s.friend.displayName}
-                    </Text>
+                    />
                     {s.status === "active" ? (
                       <View
                         className="flex-row items-center gap-0.5 rounded-full px-2 py-0.5"

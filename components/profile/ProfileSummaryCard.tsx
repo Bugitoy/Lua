@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatXp } from "@/components/achievements/theme";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { SOFT_BAR, SoftBar } from "@/components/profile/SoftBar";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
@@ -31,6 +32,7 @@ type ProfileSummaryCardProps = {
   stepsToday: number;
   distanceMiles: number;
   hoursWorked: number;
+  isPlus?: boolean;
 };
 
 /**
@@ -51,6 +53,7 @@ export function ProfileSummaryCard({
   stepsToday,
   distanceMiles,
   hoursWorked,
+  isPlus = false,
 }: ProfileSummaryCardProps) {
   const { t } = useTranslation();
   const locale = getAppLocale();
@@ -115,13 +118,16 @@ export function ProfileSummaryCard({
         </View>
 
         {/* Name and handle */}
-        <Text
-          numberOfLines={1}
-          className="mt-1 text-center text-neutral-900"
-          style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
-        >
-          {displayName}
-        </Text>
+        <View className="mt-1">
+          <GlowingUsername
+            text={displayName}
+            isPlus={isPlus}
+            centered
+            sparkleSize={14}
+            style={{ fontFamily: Pixelify.bold, fontSize: 18, color: "#171717", textAlign: "center" }}
+            numberOfLines={1}
+          />
+        </View>
         <Text numberOfLines={1} className="text-center text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 13 }}>
           {handle}
         </Text>

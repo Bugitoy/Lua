@@ -167,6 +167,7 @@ export default function LeaderboardScreen() {
                       username: entry.username,
                       look: entry.look,
                       streak: entry.streak,
+                      isPlus: entry.isPlus,
                       ...(period === "today"
                         ? {
                             todayGoalsDone: entry.goalsDone,

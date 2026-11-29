@@ -37,6 +37,7 @@ export type SocialPerson = {
   xp: number;
   healthRatio: number;
   challengeWins: number;
+  isPlus?: boolean;
 };
 
 export type ChallengeItem = {
@@ -145,6 +146,7 @@ function toPerson(row: Record<string, unknown>, prefix: "opponent_" | "friend_")
     healthRatio: Math.min(1, Math.max(0, rawHealth)),
     challengeWins:
       typeof row[`${prefix}challenge_wins`] === "number" ? (row[`${prefix}challenge_wins`] as number) : 0,
+    isPlus: row[`${prefix}is_plus`] === true,
   };
 }
 

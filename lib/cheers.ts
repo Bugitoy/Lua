@@ -42,6 +42,7 @@ export type FriendCardData = {
   streak: number;
   healthRatio: number;
   challengeWins: number;
+  isPlus?: boolean;
   todayGoalsDone: number;
   todayGoalsTotal: number;
   todaySteps: number;
@@ -118,6 +119,7 @@ export async function fetchFriendCard(
     streak: typeof row.streak === "number" ? row.streak : 0,
     healthRatio: Math.min(1, Math.max(0, rawHealth)),
     challengeWins: typeof row.challenge_wins === "number" ? row.challenge_wins : 0,
+    isPlus: row.is_plus === true,
     todayGoalsDone: typeof row.today_goals_done === "number" ? row.today_goals_done : 0,
     todayGoalsTotal: typeof row.today_goals_total === "number" ? row.today_goals_total : 0,
     todaySteps: typeof row.today_steps === "number" ? row.today_steps : 0,

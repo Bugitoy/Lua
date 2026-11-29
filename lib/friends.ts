@@ -23,6 +23,7 @@ export type PublicProfile = {
   streak: number;
   healthRatio: number;
   challengeWins: number;
+  isPlus?: boolean;
 };
 
 /** friend: both agreed. incoming: they asked you. outgoing: you asked them. */
@@ -90,6 +91,7 @@ function toProfile(row: Record<string, unknown>): PublicProfile {
     streak: typeof row.streak === "number" ? row.streak : 0,
     healthRatio: Math.min(1, Math.max(0, rawHealth)),
     challengeWins: typeof row.challenge_wins === "number" ? row.challenge_wins : 0,
+    isPlus: row.is_plus === true,
   };
 }
 

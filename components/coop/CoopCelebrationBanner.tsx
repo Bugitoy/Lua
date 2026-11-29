@@ -13,6 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GlowingInlineText } from "@/components/plus/PlusFlair";
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -135,13 +136,20 @@ export function CoopCelebrationBanner() {
                   </Text>
                 </View>
               </View>
-              <Text
+              <GlowingInlineText
                 numberOfLines={2}
-                className="mt-0.5 pr-4 text-neutral-600"
-                style={{ fontFamily: Pixelify.regular, fontSize: 12, lineHeight: 16 }}
-              >
-                {subtitle}
-              </Text>
+                text={subtitle}
+                name={current.friendName}
+                isPlus={current.friendIsPlus}
+                style={{
+                  marginTop: 2,
+                  paddingRight: 16,
+                  color: "#525252",
+                  fontFamily: Pixelify.regular,
+                  fontSize: 12,
+                  lineHeight: 16,
+                }}
+              />
 
               {!current.isStudySession && (current.hasCoopGoal || current.hasWalkTogether) ? (
                 <View className="mt-2 flex-row items-center gap-1.5">

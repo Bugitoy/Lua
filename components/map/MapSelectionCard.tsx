@@ -10,10 +10,12 @@ import type { FriendCompareTarget } from "@/components/friends/FriendCompareModa
 import type { MapSelection } from "@/components/map/GeoMapView";
 import { PinReactorsModal, type PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { PixelReactionIcon } from "@/components/map/PixelReactionIcon";
+import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { LocationCoords } from "@/hooks/useLocation";
+import { useIsPlus } from "@/lib/billing";
 import {
   findMyPinForGoal,
   HOME_PRIVACY_RADIUS_METERS,
@@ -169,15 +171,30 @@ function IconBubble({ children }: { children: ReactNode }) {
   );
 }
 
-function Header({ icon, eyebrow, title, subtitle }: { icon: ReactNode; eyebrow?: ReactNode; title: string; subtitle?: string }) {
+function Header({
+  icon,
+  eyebrow,
+  title,
+  titlePlus = false,
+  subtitle,
+}: {
+  icon: ReactNode;
+  eyebrow?: ReactNode;
+  title: string;
+  titlePlus?: boolean;
+  subtitle?: string;
+}) {
   return (
     <View className="flex-row items-center gap-3 pr-9">
       {icon}
       <View className="min-w-0 flex-1">
         {eyebrow}
-        <Text numberOfLines={2} style={{ fontFamily: Pixelify.bold, fontSize: 17, lineHeight: 21, color: INK }}>
-          {title}
-        </Text>
+        <GlowingUsername
+          text={title}
+          isPlus={titlePlus}
+          numberOfLines={2}
+          style={{ fontFamily: Pixelify.bold, fontSize: 17, lineHeight: 21, color: INK }}
+        />
         {subtitle ? (
           <Text numberOfLines={1} style={{ fontFamily: Pixelify.medium, fontSize: 12, color: MUTED }}>
             {subtitle}
@@ -445,6 +462,7 @@ function YouBody({
 }) {
   const { t } = useTranslation();
   const { profile } = useProfile();
+  const isPlus = useIsPlus();
   const steps = useGameStatsSelector((s) => s.stepsToday);
   const milesText = useGameStatsSelector((s) => formatMiles(s.distanceMiles));
   const workText = useGameStatsSelector((s) => formatHours(s.hoursStudied));
@@ -466,6 +484,7 @@ function YouBody({
           <Text style={{ fontFamily: Pixelify.bold, fontSize: 12, color: LUA_GREEN }}>{t("map.markers.you")}</Text>
         }
         title={profile.displayName}
+        titlePlus={isPlus}
         subtitle={t(moving ? "map.card.walking" : "map.card.standingStill")}
       />
       <SpriteStatsRow
@@ -668,6 +687,7 @@ function FriendPinBody({
           </Text>
         }
         title={pin.displayName}
+        titlePlus={pin.isPlus}
         subtitle={away ? `${pin.placeName} · ${away}` : pin.placeName}
       />
 
@@ -735,6 +755,7 @@ function FriendPinBody({
               streak: pin.streak,
               healthRatio: pin.healthRatio,
               challengeWins: pin.challengeWins,
+              isPlus: pin.isPlus,
               todayGoalsDone: pin.todayGoalsDone,
               todayGoalsTotal: pin.todayGoalsTotal,
               todaySteps: pin.todaySteps,
