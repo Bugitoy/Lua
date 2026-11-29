@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+
+const SUPPORT_EMAIL = "support@luarly.com";
 
 type LegalSection = {
   title: string;
@@ -19,6 +21,24 @@ type LegalDocumentScreenProps = {
   intro?: string[];
   sections: LegalSection[];
 };
+
+function renderBodyWithEmailLink(body: string) {
+  if (!body.includes(SUPPORT_EMAIL)) return body;
+  const parts = body.split(SUPPORT_EMAIL);
+  return parts.map((part, idx) => (
+    <Text key={`part-${idx}`}>
+      {part}
+      {idx < parts.length - 1 ? (
+        <Text
+          onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
+          style={{ fontFamily: Pixelify.medium, color: LUA_GREEN }}
+        >
+          {SUPPORT_EMAIL}
+        </Text>
+      ) : null}
+    </Text>
+  ));
+}
 
 export function LegalDocumentScreen({
   title,
@@ -100,7 +120,7 @@ export function LegalDocumentScreen({
                 className="text-sm leading-6 text-neutral-600"
                 style={{ fontFamily: Pixelify.regular }}
               >
-                {section.body}
+                {renderBodyWithEmailLink(section.body)}
               </Text>
             </View>
           ))}

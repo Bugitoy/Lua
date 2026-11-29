@@ -26,6 +26,7 @@ const SECTION_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   gameplay: "heart-outline",
   schedule: "calendar-outline",
   gps: "navigate-outline",
+  plus: "sparkles-outline",
   account: "cloud-outline",
 };
 
