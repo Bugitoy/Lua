@@ -165,6 +165,10 @@ type AddScheduleModalProps = {
   lockDate?: boolean;
   /** Editing one day of a repeating goal: ask "This goal only / This and future goals" on save. */
   askScope?: boolean;
+  /** Template blueprint mode: hides Date, Repeat, Co-op invites, and per-day Free caps. */
+  templateMode?: boolean;
+  /** Optional delete action (used when editing a goal inside a template). */
+  onDelete?: () => void;
 };
 
 /**
@@ -182,6 +186,8 @@ export const AddScheduleModal = memo(function AddScheduleModal({
   editing = null,
   lockDate = false,
   askScope = false,
+  templateMode = false,
+  onDelete,
 }: AddScheduleModalProps) {
   const [mounted, setMounted] = useState(visible);
   const [prevVisible, setPrevVisible] = useState(visible);
@@ -191,6 +197,7 @@ export const AddScheduleModal = memo(function AddScheduleModal({
     defaultDay,
     lockDate,
     askScope,
+    templateMode,
   }));
 
   if (visible !== prevVisible) {
@@ -203,6 +210,7 @@ export const AddScheduleModal = memo(function AddScheduleModal({
         defaultDay,
         lockDate,
         askScope,
+        templateMode,
       }));
     }
   }
@@ -226,6 +234,8 @@ export const AddScheduleModal = memo(function AddScheduleModal({
       editing={session.editing}
       lockDate={session.lockDate}
       askScope={session.askScope}
+      templateMode={session.templateMode}
+      onDelete={onDelete}
     />
   );
 });
@@ -241,6 +251,8 @@ function AddScheduleSheet({
   editing = null,
   lockDate = false,
   askScope = false,
+  templateMode = false,
+  onDelete,
 }: AddScheduleModalProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -460,7 +472,7 @@ function AddScheduleSheet({
     goalDay === today ? scheduledItems.length : plansOn(goalDay, goalPlans).length;
   const editingSameDay = editing != null && editing.day === goalDay;
   const dayAtFreeLimit =
-    !isPlus && !editingSameDay && dayGoalCount >= FREE_MAX_GOALS_PER_DAY;
+    !templateMode && !isPlus && !editingSameDay && dayGoalCount >= FREE_MAX_GOALS_PER_DAY;
 
   const closeAllForUpgrade = useCallback(() => {
     Keyboard.dismiss();
@@ -490,16 +502,16 @@ function AddScheduleSheet({
           { latitude: place.latitude, longitude: place.longitude },
           { latitude: profile.home.latitude, longitude: profile.home.longitude },
         ) <= HOME_PRIVACY_RADIUS_METERS);
-    const validInviteIds = !isPrivate && !isNearHome ? inviteIds : [];
+    const validInviteIds = !templateMode && !isPrivate && !isNearHome ? inviteIds : [];
     const firstInviteeName =
       validInviteIds.length > 0
         ? connections.find((c) => c.relation === "friend" && c.id === validInviteIds[0])?.displayName
         : undefined;
-    const existingCoopWith = editing?.fields.coopWith;
+    const existingCoopWith = templateMode ? undefined : editing?.fields.coopWith;
     onSave({
       day: goalDay,
-      repeat: savedRule,
-      until: savedUntil,
+      repeat: templateMode ? null : savedRule,
+      until: templateMode ? null : savedUntil,
       fields: {
         themeKey: theme,
         time: time
@@ -521,7 +533,7 @@ function AddScheduleSheet({
       },
     }, scope, validInviteIds);
     onClose();
-  }, [connections, editing?.fields.coopWith, fallbackTime, goalDay, inviteIds, isPrivate, note, onClose, onSave, profile.home, savedRule, savedUntil, t, theme, time, title]);
+  }, [connections, dayAtFreeLimit, editing?.fields.coopWith, fallbackTime, goalDay, inviteIds, isPrivate, note, onClose, onSave, profile.home, savedRule, savedUntil, t, templateMode, theme, time, title]);
 
   /**
    * One day of a repeating goal asks which days change. A new repeat rule or
@@ -606,6 +618,7 @@ function AddScheduleSheet({
     .map((c) => c.displayName);
   /** A goal right where the user stands completes without walking, so it won't pay XP. */
   const pickedTooClose =
+    !templateMode &&
     day === today &&
     goalPlace != null &&
     userLocation != null &&
@@ -720,17 +733,19 @@ function AddScheduleSheet({
                 />
               </View>
 
-              {/* Date and time side by side */}
+              {/* Date and time side by side (time only in template mode) */}
               <View className="mb-2 flex-row gap-3" onLayout={recordFieldY("when")}>
-                <View className="min-w-0 flex-1">
-                  <FieldLabel>{t("schedule.addModal.date")}</FieldLabel>
-                  <SelectButton
-                    text={formatAppDate(startOfDay(day), { weekday: "short", month: "short", day: "numeric" })}
-                    open={showDatePicker}
-                    disabled={lockDate}
-                    onPress={openDatePicker}
-                  />
-                </View>
+                {!templateMode ? (
+                  <View className="min-w-0 flex-1">
+                    <FieldLabel>{t("schedule.addModal.date")}</FieldLabel>
+                    <SelectButton
+                      text={formatAppDate(startOfDay(day), { weekday: "short", month: "short", day: "numeric" })}
+                      open={showDatePicker}
+                      disabled={lockDate}
+                      onPress={openDatePicker}
+                    />
+                  </View>
+                ) : null}
                 <View className="min-w-0 flex-1">
                   <FieldLabel>{t("schedule.addModal.time")}</FieldLabel>
                   <SelectButton
@@ -892,15 +907,17 @@ function AddScheduleSheet({
                 </View>
               ) : null}
 
-              <RepeatField
-                value={repeat}
-                onChange={setRepeat}
-                until={until && until >= day ? until : null}
-                onPressUntil={() => {
-                  Keyboard.dismiss();
-                  setUntilPickerOpen(true);
-                }}
-              />
+              {!templateMode ? (
+                <RepeatField
+                  value={repeat}
+                  onChange={setRepeat}
+                  until={until && until >= day ? until : null}
+                  onPressUntil={() => {
+                    Keyboard.dismiss();
+                    setUntilPickerOpen(true);
+                  }}
+                />
+              ) : null}
 
               <View className="mt-1.5 flex-row items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
                 <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
@@ -926,44 +943,46 @@ function AddScheduleSheet({
                 />
               </View>
 
-              <Pressable
-                onPress={() => {
-                  Keyboard.dismiss();
-                  setInvitePickerOpen(true);
-                }}
-                disabled={!canInviteFriends}
-                accessibilityRole="button"
-                className="mt-3 flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 active:opacity-80"
-                style={{
-                  borderColor: canInviteFriends && selectedFriendNames.length > 0 ? LUA_GREEN : "#e5e5e5",
-                  backgroundColor:
-                    canInviteFriends && selectedFriendNames.length > 0 ? "rgba(22,163,74,0.06)" : "#fafafa",
-                  opacity: canInviteFriends ? 1 : 0.55,
-                }}
-              >
-                <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-                  <Ionicons
-                    name="people-outline"
-                    size={16}
-                    color={canInviteFriends ? LUA_GREEN : "#737373"}
-                  />
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-xs text-neutral-900" style={{ fontFamily: Pixelify.semibold }}>
-                      {t("coop.invite.addModalLabel")}
-                    </Text>
-                    {canInviteFriends && selectedFriendNames.length > 0 ? (
-                      <Text
-                        numberOfLines={1}
-                        className="text-[11px] text-neutral-500"
-                        style={{ fontFamily: Pixelify.regular }}
-                      >
-                        {t("coop.invite.selectedFriends", { names: selectedFriendNames.join(", ") })}
+              {!templateMode ? (
+                <Pressable
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setInvitePickerOpen(true);
+                  }}
+                  disabled={!canInviteFriends}
+                  accessibilityRole="button"
+                  className="mt-3 flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 active:opacity-80"
+                  style={{
+                    borderColor: canInviteFriends && selectedFriendNames.length > 0 ? LUA_GREEN : "#e5e5e5",
+                    backgroundColor:
+                      canInviteFriends && selectedFriendNames.length > 0 ? "rgba(22,163,74,0.06)" : "#fafafa",
+                    opacity: canInviteFriends ? 1 : 0.55,
+                  }}
+                >
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+                    <Ionicons
+                      name="people-outline"
+                      size={16}
+                      color={canInviteFriends ? LUA_GREEN : "#737373"}
+                    />
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-xs text-neutral-900" style={{ fontFamily: Pixelify.semibold }}>
+                        {t("coop.invite.addModalLabel")}
                       </Text>
-                    ) : null}
+                      {canInviteFriends && selectedFriendNames.length > 0 ? (
+                        <Text
+                          numberOfLines={1}
+                          className="text-[11px] text-neutral-500"
+                          style={{ fontFamily: Pixelify.regular }}
+                        >
+                          {t("coop.invite.selectedFriends", { names: selectedFriendNames.join(", ") })}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color="#a3a3a3" />
-              </Pressable>
+                  <Ionicons name="chevron-forward" size={16} color="#a3a3a3" />
+                </Pressable>
+              ) : null}
 
               <Pressable
                 onPress={handleSave}
@@ -981,6 +1000,22 @@ function AddScheduleSheet({
                   {t(editing ? "schedule.addModal.saveButton" : "schedule.addModal.addButton")}
                 </Text>
               </Pressable>
+
+              {templateMode && editing && onDelete ? (
+                <Pressable
+                  onPress={() => {
+                    onDelete();
+                    onClose();
+                  }}
+                  accessibilityRole="button"
+                  className="mt-3 flex-row items-center justify-center gap-1.5 py-2 active:opacity-70"
+                >
+                  <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                  <Text style={{ fontFamily: Pixelify.semibold, fontSize: 13.5, color: "#DC2626" }}>
+                    {t("schedule.templates.removeGoal")}
+                  </Text>
+                </Pressable>
+              ) : null}
             </ScrollView>
           </Animated.View>
           {homePrompt ? (

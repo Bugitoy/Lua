@@ -137,6 +137,11 @@ export function missedGoalRecord(plan: GoalPlan, day: string): GoalRecord {
     completedAtMs: null,
     ...(plan.note ? { note: plan.note } : {}),
     ...(plan.repeat ? { repeating: true } : {}),
+    latitude: plan.latitude,
+    longitude: plan.longitude,
+    ...(plan.placeId ? { placeId: plan.placeId } : {}),
+    ...(plan.minutes !== undefined ? { minutes: plan.minutes } : {}),
+    ...(plan.isPrivate ? { isPrivate: true } : {}),
   };
 }
 

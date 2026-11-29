@@ -54,6 +54,14 @@ export type GoalRowData = {
   coopWith?: string;
   /** Opens the friend picker to invite friends to this goal (omitted for private/home/done goals). */
   onInvite?: () => void;
+  /** True while multi-select delete mode is active on the Schedule list. */
+  selectionMode?: boolean;
+  /** True when this goal is currently selected in multi-select mode. */
+  selected?: boolean;
+  /** True when this goal is private (not shared on friends' maps). */
+  isPrivate?: boolean;
+  /** True right after this goal was added by applying a schedule template. */
+  isNew?: boolean;
 };
 
 const INK = "#171717";
@@ -99,7 +107,12 @@ function StatusCircle({ status }: { status: GoalStatus }) {
 
 function GoalRow({ goal }: { goal: GoalRowData }) {
   const { t } = useTranslation();
-  const { status, onTickOff } = goal;
+  const {
+    status,
+    onTickOff,
+    isPrivate = false,
+    isNew = false,
+  } = goal;
   const finished = status === "complete" || status === "done";
 
   const label =
@@ -144,9 +157,40 @@ function GoalRow({ goal }: { goal: GoalRowData }) {
         </Pressable>
 
         <View className="min-w-0 flex-1">
-          <Text numberOfLines={2} style={{ fontFamily: Pixelify.bold, fontSize: 14, lineHeight: 18, color: INK }}>
-            {goal.title}
-          </Text>
+          <View className="flex-row flex-wrap items-center gap-1.5">
+            <Text
+              numberOfLines={2}
+              className="shrink"
+              style={{ fontFamily: Pixelify.bold, fontSize: 14, lineHeight: 18, color: INK }}
+            >
+              {goal.title}
+            </Text>
+            {isPrivate ? (
+              <Ionicons name="lock-closed-outline" size={11} color="#9CA3AF" />
+            ) : null}
+            {isNew ? (
+              <View
+                style={{
+                  height: 17,
+                  paddingHorizontal: 6,
+                  borderRadius: 6,
+                  backgroundColor: "#DCFCE7",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: Pixelify.bold,
+                    fontSize: 9.5,
+                    color: TICK_GREEN,
+                  }}
+                >
+                  {t("schedule.templates.newBadge")}
+                </Text>
+              </View>
+            ) : null}
+          </View>
           <View className="mt-0.5 flex-row items-center gap-1">
             <Text
               numberOfLines={1}

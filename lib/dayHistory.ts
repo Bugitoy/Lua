@@ -37,6 +37,12 @@ export type GoalRecord = {
   note?: string;
   /** One day of a repeating goal. */
   repeating?: boolean;
+  /** Optional location/time/privacy metadata preserved so past days can be saved as templates. */
+  latitude?: number;
+  longitude?: number;
+  placeId?: string;
+  minutes?: number | null;
+  isPrivate?: boolean;
 };
 
 export type DayRecord = {
@@ -115,6 +121,15 @@ function sanitize(raw: unknown): DayRecord | null {
             ...(typeof g.note === "string" && g.note ? { note: g.note } : {}),
             ...(g.repeating === true ? { repeating: true } : {}),
             ...(typeof g.xpEarned === "number" && g.xpEarned > 0 ? { xpEarned: g.xpEarned } : {}),
+            ...(typeof g.latitude === "number" && Number.isFinite(g.latitude) ? { latitude: g.latitude } : {}),
+            ...(typeof g.longitude === "number" && Number.isFinite(g.longitude) ? { longitude: g.longitude } : {}),
+            ...(typeof g.placeId === "string" && g.placeId ? { placeId: g.placeId } : {}),
+            ...(typeof g.minutes === "number" && Number.isFinite(g.minutes)
+              ? { minutes: g.minutes }
+              : g.minutes === null
+                ? { minutes: null }
+                : {}),
+            ...(g.isPrivate === true ? { isPrivate: true } : {}),
           }))
       : [],
     ...(r.sample === true ? { sample: true } : {}),

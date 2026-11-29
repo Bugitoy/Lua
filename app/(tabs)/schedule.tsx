@@ -1,11 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
+import * as Haptics from "expo-haptics";
 import { Link } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ACH } from "@/components/achievements/theme";
 import { CoopInvitesSection } from "@/components/friends/CoopInvitesSection";
 import { PinReactorsModal, type PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
@@ -14,7 +16,12 @@ import { ChoicePrompt } from "@/components/schedule/ChoicePrompt";
 import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerModal";
 import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
-import type { GoalFields } from "@/components/schedule/scheduleTypes";
+import {
+  ScheduleTemplatesSheet,
+  type AppliedTemplatePayload,
+  type TemplateSheetInitialMode,
+} from "@/components/schedule/ScheduleTemplatesSheet";
+import { themePreset, type GoalFields } from "@/components/schedule/scheduleTypes";
 import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -34,6 +41,7 @@ import { useDayHistory } from "@/lib/dayHistory";
 import { haversineMeters } from "@/lib/geo";
 import { tickOffGoal } from "@/lib/goalCheckIn";
 import { getGoalPlan, planFields, planOccursOn, plansOn, useGoalPlans } from "@/lib/goalPlans";
+import { getGoalType, UNTYPED_ICON } from "@/lib/goalTypes";
 import { HOME_PLACE_ID } from "@/lib/homeAddress";
 import { formatAppDate } from "@/lib/i18n/formatLocale";
 import { openLuarlyPlusScreen, showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
@@ -48,6 +56,7 @@ import {
   type RepeatScope,
 } from "@/lib/scheduleActions";
 import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
+import { undoTemplateApply } from "@/lib/scheduleTemplates";
 
 /** Past days are read-only, today is live, later days hold planned goals. */
 type DayKind = "past" | "today" | "future";
@@ -62,6 +71,9 @@ type GoalCard = {
   location: string;
   note?: string;
   repeating: boolean;
+  isPrivate?: boolean;
+  /** Underlying item/plan id (used to badge newly-applied template goals as NEW). */
+  rawId: string;
   status: GoalStatus;
   xpEarned?: number;
   coopWith?: string;
@@ -203,11 +215,13 @@ export default function ScheduleScreen() {
     if (kind === "past") {
       return (history[selectedDay]?.goals ?? []).map((goal) => ({
         key: goal.id,
+        rawId: goal.id,
         time: goal.time,
         title: goal.title,
         location: goal.location,
         note: goal.note,
         repeating: goal.repeating === true,
+        isPrivate: goal.isPrivate === true,
         status: goal.completed ? "done" : "missed",
         xpEarned: goal.xpEarned,
         target: null,
@@ -216,11 +230,13 @@ export default function ScheduleScreen() {
     if (kind === "today") {
       return scheduledItems.map((item) => ({
         key: item.id,
+        rawId: item.id,
         time: item.time,
         title: item.title,
         location: item.location,
         note: item.note,
         repeating: !!item.seriesId,
+        isPrivate: item.isPrivate === true,
         status: item.completed ? "complete" : item.reachedAtMs != null ? "reached" : "pending",
         xpEarned: item.xpEarned,
         coopWith: item.coopWith,
@@ -242,11 +258,13 @@ export default function ScheduleScreen() {
     }
     return plansOn(selectedDay, plans).map((plan) => ({
       key: `${plan.id}@${selectedDay}`,
+      rawId: plan.id,
       time: plan.time,
       title: plan.title,
       location: plan.location,
       note: plan.note,
       repeating: plan.repeat != null,
+      isPrivate: plan.isPrivate === true,
       status: "planned",
       coopWith: plan.coopWith,
       invitePayload: canInviteLocation(plan)
@@ -293,6 +311,107 @@ export default function ScheduleScreen() {
   /** Kept after closing so the sheet doesn't change while it slides away. */
   const [sheetTarget, setSheetTarget] = useState<GoalTarget | null>(null);
   const [sheetDraft, setSheetDraft] = useState<GoalDraft | null>(null);
+
+  // ─── 1-Tap Schedule Templates sheet ─────────────────────────────────────────
+
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [templatesInitialMode, setTemplatesInitialMode] = useState<TemplateSheetInitialMode>({
+    kind: "list",
+  });
+  /** Most recent template apply on `selectedDay`, powering NEW row badges + Undo toast. */
+  const [appliedToast, setAppliedToast] = useState<AppliedTemplatePayload | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setAppliedToast((prev) => (prev && prev.day !== selectedDay ? null : prev));
+  }, [selectedDay]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const selectedDayShortLabel = useMemo(() => {
+    return formatAppDate(startOfDay(selectedDay), {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  }, [selectedDay]);
+
+  /** Goals on the currently viewed day that carry coordinates and can be saved into a template. */
+  const saveableDayGoals = useMemo((): GoalFields[] => {
+    if (selectedDayLocked) return [];
+    if (kind === "today") {
+      return scheduledItems.map(itemFields);
+    }
+    if (kind === "future") {
+      return plansOn(selectedDay, plans).map(planFields);
+    }
+    const pastGoals = history[selectedDay]?.goals ?? [];
+    const out: GoalFields[] = [];
+    for (const g of pastGoals) {
+      if (typeof g.latitude !== "number" || typeof g.longitude !== "number") continue;
+      const preset = themePreset(g.themeKey);
+      out.push({
+        themeKey: g.themeKey,
+        time: g.time,
+        ...(g.minutes !== undefined ? { minutes: g.minutes } : {}),
+        title: g.title,
+        ...(g.note ? { note: g.note } : {}),
+        location: g.location,
+        latitude: g.latitude,
+        longitude: g.longitude,
+        ...(g.placeId ? { placeId: g.placeId } : {}),
+        icon: getGoalType(g.themeKey)?.icon ?? UNTYPED_ICON,
+        gradientColors: preset.gradientColors,
+        glowColor: preset.glowColor,
+        ...(g.isPrivate ? { isPrivate: true } : {}),
+      });
+    }
+    return out;
+  }, [history, kind, plans, scheduledItems, selectedDay, selectedDayLocked]);
+
+  const openTemplatesList = useCallback(() => {
+    if (!isPlus) {
+      showLuarlyPlusLimitPrompt("scheduleTemplates");
+      return;
+    }
+    setTemplatesInitialMode({ kind: "list" });
+    setTemplatesOpen(true);
+  }, [isPlus]);
+
+  const openSaveDayAsTemplate = useCallback(() => {
+    if (!isPlus) {
+      showLuarlyPlusLimitPrompt("scheduleTemplates");
+      return;
+    }
+    if (saveableDayGoals.length === 0) return;
+    setTemplatesInitialMode({
+      kind: "saveDay",
+      goals: saveableDayGoals,
+    });
+    setTemplatesOpen(true);
+  }, [isPlus, saveableDayGoals]);
+
+  const closeTemplates = useCallback(() => setTemplatesOpen(false), []);
+
+  const handleTemplateApplied = useCallback((payload: AppliedTemplatePayload) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setAppliedToast(payload);
+    toastTimerRef.current = setTimeout(() => {
+      setAppliedToast(null);
+    }, 7000);
+  }, []);
+
+  const handleUndoTemplateApply = useCallback(() => {
+    if (!appliedToast) return;
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    undoTemplateApply(appliedToast.day, today, appliedToast.addedIds);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setAppliedToast(null);
+  }, [appliedToast, today]);
 
   const openNewGoal = useCallback(() => {
     const targetDay = kind === "past" ? today : selectedDay;
@@ -381,6 +500,14 @@ export default function ScheduleScreen() {
       })
     : "";
 
+  const newGoalIdSet = useMemo(
+    () =>
+      appliedToast && appliedToast.day === selectedDay
+        ? new Set(appliedToast.addedIds)
+        : null,
+    [appliedToast, selectedDay],
+  );
+
   const goalRows = useMemo(
     () =>
       shownCards.map((card): GoalRowData => {
@@ -397,6 +524,8 @@ export default function ScheduleScreen() {
           location: card.location,
           note: card.note,
           repeating: card.repeating,
+          isPrivate: card.isPrivate,
+          isNew: newGoalIdSet?.has(card.rawId) === true,
           status: card.status,
           xpEarned: card.xpEarned,
           coopWith: card.coopWith,
@@ -491,12 +620,56 @@ export default function ScheduleScreen() {
         ) : null}
 
         {/* GOALS · 2/6 DONE */}
-        <Text
-          className="mb-3 mt-6 px-1 text-neutral-500"
-          style={{ fontFamily: Pixelify.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase" }}
-        >
-          {listDetail ? `${t("schedule.list.title")} · ${listDetail}` : t("schedule.list.title")}
-        </Text>
+        <View className="mb-3 mt-6 flex-row items-center justify-between gap-2 px-1">
+          <Text
+            className="text-neutral-500"
+            style={{ fontFamily: Pixelify.semibold, fontSize: 11, letterSpacing: 1.4, textTransform: "uppercase" }}
+          >
+            {!selectedDayLocked && listDetail
+              ? `${t("schedule.list.title")} · ${listDetail}`
+              : t("schedule.list.title")}
+          </Text>
+          {!isPlus && kind !== "past" && cards.length >= FREE_MAX_GOALS_PER_DAY ? (
+            <Pressable
+              onPress={() => openLuarlyPlusScreen()}
+              accessibilityRole="button"
+              hitSlop={6}
+              className="flex-row items-center gap-1 rounded-full border px-2.5 py-0.5 active:opacity-75"
+              style={{ backgroundColor: "#fef3c7", borderColor: ACH.gold }}
+            >
+              <Ionicons name="sparkles" size={11} color="#b45309" />
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: ACH.shopText }}>
+                {t("luarlyPlus.limits.dailyGoalsChip", {
+                  count: cards.length,
+                  max: FREE_MAX_GOALS_PER_DAY,
+                })}
+              </Text>
+            </Pressable>
+          ) : saveableDayGoals.length > 0 ? (
+            <Pressable
+              onPress={openSaveDayAsTemplate}
+              accessibilityRole="button"
+              accessibilityLabel={t("schedule.templates.saveDayAction")}
+              hitSlop={8}
+              className="flex-row items-center gap-1 active:opacity-70"
+            >
+              <Ionicons
+                name={isPlus ? "bookmark-outline" : "sparkles"}
+                size={13}
+                color={isPlus ? "#15803D" : "#b45309"}
+              />
+              <Text
+                style={{
+                  fontFamily: Pixelify.semibold,
+                  fontSize: 12,
+                  color: isPlus ? "#15803D" : "#b45309",
+                }}
+              >
+                {t("schedule.templates.saveDayAction")}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
 
         {!selectedDayLocked && showFilters ? (
           <View className="mb-3 flex-row items-center gap-2">
@@ -544,24 +717,137 @@ export default function ScheduleScreen() {
         )}
       </ScrollView>
 
-      {kind !== "past" && (
-        <Pressable
-          accessibilityLabel={t("a11y.addScheduleItem")}
-          onPress={openNewGoal}
-          className="absolute right-6 z-10 size-14 items-center justify-center rounded-full shadow-lg active:opacity-90"
+      {appliedToast && appliedToast.day === selectedDay ? (
+        <View
+          className="absolute left-4 right-4 z-20 flex-row items-center gap-3.5 rounded-2xl px-4 py-3"
           style={{
             bottom: fabBottom,
-            backgroundColor: LUA_GREEN,
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.2,
-            shadowRadius: 8,
+            backgroundColor: "#F0FDF4",
+            borderWidth: 2,
+            borderColor: "#BBF7D0",
+            shadowColor: "#166534",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.16,
+            shadowRadius: 18,
             elevation: 10,
           }}
         >
-          <Ionicons name="add" size={32} color="#fff" />
-        </Pressable>
-      )}
+          <Pressable
+            onPress={() => setAppliedToast(null)}
+            style={{ flex: 1, minWidth: 0 }}
+          >
+            <Text style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#14532D" }}>
+              {appliedToast.added === 0
+                ? t("schedule.templates.toastNothingNew")
+                : t("schedule.templates.toastAdded", { count: appliedToast.added })}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={{ fontFamily: Pixelify.regular, fontSize: 12, color: "#4B7A5A", marginTop: 2 }}
+            >
+              {appliedToast.skipped === 0
+                ? t("schedule.templates.toastFromOnly", { name: appliedToast.templateName })
+                : appliedToast.skipped === 1
+                  ? t("schedule.templates.toastFromSkippedOne", {
+                      name: appliedToast.templateName,
+                      goal: appliedToast.skippedTitles[0],
+                    })
+                  : t("schedule.templates.toastFromSkippedMany", {
+                      name: appliedToast.templateName,
+                      count: appliedToast.skipped,
+                    })}
+            </Text>
+          </Pressable>
+
+          {appliedToast.added > 0 ? (
+            <Pressable
+              onPress={handleUndoTemplateApply}
+              hitSlop={8}
+              accessibilityRole="button"
+              style={({ pressed }) => ({
+                paddingLeft: 14,
+                paddingVertical: 4,
+                borderLeftWidth: 1.5,
+                borderLeftColor: "#BBF7D0",
+                opacity: pressed ? 0.65 : 1,
+              })}
+            >
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#15803D" }}>
+                {t("schedule.templates.undo")}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : kind !== "past" ? (
+        <View
+          className="absolute right-5 z-10 flex-row items-center gap-2.5"
+          style={{ bottom: fabBottom }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("schedule.templates.sheetTitle")}
+            onPress={openTemplatesList}
+            className="flex-row items-center gap-1.5 rounded-full bg-white active:opacity-85"
+            style={{
+              height: 48,
+              paddingLeft: 13,
+              paddingRight: 16,
+              borderWidth: 2,
+              borderColor: isPlus ? "#BBF7D0" : ACH.gold,
+              shadowColor: "#111827",
+              shadowOffset: { width: 0, height: 6 },
+              shadowOpacity: 0.12,
+              shadowRadius: 14,
+              elevation: 7,
+            }}
+          >
+            <Ionicons
+              name={isPlus ? "layers-outline" : "sparkles"}
+              size={18}
+              color={isPlus ? "#15803D" : "#b45309"}
+            />
+            <Text
+              style={{
+                fontFamily: Pixelify.bold,
+                fontSize: 14,
+                color: isPlus ? "#15803D" : "#78350F",
+              }}
+            >
+              {t("schedule.templates.sheetTitle")}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityLabel={t("a11y.addScheduleItem")}
+            onPress={openNewGoal}
+            className="items-center justify-center rounded-full shadow-lg active:opacity-90"
+            style={{
+              width: 56,
+              height: 56,
+              backgroundColor: LUA_GREEN,
+              shadowColor: LUA_GREEN,
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.32,
+              shadowRadius: 14,
+              elevation: 10,
+            }}
+          >
+            <Ionicons name="add" size={30} color="#fff" />
+          </Pressable>
+        </View>
+      ) : null}
+
+      <ScheduleTemplatesSheet
+        visible={templatesOpen}
+        applyDay={kind === "past" ? null : selectedDay}
+        today={today}
+        dayLabel={selectedDayShortLabel}
+        dayGoals={saveableDayGoals}
+        initialMode={templatesInitialMode}
+        userLocation={userLocationForSearch}
+        onClose={closeTemplates}
+        onApplied={handleTemplateApplied}
+      />
 
       <AddScheduleModal
         visible={sheetOpen}

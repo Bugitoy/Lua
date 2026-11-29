@@ -3,6 +3,7 @@ import { historyUsesType, setHistoryGoalType } from "@/lib/dayHistory";
 import { clearPlansGoalType } from "@/lib/goalPlans";
 import { dropGoalType, setGoalType, typeSnapshot } from "@/lib/goalTypes";
 import { clearScheduleGoalType } from "@/lib/scheduleStore";
+import { clearTemplatesGoalType } from "@/lib/scheduleTemplates";
 
 /**
  * Editing and deleting a goal type everywhere it's used.
@@ -34,6 +35,7 @@ export function deleteGoalType(id: string, { applyToPast }: { applyToPast: boole
   if (!dropGoalType(id)) return false;
   clearScheduleGoalType(id);
   clearPlansGoalType(id);
+  clearTemplatesGoalType(id);
   // Either take the type off past goals, or pin them to it as it was.
   setHistoryGoalType(id, applyToPast ? null : before, { onlyMissing: !applyToPast });
   return true;

@@ -295,6 +295,11 @@ export function toGoalRecord(item: ScheduledItem): GoalRecord {
     ...(item.seriesId ? { repeating: true } : {}),
     ...(item.xpEarned > 0 ? { xpEarned: item.xpEarned } : {}),
     ...(item.timeSpentMs > 0 ? { timeSpentMs: item.timeSpentMs } : {}),
+    latitude: item.latitude,
+    longitude: item.longitude,
+    ...(item.placeId ? { placeId: item.placeId } : {}),
+    ...(item.minutes !== undefined ? { minutes: item.minutes } : {}),
+    ...(item.isPrivate ? { isPrivate: true } : {}),
   };
 }
 
