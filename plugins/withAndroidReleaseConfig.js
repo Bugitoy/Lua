@@ -16,16 +16,25 @@ const CRONET_IMPORTS = [
   "import org.chromium.net.CronetEngine",
   "import java.net.URL",
 ];
-const CRONET_INIT_SNIPPET = `    // Route Java HttpURLConnection (used by Google Maps SDK's fallback networking)
+const CRONET_INIT_SNIPPET = `    // Route HTTPS Java HttpURLConnection calls (used by Google Maps SDK's fallback networking)
     // through Play Services' native Cronet stack so Happy Eyeballs falls back to IPv4
-    // on campus/eduroam Wi-Fi networks with broken IPv6 routes.
+    // on campus/eduroam Wi-Fi networks with broken IPv6 routes. Leave cleartext HTTP on the
+    // default handler so local Metro dev-server requests (http://localhost:8081) are not
+    // subject to Cronet's per-host socket pool.
     CronetProviderInstaller.installProvider(this).addOnSuccessListener {
       try {
         val engine = CronetEngine.Builder(this)
           .enableHttp2(true)
           .enableQuic(true)
           .build()
-        URL.setURLStreamHandlerFactory(engine.createURLStreamHandlerFactory())
+        val cronetFactory = engine.createURLStreamHandlerFactory()
+        URL.setURLStreamHandlerFactory { protocol ->
+          if ("https".equals(protocol, ignoreCase = true)) {
+            cronetFactory.createURLStreamHandler(protocol)
+          } else {
+            null
+          }
+        }
       } catch (e: Throwable) {
         Log.w("LuarlyCronet", "Skipped Cronet URLStreamHandlerFactory: \${e.message}")
       }
@@ -56,7 +65,7 @@ ${PROGUARD_MARKER}
 
 const RESOURCE_KEEP_XML = `<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/common_google_play_services_*,@drawable/quantum_ic_*,@drawable/maps_*,@layout/common_google_play_services_*,@id/common_google_play_services_*,@raw/*" />
+    tools:keep="@drawable/common_google_play_services_*,@drawable/quantum_ic_*,@drawable/maps_*,@drawable/assets_*,@layout/common_google_play_services_*,@id/common_google_play_services_*,@raw/*" />
 `;
 
 const REMOVED_MAIN_PERMISSIONS = new Set([

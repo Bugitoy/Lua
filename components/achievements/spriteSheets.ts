@@ -36,8 +36,26 @@ function queueDecode(source: number, downscale: Downscale): Promise<SkImage | nu
   return run;
 }
 
+async function loadAssetData(uri: string) {
+  // Fetch HTTP(S) dev-server assets through React Native's OkHttp/NSURLSession stack rather than
+  // Skia's `Data.fromURI`, which uses `java.net.URL` (with an unclosed double-open bug on Android
+  // that can exhaust Cronet's per-host connection pool against Metro). Release builds pass bundled
+  // resource identifiers or `file://` URIs, which go straight through `Skia.Data.fromURI`.
+  if (/^https?:\/\//i.test(uri)) {
+    const response = await fetch(uri);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch sprite sheet (${response.status}): ${uri}`);
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return Skia.Data.fromBytes(bytes);
+  }
+  return Skia.Data.fromURI(uri);
+}
+
 async function decodeSheet(source: number, downscale: Downscale): Promise<SkImage | null> {
-  const data = await Skia.Data.fromURI(Image.resolveAssetSource(source).uri);
+  const resolved = Image.resolveAssetSource(source);
+  if (!resolved?.uri) return null;
+  const data = await loadAssetData(resolved.uri);
   const full = Skia.Image.MakeImageFromEncoded(data);
   data.dispose();
   if (!full || downscale === 1) return full;
@@ -67,7 +85,11 @@ function loadSheet(source: number, downscale: Downscale): Promise<SkImage | null
   if (!promise) {
     promise = queueDecode(source, downscale).then(
       (image) => {
-        loaded.set(key, image);
+        if (image) {
+          loaded.set(key, image);
+        } else {
+          pending.delete(key);
+        }
         return image;
       },
       (error: unknown) => {
