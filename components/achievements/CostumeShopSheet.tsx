@@ -128,10 +128,15 @@ function CostumeShopContent({
     [ownedCostumes, billing.ownedCostumes],
   );
 
-  // Refresh store prices if the sheet opens before catalog products have loaded.
+  // Refresh store prices if the sheet opens before catalog products have loaded. Only once per
+  // opening: if the store has no active costume products, every refresh stores a new empty
+  // map, and re-checking on each change would fetch again in a loop for as long as the shop
+  // is open.
+  const catalogRequested = useRef(false);
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || catalogRequested.current) return;
     if (billing.configured && Object.keys(billing.costumeProducts).length === 0) {
+      catalogRequested.current = true;
       void refreshBillingCatalog();
     }
   }, [visible, billing.configured, billing.costumeProducts]);
