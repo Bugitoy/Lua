@@ -426,7 +426,10 @@ function ShopGrid({
 }) {
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
-  const inner = Math.min(windowWidth - 40, 430) - 2 * CARD_PADDING;
+  // Sized from the grid's measured width, so the tiles fill the card whether the shop
+  // is a phone's bottom sheet or a wider tablet dialog. The estimate covers the first frame.
+  const [gridWidth, setGridWidth] = useState<number | null>(null);
+  const inner = gridWidth ?? Math.min(windowWidth - 40, 430) - 2 * CARD_PADDING;
   const tileWidth = Math.floor((inner - (COLUMNS - 1) * GAP) / COLUMNS);
 
   return (
@@ -443,7 +446,11 @@ function ShopGrid({
           {t("achievements.shop.hint")}
         </Text>
       </View>
-      <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+      <View
+        className="flex-row flex-wrap"
+        style={{ gap: GAP }}
+        onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
+      >
         {COSTUMES.map((costume) => {
           const name = t(`achievements.costumes.${costume.id}`);
           const isOwned = owned.has(costume.id);
