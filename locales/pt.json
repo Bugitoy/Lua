@@ -1147,7 +1147,12 @@
     "nudged": "Avisado",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "Sequência compartilhada de {{days}} dias!",
-    "rewardClaimed": "Você e {{name}} atingiram um marco juntos — +{{xp}} XP bônus!"
+    "rewardClaimed": "Você e {{name}} atingiram um marco juntos — +{{xp}} XP bônus!",
+    "freezeReady": "1 proteção",
+    "freezeUsed": "Proteção usada esta semana",
+    "freezeLockedChip": "0 proteções",
+    "freezeSavedTitle": "Sequência compartilhada salva",
+    "freezeSavedMessage": "Salva pela proteção de {{name}}"
   },
   "coop": {
     "badgeWith": "Co-op · {{name}}",

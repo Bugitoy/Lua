@@ -1145,7 +1145,12 @@
     "nudged": "送信済み",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}日連続の共有ストリーク！",
-    "rewardClaimed": "{{name}}さんとマイルストーン達成！+{{xp}} ボーナスXP獲得！"
+    "rewardClaimed": "{{name}}さんとマイルストーン達成！+{{xp}} ボーナスXP獲得！",
+    "freezeReady": "フリーズ1回",
+    "freezeUsed": "今週のフリーズ使用済み",
+    "freezeLockedChip": "フリーズなし",
+    "freezeSavedTitle": "共有ストリークを守りました",
+    "freezeSavedMessage": "{{name}}さんのフリーズで保護されました"
   },
   "coop": {
     "badgeWith": "協力 · {{name}}",

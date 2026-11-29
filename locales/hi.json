@@ -1147,7 +1147,12 @@
     "nudged": "भेजा गया",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}-दिन की शेयर्ड स्ट्रीक!",
-    "rewardClaimed": "आपने और {{name}} ने साथ में मुकाम हासिल किया — +{{xp}} बोनस XP!"
+    "rewardClaimed": "आपने और {{name}} ने साथ में मुकाम हासिल किया — +{{xp}} बोनस XP!",
+    "freezeReady": "1 फ़्रीज़",
+    "freezeUsed": "इस सप्ताह का फ़्रीज़ उपयोग हुआ",
+    "freezeLockedChip": "0 फ़्रीज़",
+    "freezeSavedTitle": "शेयर्ड स्ट्रीक बच गई",
+    "freezeSavedMessage": "{{name}} के फ़्रीज़ से बची"
   },
   "coop": {
     "badgeWith": "को-ऑप · {{name}}",

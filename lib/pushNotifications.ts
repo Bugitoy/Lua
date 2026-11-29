@@ -32,6 +32,7 @@ export type PushKind =
   | "cheer"
   | "challenge"
   | "shared_streak_warning"
+  | "shared_streak_freeze"
   | "pin_reaction"
   | "coop_invite"
   | "coop_bonus";
@@ -45,6 +46,7 @@ const REMOTE_PUSH_KINDS = new Set<string>([
   "cheer",
   "challenge",
   "shared_streak_warning",
+  "shared_streak_freeze",
   "pin_reaction",
   "coop_invite",
   "coop_bonus",
@@ -230,6 +232,7 @@ type PushPayload =
       challengeEvent?: ChallengeEvent;
     }
   | { kind: "shared_streak_warning"; recipientId: string; streakDays?: number }
+  | { kind: "shared_streak_freeze"; recipientId: string; streakDays?: number }
   | {
       kind: "pin_reaction";
       recipientId: string;
@@ -288,6 +291,10 @@ export function notifyChallenge(
 
 export function notifySharedStreakWarning(recipientId: string, streakDays?: number): Promise<void> {
   return triggerPushNotification({ kind: "shared_streak_warning", recipientId, streakDays });
+}
+
+export function notifySharedStreakFreeze(recipientId: string, streakDays?: number): Promise<void> {
+  return triggerPushNotification({ kind: "shared_streak_freeze", recipientId, streakDays });
 }
 
 export function notifyPinReaction(

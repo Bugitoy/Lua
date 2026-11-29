@@ -1147,7 +1147,12 @@
     "nudged": "Angestupst",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}-Tage-Serie zusammen!",
-    "rewardClaimed": "Du und {{name}} habt einen Meilenstein erreicht — +{{xp}} Bonus-XP!"
+    "rewardClaimed": "Du und {{name}} habt einen Meilenstein erreicht — +{{xp}} Bonus-XP!",
+    "freezeReady": "1 Schutz",
+    "freezeUsed": "Schutz diese Woche genutzt",
+    "freezeLockedChip": "0 Schutz",
+    "freezeSavedTitle": "Gemeinsame Serie gerettet",
+    "freezeSavedMessage": "Gerettet durch {{name}}s Schutz"
   },
   "coop": {
     "badgeWith": "Koop · {{name}}",

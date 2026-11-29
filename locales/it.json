@@ -1147,7 +1147,12 @@
     "nudged": "Avvisato",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "Serie condivisa di {{days}} giorni!",
-    "rewardClaimed": "Tu e {{name}} avete raggiunto un traguardo insieme — +{{xp}} XP bonus!"
+    "rewardClaimed": "Tu e {{name}} avete raggiunto un traguardo insieme — +{{xp}} XP bonus!",
+    "freezeReady": "1 congelamento",
+    "freezeUsed": "Congelamento usato questa settimana",
+    "freezeLockedChip": "0 congelamenti",
+    "freezeSavedTitle": "Serie condivisa salvata",
+    "freezeSavedMessage": "Salvata dal congelamento di {{name}}"
   },
   "coop": {
     "badgeWith": "Co-op · {{name}}",

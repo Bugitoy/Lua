@@ -18,6 +18,7 @@ import { setMonitoringUser } from "@/lib/monitoring";
 import { startPushNotifications, usePushNotificationNavigation } from "@/lib/pushNotifications";
 import { clearRestModeOnSubscriptionEnd, useRestMode } from "@/lib/restMode";
 import { useScheduleLoaded } from "@/lib/scheduleStore";
+import { refreshSocial } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
 import { useTodayRecord } from "@/lib/todayRecord";
 import { useStatsXp, useXpLoaded } from "@/lib/xp";
@@ -129,6 +130,7 @@ export function AccountSync() {
   const onOpenFriendsFromPush = useCallback(() => {
     void refreshFriends();
     void refreshCoop();
+    void refreshSocial();
   }, []);
 
   useEffect(() => {
@@ -178,6 +180,7 @@ export function AccountSync() {
     if (now - lastCheerCheckRef.current < CHEER_CHECK_COOLDOWN_MS) return;
     lastCheerCheckRef.current = now;
     void claimIncomingCoopBonuses();
+    void refreshSocial();
     void claimIncomingCheers().then((result) => {
       if (!result || result.count === 0) return;
       const who =

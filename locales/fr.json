@@ -1147,7 +1147,12 @@
     "nudged": "Relancé",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "Série partagée de {{days}} jours !",
-    "rewardClaimed": "Toi et {{name}} avez franchi un cap ensemble — +{{xp}} XP bonus !"
+    "rewardClaimed": "Toi et {{name}} avez franchi un cap ensemble — +{{xp}} XP bonus !",
+    "freezeReady": "1 gel",
+    "freezeUsed": "Gel utilisé cette semaine",
+    "freezeLockedChip": "0 gel",
+    "freezeSavedTitle": "Série partagée sauvée",
+    "freezeSavedMessage": "Sauvée par le gel de {{name}}"
   },
   "coop": {
     "badgeWith": "Coop · {{name}}",

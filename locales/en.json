@@ -1148,7 +1148,12 @@
     "nudged": "Nudged",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}-day shared streak!",
-    "rewardClaimed": "You and {{name}} hit a milestone together — +{{xp}} bonus XP!"
+    "rewardClaimed": "You and {{name}} hit a milestone together — +{{xp}} bonus XP!",
+    "freezeReady": "1 freeze",
+    "freezeUsed": "Freeze used this week",
+    "freezeLockedChip": "0 freezes",
+    "freezeSavedTitle": "Shared streak saved",
+    "freezeSavedMessage": "Saved by {{name}}'s freeze"
   },
   "coop": {
     "badgeWith": "Co-op · {{name}}",

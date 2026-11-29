@@ -852,6 +852,20 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
               const pastDays = isActive ? sharedStreak.recentDays.slice(-6) : [];
               const todaySlot = pastDays.length; // Starts at 0 (first square) on Day 1
               const nudged = nudgedToday.includes(friend.id);
+              const pairHasPlus = sharedStreak
+                ? billing.devPreviewPlus === true
+                  ? true
+                  : billing.devPreviewPlus === false
+                    ? sharedStreak.friendIsPlus
+                    : sharedStreak.pairHasPlus
+                : isPlus;
+              const freezeReady = sharedStreak
+                ? pairHasPlus &&
+                  (sharedStreak.freezeAvailable ||
+                    (billing.devPreviewPlus === true && !sharedStreak.recentDays.includes("frozen")))
+                : isPlus;
+              const savedByFriendFreeze =
+                isActive && !isPlus && sharedStreak.freezeSavedByFriend;
 
               return (
                 <View
@@ -922,9 +936,9 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
                             <View
                               key={i}
                               className="size-[15px] items-center justify-center rounded-[4px]"
-                              style={{ backgroundColor: "#f1f5f9" }}
+                              style={{ backgroundColor: "#e0f2fe" }}
                             >
-                              <Ionicons name="remove" size={10} color="#64748b" />
+                              <Ionicons name="snow" size={10} color="#0284c7" />
                             </View>
                           );
                         }
@@ -946,6 +960,56 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
                         );
                       })}
                     </View>
+
+                    {/* Pair freeze protection status */}
+                    {savedByFriendFreeze ? (
+                      <View className="mt-1 flex-row items-center gap-1">
+                        <Ionicons name="snow" size={10} color="#0284c7" />
+                        <Text
+                          className="shrink text-[10px]"
+                          style={{ fontFamily: Pixelify.semibold, color: "#0369a1" }}
+                          numberOfLines={1}
+                        >
+                          {t("sharedStreaks.freezeSavedMessage", { name: displayName })}
+                        </Text>
+                      </View>
+                    ) : pairHasPlus ? (
+                      <View className="mt-1 flex-row items-center gap-1">
+                        <Ionicons
+                          name="snow-outline"
+                          size={10}
+                          color={freezeReady ? "#0284c7" : "#94a3b8"}
+                        />
+                        <Text
+                          className="text-[10px]"
+                          style={{
+                            fontFamily: Pixelify.medium,
+                            color: freezeReady ? "#0369a1" : "#64748b",
+                          }}
+                          numberOfLines={1}
+                        >
+                          {freezeReady
+                            ? t("sharedStreaks.freezeReady")
+                            : t("sharedStreaks.freezeUsed")}
+                        </Text>
+                      </View>
+                    ) : (
+                      <Pressable
+                        onPress={() => showLuarlyPlusLimitPrompt("sharedStreakFreeze", { beforeNavigate: onClose })}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        className="mt-1 flex-row items-center gap-1 self-start active:opacity-70"
+                      >
+                        <Ionicons name="snow-outline" size={10} color="#b45309" />
+                        <Text
+                          className="text-[10px]"
+                          style={{ fontFamily: Pixelify.semibold, color: "#b45309" }}
+                          numberOfLines={1}
+                        >
+                          {t("sharedStreaks.freezeLockedChip")}
+                        </Text>
+                      </Pressable>
+                    )}
                   </View>
 
                   {/* Right action pill */}

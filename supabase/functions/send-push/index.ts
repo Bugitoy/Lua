@@ -38,6 +38,7 @@ type PushKind =
   | "cheer"
   | "challenge"
   | "shared_streak_warning"
+  | "shared_streak_freeze"
   | "pin_reaction"
   | "coop_invite"
   | "coop_bonus";
@@ -60,6 +61,7 @@ const SETTING_COLUMN: Record<PushKind, SettingColumn> = {
   cheer: "cheers",
   challenge: "challenges",
   shared_streak_warning: "shared_streaks",
+  shared_streak_freeze: "shared_streaks",
   pin_reaction: "cheers",
   coop_invite: "coop_goals",
   coop_bonus: "coop_goals",
@@ -129,6 +131,8 @@ type CopyBundle = {
   challengeWonBody: (name: string, challenge?: string) => string;
   streakTitle: string;
   streakBody: (name: string, days?: number) => string;
+  streakFreezeTitle: string;
+  streakFreezeBody: (name: string) => string;
   pinReactionTitle: (name: string) => string;
   pinReactionBody: (name: string, glyph: string, place?: string) => string;
   coopInvitedTitle: string;
@@ -160,6 +164,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Finish a goal today to keep your ${d}-day streak with ${n} alive.`
         : `Finish a goal today to keep your shared streak with ${n} alive.`,
+    streakFreezeTitle: "Shared streak saved",
+    streakFreezeBody: (n) => `Saved by ${n}'s freeze`,
     pinReactionTitle: (n) => `${n} reacted to your arrival`,
     pinReactionBody: (n, g, p) => (p ? `${n} sent ${g} at ${p}.` : `${n} sent ${g} on your arrival.`),
     coopInvitedTitle: "Co-op goal invite!",
@@ -196,6 +202,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Completa una meta hoy para mantener tu racha de ${d} días con ${n}.`
         : `Completa una meta hoy para mantener tu racha compartida con ${n}.`,
+    streakFreezeTitle: "Racha compartida salvada",
+    streakFreezeBody: (n) => `Salvada por el protector de ${n}`,
     pinReactionTitle: (n) => `${n} reaccionó a tu llegada`,
     pinReactionBody: (n, g, p) => (p ? `${n} envió ${g} en ${p}.` : `${n} envió ${g} a tu llegada.`),
     coopInvitedTitle: "¡Invitación a meta cooperativa!",
@@ -232,6 +240,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Termine un objectif aujourd'hui pour garder votre série de ${d} jours avec ${n}.`
         : `Termine un objectif aujourd'hui pour garder votre série partagée avec ${n}.`,
+    streakFreezeTitle: "Série partagée sauvée",
+    streakFreezeBody: (n) => `Sauvée par le gel de ${n}`,
     pinReactionTitle: (n) => `${n} a réagi à ton arrivée`,
     pinReactionBody: (n, g, p) => (p ? `${n} a envoyé ${g} à ${p}.` : `${n} a envoyé ${g} sur ton arrivée.`),
     coopInvitedTitle: "Invitation à un objectif coop !",
@@ -268,6 +278,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Schließe heute ein Ziel ab, um eure ${d}-Tage-Serie mit ${n} zu retten.`
         : `Schließe heute ein Ziel ab, um eure gemeinsame Serie mit ${n} zu retten.`,
+    streakFreezeTitle: "Gemeinsame Serie gerettet",
+    streakFreezeBody: (n) => `Gerettet durch ${n}s Schutz`,
     pinReactionTitle: (n) => `${n} hat auf deine Ankunft reagiert`,
     pinReactionBody: (n, g, p) => (p ? `${n} hat ${g} bei ${p} gesendet.` : `${n} hat ${g} auf deine Ankunft gesendet.`),
     coopInvitedTitle: "Koop-Ziel-Einladung!",
@@ -304,6 +316,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Completa un obiettivo oggi per mantenere viva la serie di ${d} giorni con ${n}.`
         : `Completa un obiettivo oggi per mantenere viva la serie condivisa con ${n}.`,
+    streakFreezeTitle: "Serie condivisa salvata",
+    streakFreezeBody: (n) => `Salvata dal congelamento di ${n}`,
     pinReactionTitle: (n) => `${n} ha reagito al tuo arrivo`,
     pinReactionBody: (n, g, p) => (p ? `${n} ha inviato ${g} a ${p}.` : `${n} ha inviato ${g} al tuo arrivo.`),
     coopInvitedTitle: "Invito a obiettivo co-op!",
@@ -340,6 +354,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `Conclua uma meta hoje para manter sua sequência de ${d} dias com ${n}.`
         : `Conclua uma meta hoje para manter sua sequência compartilhada com ${n}.`,
+    streakFreezeTitle: "Sequência compartilhada salva",
+    streakFreezeBody: (n) => `Salva pela proteção de ${n}`,
     pinReactionTitle: (n) => `${n} reagiu à sua chegada`,
     pinReactionBody: (n, g, p) => (p ? `${n} enviou ${g} em ${p}.` : `${n} enviou ${g} na sua chegada.`),
     coopInvitedTitle: "Convite de meta co-op!",
@@ -376,6 +392,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `${n} के साथ अपनी ${d}-दिन की स्ट्रीक बचाए रखने के लिए आज एक लक्ष्य पूरा करें।`
         : `${n} के साथ अपनी शेयर्ड स्ट्रीक बचाए रखने के लिए आज एक लक्ष्य पूरा करें।`,
+    streakFreezeTitle: "शेयर्ड स्ट्रीक बच गई",
+    streakFreezeBody: (n) => `${n} के फ़्रीज़ से बची`,
     pinReactionTitle: (n) => `${n} ने आपके आगमन पर रिएक्ट किया`,
     pinReactionBody: (n, g, p) => (p ? `${n} ने ${p} पर ${g} भेजा।` : `${n} ने आपके आगमन पर ${g} भेजा।`),
     coopInvitedTitle: "को-ऑप लक्ष्य निमंत्रण!",
@@ -412,6 +430,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `${n}さんとの${d}日連続記録を守るため、今日の目標を達成しましょう。`
         : `${n}さんとの共有ストリークを守るため、今日の目標を達成しましょう。`,
+    streakFreezeTitle: "共有ストリークを守りました",
+    streakFreezeBody: (n) => `${n}さんのフリーズで保護されました`,
     pinReactionTitle: (n) => `${n}さんが到着にリアクションしました`,
     pinReactionBody: (n, g, p) => (p ? `${n}さんが${p}に${g}を送りました。` : `${n}さんがあなたの到着に${g}を送りました。`),
     coopInvitedTitle: "協力目標の招待！",
@@ -448,6 +468,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `${n}님과의 ${d}일 스트릭을 이어가려면 오늘 목표를 완료하세요.`
         : `${n}님과의 공유 스트릭을 이어가려면 오늘 목표를 완료하세요.`,
+    streakFreezeTitle: "공유 스트릭이 보호되었어요",
+    streakFreezeBody: (n) => `${n}님의 프리즈로 지켜졌어요`,
     pinReactionTitle: (n) => `${n}님이 도착에 반응했어요`,
     pinReactionBody: (n, g, p) => (p ? `${n}님이 ${p}에 ${g}을 보냈어요.` : `${n}님이 도착에 ${g}을 보냈어요.`),
     coopInvitedTitle: "협동 목표 초대!",
@@ -484,6 +506,8 @@ const COPY: Record<string, CopyBundle> = {
       d && d > 0
         ? `今天完成一个目标，保住你和${n}的${d}天共同连胜。`
         : `今天完成一个目标，保住你和${n}的共同连胜。`,
+    streakFreezeTitle: "共同连胜已保住",
+    streakFreezeBody: (n) => `由 ${n} 的冻结卡保住`,
     pinReactionTitle: (n) => `${n}对你的到达做出了回应`,
     pinReactionBody: (n, g, p) => (p ? `${n}在${p}送上了${g}。` : `${n}对你的到达送上了${g}。`),
     coopInvitedTitle: "协作目标邀请！",
@@ -543,6 +567,12 @@ function renderCopy(locale: string, input: CopyInput): { title: string; body: st
         title: c.streakTitle,
         body: c.streakBody(input.senderName, input.streakDays),
         route: "/(tabs)/schedule",
+      };
+    case "shared_streak_freeze":
+      return {
+        title: c.streakFreezeTitle,
+        body: c.streakFreezeBody(input.senderName),
+        route: "/friends",
       };
     case "pin_reaction": {
       const glyph = REACTION_GLYPH[input.reaction ?? "heart"];
@@ -648,6 +678,32 @@ async function verifyFriendship(
   if (kind === "shared_streak_warning") {
     const day = new Date().toISOString().slice(0, 10);
     return { ok: true, dedupeKey: `shared_streak_warning:${senderId}:${recipientId}:${day}` };
+  }
+
+  if (kind === "shared_streak_freeze") {
+    const [a, b] = senderId < recipientId ? [senderId, recipientId] : [recipientId, senderId];
+    const { data: streakRow } = await admin
+      .from("shared_streaks")
+      .select("status, last_freeze_day, last_freeze_sponsor")
+      .eq("user_a", a)
+      .eq("user_b", b)
+      .maybeSingle();
+    if (
+      !streakRow ||
+      streakRow.status !== "active" ||
+      streakRow.last_freeze_sponsor !== senderId ||
+      !streakRow.last_freeze_day
+    ) {
+      return { ok: false, status: 403, error: "no_recent_freeze" };
+    }
+    const freezeMs = Date.parse(`${String(streakRow.last_freeze_day)}T00:00:00Z`);
+    if (!Number.isFinite(freezeMs) || Date.now() - freezeMs > 8 * 24 * 60 * 60 * 1000) {
+      return { ok: false, status: 403, error: "freeze_expired" };
+    }
+    return {
+      ok: true,
+      dedupeKey: `shared_streak_freeze:${senderId}:${recipientId}:${String(streakRow.last_freeze_day)}`,
+    };
   }
 
   if (kind === "pin_reaction") {

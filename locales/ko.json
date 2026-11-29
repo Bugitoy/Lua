@@ -1145,7 +1145,12 @@
     "nudged": "보냄",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}}일 공유 스트릭 달성!",
-    "rewardClaimed": "{{name}}님과 함께 마일스톤을 달성했어요 — 보너스 +{{xp}} XP!"
+    "rewardClaimed": "{{name}}님과 함께 마일스톤을 달성했어요 — 보너스 +{{xp}} XP!",
+    "freezeReady": "프리즈 1회",
+    "freezeUsed": "이번 주 프리즈 사용됨",
+    "freezeLockedChip": "프리즈 없음",
+    "freezeSavedTitle": "공유 스트릭이 보호되었어요",
+    "freezeSavedMessage": "{{name}}님의 프리즈로 지켜졌어요"
   },
   "coop": {
     "badgeWith": "협동 · {{name}}",

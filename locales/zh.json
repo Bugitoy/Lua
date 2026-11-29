@@ -1145,7 +1145,12 @@
     "nudged": "已提醒",
     "claimXp": "+{{xp}} XP",
     "rewardTitle": "{{days}} 天共同连胜！",
-    "rewardClaimed": "你和 {{name}} 一起达成里程碑 — 获得 +{{xp}} 奖励 XP！"
+    "rewardClaimed": "你和 {{name}} 一起达成里程碑 — 获得 +{{xp}} 奖励 XP！",
+    "freezeReady": "1 次冻结",
+    "freezeUsed": "本周冻结已使用",
+    "freezeLockedChip": "0 次冻结",
+    "freezeSavedTitle": "共同连胜已保住",
+    "freezeSavedMessage": "由 {{name}} 的冻结卡保住"
   },
   "coop": {
     "badgeWith": "协作 · {{name}}",

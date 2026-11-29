@@ -11,7 +11,11 @@ import { parseLook, type AvatarLook } from "@/lib/avatarLook";
 import { getBillingState } from "@/lib/billing";
 import { dayKey, daysBetween } from "@/lib/dayKey";
 import i18n from "@/lib/i18n";
-import { notifyChallenge, notifySharedStreakWarning } from "@/lib/pushNotifications";
+import {
+  notifyChallenge,
+  notifySharedStreakFreeze,
+  notifySharedStreakWarning,
+} from "@/lib/pushNotifications";
 import { supabase } from "@/lib/supabase";
 import { awardSocialXp } from "@/lib/xpLedger";
 
@@ -63,6 +67,18 @@ export type SharedStreakItem = {
   myDoneToday: boolean;
   friendDoneToday: boolean;
   freezeAvailable: boolean;
+  /** True when either friend in the pair has active Luarly+ (1 freeze/week). */
+  pairHasPlus: boolean;
+  /** True when the friend has active Luarly+. */
+  friendIsPlus: boolean;
+  /** Most recent YYYY-MM-DD day saved by a freeze on this shared streak, if any. */
+  lastFreezeDay: string | null;
+  /** True when a recent freeze was sponsored by the friend's Luarly+ subscription. */
+  freezeSavedByFriend: boolean;
+  /** True when the Free caller hasn't yet acknowledged the recent friend-sponsored freeze notice. */
+  unseenFreezeNotice: boolean;
+  /** True when the Luarly+ caller sponsored a recent freeze for a Free friend who should be pushed. */
+  shouldPushFreezeToFriend: boolean;
   /** Up to the last 6 finished days in chronological order; the next slot is today. */
   recentDays: SharedStreakDayState[];
   /** Highest unclaimed milestone reached (3d, or every 7d: 7, 14, 21, ...), or 0 if none. */
@@ -89,6 +105,8 @@ let state: SocialState = EMPTY;
 let started = false;
 let activeUserId: string | null = null;
 let generation = 0;
+const sentFreezePushes = new Set<string>();
+const shownFreezeNotices = new Set<string>();
 
 const listeners = new Set<() => void>();
 
@@ -164,7 +182,13 @@ function parseStreak(row: Record<string, unknown>): SharedStreakItem {
     bestStreak: typeof row.best_streak === "number" ? row.best_streak : 0,
     myDoneToday: row.my_done_today === true,
     friendDoneToday: row.friend_done_today === true,
-    freezeAvailable: row.freeze_available !== false,
+    freezeAvailable: row.freeze_available === true,
+    pairHasPlus: row.pair_has_plus === true,
+    friendIsPlus: row.friend_is_plus === true,
+    lastFreezeDay: typeof row.last_freeze_day === "string" && row.last_freeze_day ? row.last_freeze_day : null,
+    freezeSavedByFriend: row.freeze_saved_by_friend === true,
+    unseenFreezeNotice: row.unseen_freeze_notice === true,
+    shouldPushFreezeToFriend: row.should_push_freeze_to_friend === true,
     recentDays,
     claimableMilestone: typeof row.claimable_milestone === "number" ? row.claimable_milestone : 0,
     claimableXp: typeof row.claimable_xp === "number" ? row.claimable_xp : 0,
@@ -220,6 +244,48 @@ export async function refreshSocial(): Promise<void> {
     : [];
 
   set({ status: "ready", challenges, streaks, nudgedToday: nudged });
+
+  // Notify Free friends when our Luarly+ freeze saved a streak, and show a 1-time
+  // in-app notice when a friend's Luarly+ freeze saved ours.
+  let noticedThisPass = false;
+  for (const s of streaks) {
+    if (s.shouldPushFreezeToFriend && s.lastFreezeDay) {
+      const pushKey = `${activeUserId}:${s.friend.id}:${s.lastFreezeDay}`;
+      if (!sentFreezePushes.has(pushKey)) {
+        sentFreezePushes.add(pushKey);
+        void notifySharedStreakFreeze(s.friend.id, s.currentStreak);
+      }
+    }
+    if (!noticedThisPass && s.unseenFreezeNotice && s.lastFreezeDay && !getBillingState().isPlus) {
+      const noticeKey = `${activeUserId}:${s.friend.id}:${s.lastFreezeDay}`;
+      if (!shownFreezeNotices.has(noticeKey)) {
+        shownFreezeNotices.add(noticeKey);
+        noticedThisPass = true;
+        void acknowledgeSharedStreakFreeze(s.friend.id, s.lastFreezeDay);
+        showAppNotice(
+          {
+            icon: "snow",
+            tone: "plus",
+            title: i18n.t("sharedStreaks.freezeSavedTitle"),
+            message: i18n.t("sharedStreaks.freezeSavedMessage", { name: s.friend.displayName }),
+          },
+          i18n.t("common.ok"),
+        );
+      }
+    }
+  }
+}
+
+async function acknowledgeSharedStreakFreeze(friendId: string, freezeDay: string): Promise<void> {
+  if (!supabase || !activeUserId) return;
+  try {
+    await supabase.rpc("acknowledge_shared_streak_freeze", {
+      friend: friendId,
+      freeze_day: freezeDay,
+    });
+  } catch {
+    // Non-critical; will retry on next refresh if needed.
+  }
 }
 
 function follow(nextUser: string | null) {

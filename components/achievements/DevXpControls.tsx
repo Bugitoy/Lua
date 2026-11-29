@@ -103,6 +103,25 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
           </Text>
         </Pressable>
       </View>
+      <Pressable
+        onPress={() =>
+          showAppNotice(
+            {
+              icon: "snow",
+              tone: "plus",
+              title: i18n.t("sharedStreaks.freezeSavedTitle"),
+              message: i18n.t("sharedStreaks.freezeSavedMessage", { name: "Alex" }),
+            },
+            i18n.t("common.ok"),
+          )
+        }
+        className="items-center justify-center rounded-xl border active:opacity-70"
+        style={{ height: 36, backgroundColor: "#f0f9ff", borderColor: "#bae6fd" }}
+      >
+        <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: "#0369a1" }}>
+          Preview Freeze Notice (dev)
+        </Text>
+      </Pressable>
       {restLockedToday ? (
         <Pressable
           onPress={devUnlockRestModeDay}

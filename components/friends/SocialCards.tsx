@@ -291,6 +291,7 @@ export function SharedStreaksSection({
   onSelectFriend: (friend: FriendCompareTarget) => void;
 }) {
   const { t } = useTranslation();
+  const billing = useBilling();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   if (streaks.length === 0) return null;
@@ -351,6 +352,16 @@ export function SharedStreaksSection({
           const busy = busyId === s.friend.id;
           const nudged = nudgedToday.includes(s.friend.id);
           const canNudge = s.status === "active" && !s.friendDoneToday;
+          const pairHasPlus =
+            billing.devPreviewPlus === true
+              ? true
+              : billing.devPreviewPlus === false
+                ? s.friendIsPlus
+                : s.pairHasPlus;
+          const freezeReady =
+            pairHasPlus &&
+            (s.freezeAvailable || (billing.devPreviewPlus === true && !s.recentDays.includes("frozen")));
+          const savedByFriendFreeze = s.status === "active" && !billing.isPlus && s.freezeSavedByFriend;
 
           return (
             <View key={s.friend.id}>
@@ -390,16 +401,38 @@ export function SharedStreaksSection({
                         </Text>
                       </View>
                     ) : null}
+                    {s.status === "active" && freezeReady ? (
+                      <View
+                        className="items-center justify-center rounded-full px-1.5 py-0.5"
+                        style={{ backgroundColor: "#e0f2fe" }}
+                      >
+                        <Ionicons name="snow" size={10} color="#0284c7" />
+                      </View>
+                    ) : null}
                   </View>
 
                   {s.status === "active" ? (
-                    <Text className="mt-0.5 text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
-                      {s.myDoneToday && s.friendDoneToday
-                        ? t("sharedStreaks.bothDoneToday")
-                        : !s.friendDoneToday
-                          ? t("sharedStreaks.waitingOnFriend", { name: s.friend.displayName })
-                          : t("sharedStreaks.waitingOnYou")}
-                    </Text>
+                    <>
+                      <Text className="mt-0.5 text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
+                        {s.myDoneToday && s.friendDoneToday
+                          ? t("sharedStreaks.bothDoneToday")
+                          : !s.friendDoneToday
+                            ? t("sharedStreaks.waitingOnFriend", { name: s.friend.displayName })
+                            : t("sharedStreaks.waitingOnYou")}
+                      </Text>
+                      {savedByFriendFreeze ? (
+                        <View className="mt-0.5 flex-row items-center gap-1">
+                          <Ionicons name="snow" size={10} color="#0284c7" />
+                          <Text
+                            className="shrink text-[11px]"
+                            style={{ fontFamily: Pixelify.semibold, color: "#0369a1" }}
+                            numberOfLines={1}
+                          >
+                            {t("sharedStreaks.freezeSavedMessage", { name: s.friend.displayName })}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </>
                   ) : (
                     <Text className="mt-0.5 text-xs text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
                       {s.isRequester ? t("sharedStreaks.inviteSent") : t("sharedStreaks.inviteIncoming")}
