@@ -3,10 +3,22 @@
  * changes Lua's health. Kept in one place so they are easy to tune.
  */
 
-/** Steps that count as a full walking day. */
+/** Default daily step goal (fixed for Free users; default for Luarly+). */
 export const DAILY_STEP_GOAL = 6000;
+/** Minimum allowed custom daily step goal for Luarly+ users. */
+export const MIN_DAILY_STEP_GOAL = 4000;
+/** Maximum allowed custom daily step goal for Luarly+ users. */
+export const MAX_DAILY_STEP_GOAL = 20000;
+/** Stepper increment in the Custom Daily Step Goal UI. */
+export const STEP_GOAL_INCREMENT = 500;
 /** Average walking stride, for turning GPS distance into steps when there is no step counter. */
 export const METERS_PER_STEP = 0.8;
+
+/** Clamps a custom daily step goal strictly to [4,000, 20,000]. */
+export function clampStepGoal(raw: number): number {
+  if (!Number.isFinite(raw)) return DAILY_STEP_GOAL;
+  return Math.min(MAX_DAILY_STEP_GOAL, Math.max(MIN_DAILY_STEP_GOAL, Math.round(raw)));
+}
 
 // ─── XP ───────────────────────────────────────────────────────────────────────
 
@@ -61,8 +73,12 @@ export type DayResult = {
  * Grades a day from 0 to 1. Steps count for 60% and goals for 40%. With no
  * goals set the day is graded on steps alone, so setting none isn't a free pass.
  */
-export function dayScore({ stepsToday, goalsDone, goalsTotal }: DayResult): number {
-  const stepScore = Math.min(Math.max(stepsToday, 0) / DAILY_STEP_GOAL, 1);
+export function dayScore(
+  { stepsToday, goalsDone, goalsTotal }: DayResult,
+  stepGoal: number = DAILY_STEP_GOAL,
+): number {
+  const target = clampStepGoal(stepGoal);
+  const stepScore = Math.min(Math.max(stepsToday, 0) / target, 1);
   if (goalsTotal <= 0) return stepScore;
   const goalScore = Math.min(Math.max(goalsDone, 0) / goalsTotal, 1);
   return STEP_WEIGHT * stepScore + (1 - STEP_WEIGHT) * goalScore;
@@ -76,8 +92,12 @@ export function dayScore({ stepsToday, goalsDone, goalsTotal }: DayResult): numb
  *   3,000 steps + all goals → −7.5%
  *   no steps, no goals      → −25%
  */
-export function healthAfterDay(health: number, day: DayResult): number {
-  const score = dayScore(day);
+export function healthAfterDay(
+  health: number,
+  day: DayResult,
+  stepGoal: number = DAILY_STEP_GOAL,
+): number {
+  const score = dayScore(day, stepGoal);
   const next =
     score >= 1
       ? Math.min(1, health + FULL_DAY_HEAL)

@@ -10,6 +10,7 @@ import { formatXp } from "@/components/achievements/theme";
 import { xpBarProgress } from "@/components/achievements/unlockRoute";
 import { ProfileSummaryCard } from "@/components/profile/ProfileSummaryCard";
 import { LanguagePickerModal } from "@/components/settings/LanguagePickerModal";
+import { StepGoalModal } from "@/components/settings/StepGoalModal";
 import { APP_VERSION } from "@/constants/appVersion";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
@@ -26,6 +27,7 @@ import { startOnboardingReplay } from "@/lib/onboarding";
 import { promptToggleRestMode, showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import { useProfile } from "@/lib/profileStore";
 import { useRestMode } from "@/lib/restMode";
+import { useDailyStepGoal } from "@/lib/stepGoal";
 import { useStatsXp } from "@/lib/xp";
 
 
@@ -111,6 +113,7 @@ export default function ProfileScreen() {
   const account = useAccount();
   const billing = useBilling();
   const restMode = useRestMode();
+  const dailyStepGoal = useDailyStepGoal();
   const today = dayKey();
   const resting = restMode.active;
   const lockedOnToday = resting && restMode.activatedDay === today;
@@ -118,6 +121,7 @@ export default function ProfileScreen() {
   const signedIn = account.status === "signedIn";
   const incomingRequests = useIncomingCount();
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const [stepGoalModalVisible, setStepGoalModalVisible] = useState(false);
 
   const xp = Math.max(0, statsXp + devXpBonus);
   const xpLabel = formatXp(xp, getAppLocale());
@@ -374,6 +378,32 @@ export default function ProfileScreen() {
           />
           <View className="mx-4 h-px bg-neutral-100" />
           <SettingRow
+            icon="walk-outline"
+            label={t("stepGoal.rowLabel")}
+            sublabel={t("stepGoal.rowSublabel", { steps: formatXp(dailyStepGoal, getAppLocale()) })}
+            onPress={() => {
+              if (!billing.isPlus) {
+                showLuarlyPlusLimitPrompt("customStepGoal");
+                return;
+              }
+              setStepGoalModalVisible(true);
+            }}
+            rightElement={
+              !billing.isPlus ? (
+                <View
+                  className="flex-row items-center gap-1 rounded-full px-2 py-0.5"
+                  style={{ backgroundColor: "#fef3c7", borderWidth: 1, borderColor: "#f3d98b" }}
+                >
+                  <Ionicons name="sparkles" size={10} color="#b45309" />
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: "#92400e" }}>
+                    {t("luarlyPlus.limits.plusBadge")}
+                  </Text>
+                </View>
+              ) : undefined
+            }
+          />
+          <View className="mx-4 h-px bg-neutral-100" />
+          <SettingRow
             icon="notifications-outline"
             label={t("profile.rows.notifications")}
             sublabel={t("profile.rows.notificationsSublabel")}
@@ -471,6 +501,10 @@ export default function ProfileScreen() {
       <LanguagePickerModal
         visible={languageModalVisible}
         onClose={() => setLanguageModalVisible(false)}
+      />
+      <StepGoalModal
+        visible={stepGoalModalVisible}
+        onClose={() => setStepGoalModalVisible(false)}
       />
     </View>
   );

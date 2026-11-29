@@ -1443,5 +1443,31 @@
     "lockedOffTitle": "Disponible demain",
     "lockedOffMessage": "Vous pourrez réactiver le Mode Repos demain.",
     "cheerReceivedNoXp": "{{name}} vous a encouragé !"
+  },
+  "stepGoal": {
+    "rowLabel": "Objectif de pas quotidien",
+    "rowSublabel": "{{steps}} pas / jour",
+    "modalTitle": "Objectif de pas quotidien",
+    "stepsUnit": "pas / jour",
+    "rangeHint": "Choisissez entre {{min}} et {{max}} pas",
+    "decrease": "Diminuer l'objectif de pas",
+    "increase": "Augmenter l'objectif de pas",
+    "save": "Enregistrer",
+    "subtitle": "Combien de pas Lua doit-il viser chaque jour ?",
+    "stepsADay": "pas par jour",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} de marche",
+    "durationHoursMins": "{{hours}} h {{mins}} min",
+    "durationHours": "{{hours}} h",
+    "durationMins": "{{mins}} min",
+    "shortK": "{{count}}k",
+    "done": "Terminé",
+    "saveSteps": "Enregistrer {{steps}} pas",
+    "levels": {
+      "easyStart": "Début doux",
+      "steady": "Régulier",
+      "active": "Actif",
+      "challenging": "Soutenu",
+      "beastMode": "Mode intense"
+    }
   }
 }

@@ -6,10 +6,10 @@ import { getGameStats, subscribeGameStats } from "@/lib/gameStats";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import { isRestModeActive, startRestMode, subscribeRestMode } from "@/lib/restMode";
 import { getGpsMetersToday } from "@/lib/stepCounter";
+import { getDailyStepGoal, startStepGoal, subscribeStepGoal } from "@/lib/stepGoal";
 import {
   ARRIVAL_MIN_METERS,
   ARRIVAL_MIN_STEPS,
-  DAILY_STEP_GOAL,
   DAILY_STEP_GOAL_XP,
   GOAL_ARRIVAL_XP,
   SAME_STOP_RADIUS_METERS,
@@ -196,12 +196,13 @@ function commit(next: Partial<Ledger>): void {
 function syncStepXp(): void {
   if (!state.hydrated) return;
   const steps = getGameStats().stepsToday;
+  const stepGoal = getDailyStepGoal();
   const earned = Math.floor(steps / STEPS_PER_XP);
   if (isRestModeActive()) {
     // Absorb step watermark during Rest Mode so those steps earn 0 XP now and later.
     const absorbed: Partial<Ledger> = {};
     if (earned > state.stepXpPaid) absorbed.stepXpPaid = earned;
-    if (!state.stepGoalPaid && steps >= DAILY_STEP_GOAL) absorbed.stepGoalPaid = true;
+    if (!state.stepGoalPaid && steps >= stepGoal) absorbed.stepGoalPaid = true;
     if (Object.keys(absorbed).length > 0) commit(absorbed);
     return;
   }
@@ -214,7 +215,7 @@ function syncStepXp(): void {
     next.stepXpPaid = earned;
     nextBreakdown = { ...state.dailyBreakdown, steps: state.dailyBreakdown.steps + delta };
   }
-  if (!state.stepGoalPaid && steps >= DAILY_STEP_GOAL) {
+  if (!state.stepGoalPaid && steps >= stepGoal) {
     gained += DAILY_STEP_GOAL_XP;
     next.stepGoalPaid = true;
     nextBreakdown = {
@@ -240,6 +241,7 @@ export function startXpLedger(): Promise<void> {
       const [raw] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEY),
         startRestMode(),
+        startStepGoal(),
       ]);
       if (raw) saved = sanitize(JSON.parse(raw));
     } catch {
@@ -258,6 +260,7 @@ export function startXpLedger(): Promise<void> {
     notify();
     subscribeGameStats(syncStepXp);
     subscribeRestMode(syncStepXp);
+    subscribeStepGoal(syncStepXp);
     syncStepXp();
   })();
   return loadPromise;

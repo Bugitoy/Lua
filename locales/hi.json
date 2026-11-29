@@ -1443,5 +1443,31 @@
     "lockedOffTitle": "कल उपलब्ध होगा",
     "lockedOffMessage": "आप कल फिर से रेस्ट मोड चालू कर सकते हैं।",
     "cheerReceivedNoXp": "{{name}} ने आपका उत्साह बढ़ाया!"
+  },
+  "stepGoal": {
+    "rowLabel": "दैनिक स्टेप लक्ष्य",
+    "rowSublabel": "{{steps}} कदम / दिन",
+    "modalTitle": "दैनिक स्टेप लक्ष्य",
+    "stepsUnit": "कदम / दिन",
+    "rangeHint": "{{min}} और {{max}} कदमों के बीच चुनें",
+    "decrease": "स्टेप लक्ष्य कम करें",
+    "increase": "स्टेप लक्ष्य बढ़ाएं",
+    "save": "सेव करें",
+    "subtitle": "Lua को हर दिन कितने कदमों का लक्ष्य रखना चाहिए?",
+    "stepsADay": "कदम प्रति दिन",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} पैदल",
+    "durationHoursMins": "{{hours}} घंटे {{mins}} मिनट",
+    "durationHours": "{{hours}} घंटे",
+    "durationMins": "{{mins}} मिनट",
+    "shortK": "{{count}}k",
+    "done": "हो गया",
+    "saveSteps": "{{steps}} कदम सहेजें",
+    "levels": {
+      "easyStart": "आसान शुरुआत",
+      "steady": "संतुलित",
+      "active": "सक्रिय",
+      "challenging": "चुनौतीपूर्ण",
+      "beastMode": "बीस्ट मोड"
+    }
   }
 }

@@ -32,10 +32,10 @@ import { formatHours } from "@/lib/formatters";
 import { useGameStats } from "@/lib/gameStats";
 import { formatAppDate, getAppLocale } from "@/lib/i18n/formatLocale";
 import { useRestMode } from "@/lib/restMode";
+import { useDailyStepGoal } from "@/lib/stepGoal";
 import { CHEER_FALLBACK_XP } from "@/lib/cheers";
 import {
   COOP_GOAL_BONUS_XP,
-  DAILY_STEP_GOAL,
   GOAL_ARRIVAL_XP,
   STEPS_PER_XP,
   WALK_TOGETHER_BONUS_XP,
@@ -288,6 +288,7 @@ export default function XpBreakdownScreen() {
   const { devXpBonus } = useAchievements();
   const { stats } = useGameStats();
   const restMode = useRestMode();
+  const dailyStepGoal = useDailyStepGoal();
 
   // Snapshot the session once on open so `before` vs `add` stays consistent during playback.
   const [session, setSession] = useState<{
@@ -361,7 +362,7 @@ export default function XpBreakdownScreen() {
               });
       } else if (key === "stepGoal") {
         detail = t("xpBreakdown.details.stepGoal", {
-          steps: formatXp(DAILY_STEP_GOAL, locale),
+          steps: formatXp(dailyStepGoal, locale),
         });
       } else if (key === "goals") {
         detail =
@@ -432,6 +433,7 @@ export default function XpBreakdownScreen() {
   }, [
     displayGoalsDone,
     displaySteps,
+    dailyStepGoal,
     earnedToday,
     effectiveDayStart,
     effectiveStartXp,

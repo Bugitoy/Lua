@@ -7,6 +7,7 @@ import { useGameStats } from "@/lib/gameStats";
 import { useRestMode } from "@/lib/restMode";
 import { toGoalRecord, useScheduledItems } from "@/lib/scheduleStore";
 import { getGpsMetersToday } from "@/lib/stepCounter";
+import { useDailyStepGoal } from "@/lib/stepGoal";
 import { dayScore } from "@/lib/walkingRules";
 import { useXpEarnedToday } from "@/lib/xpLedger";
 
@@ -19,6 +20,7 @@ export function useTodayRecord(): DayRecord {
   const goals = useScheduledItems();
   const xpEarned = useXpEarnedToday();
   const restMode = useRestMode();
+  const stepGoal = useDailyStepGoal();
 
   return useMemo(
     () => ({
@@ -30,10 +32,11 @@ export function useTodayRecord(): DayRecord {
       xpEarned,
       healthBefore: getDayStartHealth(),
       healthAfter: null,
-      fullDay: restMode.active ? false : dayScore(stats) >= 1,
+      fullDay: restMode.active ? false : dayScore(stats, stepGoal) >= 1,
+      stepGoal,
       ...(restMode.active ? { restDay: true } : {}),
       goals: goals.map(toGoalRecord),
     }),
-    [stats, goals, xpEarned, restMode.active],
+    [stats, goals, xpEarned, restMode.active, stepGoal],
   );
 }

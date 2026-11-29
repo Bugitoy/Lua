@@ -51,6 +51,8 @@ export type DayRecord = {
   healthAfter: number | null;
   /** Step goal reached and every goal done (the day that heals Lua). */
   fullDay: boolean;
+  /** Daily step goal that was active on this day (defaults to 6,000 when omitted). */
+  stepGoal?: number;
   /** True when Luarly+ Rest / Sick Day Mode was active: 0 health loss, streak preserved without incrementing. */
   restDay?: boolean;
   goals: GoalRecord[];
@@ -91,6 +93,9 @@ function sanitize(raw: unknown): DayRecord | null {
     healthBefore: health(r.healthBefore),
     healthAfter: health(r.healthAfter),
     fullDay: r.fullDay === true,
+    ...(typeof r.stepGoal === "number" && Number.isFinite(r.stepGoal) && r.stepGoal > 0
+      ? { stepGoal: Math.round(r.stepGoal) }
+      : {}),
     ...(r.restDay === true ? { restDay: true } : {}),
     goals: Array.isArray(r.goals)
       ? (r.goals as Record<string, unknown>[])

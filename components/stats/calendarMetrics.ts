@@ -55,8 +55,6 @@ export const METRICS: Record<MetricKey, MetricStyle> = {
   },
 };
 
-/** A full-colour distance day: about what the daily step goal covers (≈ 3 miles). */
-const DISTANCE_TARGET_METERS = DAILY_STEP_GOAL * METERS_PER_STEP;
 /** A full-colour work day. */
 const WORK_TARGET_HOURS = 8;
 /** A full-colour day for any other goal type's time (meals, socialising, the user's own). */
@@ -106,10 +104,12 @@ export function metricShade(
   key: MetricKey,
   r: DayRecord | undefined,
   workTargetHours: number = WORK_TARGET_HOURS,
+  defaultStepGoal: number = DAILY_STEP_GOAL,
 ): 0 | 1 | 2 | 3 | 4 {
   if (!r) return 0;
-  if (key === "steps") return shadeLevelForRatio(r.steps / DAILY_STEP_GOAL);
-  if (key === "distance") return shadeLevelForRatio(r.meters / DISTANCE_TARGET_METERS);
+  const stepGoal = r.stepGoal ?? defaultStepGoal;
+  if (key === "steps") return shadeLevelForRatio(r.steps / stepGoal);
+  if (key === "distance") return shadeLevelForRatio(r.meters / (stepGoal * METERS_PER_STEP));
   if (key === "goals") return r.goals.length > 0 ? shadeLevelForRatio(goalsDone(r) / r.goals.length) : 0;
   return shadeLevelForRatio(r.workHours / workTargetHours);
 }

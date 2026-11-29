@@ -16,7 +16,7 @@ import { typeHours } from "@/components/stats/calendarMetrics";
 import { formatHours } from "@/lib/formatters";
 import { goalTypeName, isWorkType, recordedType, useGoalTypes, WORK_TYPE_ID } from "@/lib/goalTypes";
 import { formatAppDate, formatAppTime, getAppLocale } from "@/lib/i18n/formatLocale";
-import { DAILY_STEP_GOAL } from "@/lib/walkingRules";
+import { useDailyStepGoal } from "@/lib/stepGoal";
 
 const MILES_PER_METER = 0.000621371;
 const MISSED_RED = "#dc2626";
@@ -40,6 +40,7 @@ export function DayDetailCard({
 }: DayDetailCardProps) {
   const { t } = useTranslation();
   const isPlus = useIsPlus();
+  const currentStepGoal = useDailyStepGoal();
   const chosenType = useGoalTypes().find((type) => type.id === timeType);
   const showsWork = isWorkType(timeType) || !chosenType;
   const locale = getAppLocale();
@@ -151,7 +152,11 @@ export function DayDetailCard({
             <HealthFigure record={record} isToday={isToday} />
           </View>
 
-          <StepsPanel steps={record.steps} locale={locale} />
+          <StepsPanel
+            steps={record.steps}
+            stepGoal={record.stepGoal ?? currentStepGoal}
+            locale={locale}
+          />
 
           <GoalsList key={day} goals={record.goals} isToday={isToday} />
         </>
@@ -168,9 +173,9 @@ function Chip({ label, color }: { label: string; color: string }) {
   );
 }
 
-function StepsPanel({ steps, locale }: { steps: number; locale: string }) {
+function StepsPanel({ steps, stepGoal, locale }: { steps: number; stepGoal: number; locale: string }) {
   const { t } = useTranslation();
-  const ratio = steps / DAILY_STEP_GOAL;
+  const ratio = steps / stepGoal;
   return (
     <View className="mt-4 flex-row items-center gap-3.5 rounded-2xl px-4 py-3.5" style={{ backgroundColor: `${LUA_GREEN}12` }}>
       <ProgressRing size={52} thickness={5} progress={ratio} color={LUA_GREEN} trackColor={`${LUA_GREEN}2e`}>
@@ -181,7 +186,7 @@ function StepsPanel({ steps, locale }: { steps: number; locale: string }) {
           {t("stats.day.stepsCount", { steps: formatXp(steps, locale) })}
         </Text>
         <Text style={{ fontFamily: Pixelify.regular, fontSize: 11, color: LUA_GREEN }}>
-          {t("stats.day.ofGoal", { percent: Math.round(ratio * 100), goal: formatXp(DAILY_STEP_GOAL, locale) })}
+          {t("stats.day.ofGoal", { percent: Math.round(ratio * 100), goal: formatXp(stepGoal, locale) })}
         </Text>
       </View>
     </View>

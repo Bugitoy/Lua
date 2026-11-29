@@ -1441,5 +1441,31 @@
     "lockedOffTitle": "明天可用",
     "lockedOffMessage": "休息模式将于明天可重新开启。",
     "cheerReceivedNoXp": "{{name}} 为你加油了！"
+  },
+  "stepGoal": {
+    "rowLabel": "每日步数目标",
+    "rowSublabel": "{{steps}} 步 / 天",
+    "modalTitle": "每日步数目标",
+    "stepsUnit": "步 / 天",
+    "rangeHint": "可在 {{min}} 至 {{max}} 步之间选择",
+    "decrease": "减少步数目标",
+    "increase": "增加步数目标",
+    "save": "保存",
+    "subtitle": "Lua 每天应该以多少步为目标？",
+    "stepsADay": "步 / 天",
+    "walkingEstimate": "约 {{miles}} mi · 步行 {{duration}}",
+    "durationHoursMins": "{{hours}}小时{{mins}}分钟",
+    "durationHours": "{{hours}}小时",
+    "durationMins": "{{mins}}分钟",
+    "shortK": "{{count}}k",
+    "done": "完成",
+    "saveSteps": "保存 {{steps}} 步",
+    "levels": {
+      "easyStart": "轻松起步",
+      "steady": "稳步前行",
+      "active": "活力满满",
+      "challenging": "进阶挑战",
+      "beastMode": "极限模式"
+    }
   }
 }

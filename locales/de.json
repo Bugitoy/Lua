@@ -1443,5 +1443,31 @@
     "lockedOffTitle": "Morgen verfügbar",
     "lockedOffMessage": "Der Ruhemodus kann morgen wieder aktiviert werden.",
     "cheerReceivedNoXp": "{{name}} hat dich angefeuert!"
+  },
+  "stepGoal": {
+    "rowLabel": "Tägliches Schrittziel",
+    "rowSublabel": "{{steps}} Schritte / Tag",
+    "modalTitle": "Tägliches Schrittziel",
+    "stepsUnit": "Schritte / Tag",
+    "rangeHint": "Wähle zwischen {{min}} und {{max}} Schritten",
+    "decrease": "Schrittziel verringern",
+    "increase": "Schrittziel erhöhen",
+    "save": "Speichern",
+    "subtitle": "Wie viele Schritte soll Lua täglich anpeilen?",
+    "stepsADay": "Schritte am Tag",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} Gehen",
+    "durationHoursMins": "{{hours}} Std. {{mins}} Min.",
+    "durationHours": "{{hours}} Std.",
+    "durationMins": "{{mins}} Min.",
+    "shortK": "{{count}}k",
+    "done": "Fertig",
+    "saveSteps": "{{steps}} Schritte speichern",
+    "levels": {
+      "easyStart": "Lockerer Start",
+      "steady": "Konstant",
+      "active": "Aktiv",
+      "challenging": "Anspruchsvoll",
+      "beastMode": "Power-Modus"
+    }
   }
 }

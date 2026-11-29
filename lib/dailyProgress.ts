@@ -27,7 +27,8 @@ import {
   startStepCounter,
   stepsOnDay,
 } from "@/lib/stepCounter";
-import { DAILY_STEP_GOAL, dayScore, healthAfterDay, type DayResult } from "@/lib/walkingRules";
+import { getDailyStepGoal, startStepGoal } from "@/lib/stepGoal";
+import { dayScore, healthAfterDay, type DayResult } from "@/lib/walkingRules";
 import { beginXpDay, startXpLedger, xpEarnedOn } from "@/lib/xpLedger";
 
 /**
@@ -161,10 +162,11 @@ async function closeDays(
   last: ClosingDay,
   today: string,
 ): Promise<number> {
+  const stepGoal = getDailyStepGoal();
   const phoneSteps = await stepsOnDay(lastDay);
   const result: DayResult = { ...last, stepsToday: Math.max(last.stepsToday, phoneSteps ?? 0) };
   const lastIsRest = last.restDay === true || isRestModeActive();
-  let next = lastIsRest ? health : healthAfterDay(health, result);
+  let next = lastIsRest ? health : healthAfterDay(health, result, stepGoal);
   recordDay({
     day: lastDay,
     steps: result.stepsToday,
@@ -173,7 +175,8 @@ async function closeDays(
     xpEarned: xpEarnedOn(lastDay),
     healthBefore: health,
     healthAfter: next,
-    fullDay: lastIsRest ? false : dayScore(result) >= 1,
+    fullDay: lastIsRest ? false : dayScore(result, stepGoal) >= 1,
+    stepGoal,
     ...(lastIsRest ? { restDay: true } : {}),
     goals: last.goals,
   });
@@ -185,7 +188,7 @@ async function closeDays(
     const goals = plansOn(skipped).map((plan) => missedGoalRecord(plan, skipped));
     const missed: DayResult = { stepsToday: steps, goalsDone: 0, goalsTotal: goals.length };
     const before = next;
-    next = healthAfterDay(next, missed);
+    next = skippedIsRest ? next : healthAfterDay(next, missed, stepGoal);
     recordDay({
       day: skipped,
       steps,
@@ -194,7 +197,8 @@ async function closeDays(
       xpEarned: 0,
       healthBefore: before,
       healthAfter: next,
-      fullDay: skippedIsRest ? false : dayScore(missed) >= 1,
+      fullDay: skippedIsRest ? false : dayScore(missed, stepGoal) >= 1,
+      stepGoal,
       ...(skippedIsRest ? { restDay: true } : {}),
       goals,
     });
@@ -212,6 +216,7 @@ async function backfillSteps(today: string): Promise<void> {
     if (day >= today || hasDayRecord(day)) continue;
     const steps = await stepsOnDay(day);
     if (steps == null) return; // No step history on this phone.
+    const stepGoal = getDailyStepGoal();
     recordDay({
       day,
       steps,
@@ -220,7 +225,8 @@ async function backfillSteps(today: string): Promise<void> {
       xpEarned: 0,
       healthBefore: null,
       healthAfter: null,
-      fullDay: steps >= DAILY_STEP_GOAL,
+      fullDay: steps >= stepGoal,
+      stepGoal,
       goals: [],
     });
   }
@@ -235,6 +241,7 @@ export function startDailyProgress(): Promise<void> {
       const [raw] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEY),
         startRestMode(),
+        startStepGoal(),
         startXpLedger(),
         startSchedule(),
         startGoalPlans(),

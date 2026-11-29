@@ -27,6 +27,8 @@ import { startOfDay } from "@/lib/dayKey";
 import { isStreakDay, type DayHistory, type DayRecord } from "@/lib/dayHistory";
 import { goalTypeName, isWorkType, useGoalTypes } from "@/lib/goalTypes";
 import { formatAppDate, getAppLocale, getWeekdayLabels } from "@/lib/i18n/formatLocale";
+import { useDailyStepGoal } from "@/lib/stepGoal";
+import { DAILY_STEP_GOAL } from "@/lib/walkingRules";
 
 const VIEWS: CalendarView[] = ["week", "month", "year"];
 
@@ -45,6 +47,8 @@ type StepCalendarProps = {
 
 /** Hours for a full-colour day in the time metric: 8 for Work, 2 for other types. */
 const TimeTargetContext = createContext(8);
+/** Active daily step goal used as fallback for records that predate per-day stepGoal saving. */
+const StepGoalContext = createContext(DAILY_STEP_GOAL);
 
 const GAP = 6;
 const YEAR_COLS = 3;
@@ -77,6 +81,7 @@ export function StepCalendar({
   const { t } = useTranslation();
   const goalTypes = useGoalTypes();
   const isPlus = useIsPlus();
+  const stepGoal = useDailyStepGoal();
   const lockedBeforeDay = isPlus ? null : freeHistoryCutoffDay(today.day);
   const [view, setView] = useState<CalendarView>("week");
   const [metric, setMetric] = useState<MetricKey>("goals");
@@ -175,6 +180,7 @@ export function StepCalendar({
       />
 
       <TimeTargetContext.Provider value={timeTargetHours(timeType)}>
+      <StepGoalContext.Provider value={stepGoal}>
       <View className="rounded-2xl bg-white px-4 pt-4 pb-4" style={CARD_SHADOW}>
         {/* Period + arrows */}
         <View className="mb-4 flex-row items-center justify-between">
@@ -273,6 +279,7 @@ export function StepCalendar({
           </View>
         )}
       </View>
+      </StepGoalContext.Provider>
       </TimeTargetContext.Provider>
     </View>
   );
@@ -432,7 +439,8 @@ function DayCell({ day, metric, todayKey, selected, locked, record, size, radius
   const future = day > todayKey;
   const isToday = day === todayKey;
   const target = useContext(TimeTargetContext);
-  const fill = locked ? "#f3f4f6" : METRICS[metric].shades[metricShade(metric, record, target)];
+  const stepGoal = useContext(StepGoalContext);
+  const fill = locked ? "#f3f4f6" : METRICS[metric].shades[metricShade(metric, record, target, stepGoal)];
   const ring = selected ? (locked ? "#d97706" : SELECTED_RING) : isToday ? TODAY_RING : null;
   return (
     <Pressable
@@ -459,6 +467,7 @@ function DayCell({ day, metric, todayKey, selected, locked, record, size, radius
 
 function MonthGrid({ weeks, metric, todayKey, selectedDay, lockedBeforeDay, recordFor, onSelectDay, width }: GridProps & { weeks: Week[] }) {
   const target = useContext(TimeTargetContext);
+  const stepGoal = useContext(StepGoalContext);
   const size = Math.floor((width - GAP * 6) / 7);
   const weekdays = getWeekdayLabels("narrow");
 
@@ -485,7 +494,7 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, lockedBeforeDay, reco
               ? "#a3a3a3"
               : locked
                 ? "#a3a3a3"
-                : metricShade(metric, record, target) >= 3
+                : metricShade(metric, record, target, stepGoal) >= 3
                   ? "#ffffff"
                   : "#404040";
             return (
@@ -528,6 +537,7 @@ function YearGrid({
 }: Omit<GridProps, "onSelectDay"> & { anchor: string; onOpenMonth: (firstOfMonth: string) => void }) {
   const year = startOfDay(anchor).getFullYear();
   const target = useContext(TimeTargetContext);
+  const stepGoal = useContext(StepGoalContext);
   const { accent } = METRICS[metric];
   const tileW = (width - YEAR_COL_GAP * (YEAR_COLS - 1)) / YEAR_COLS;
   const pad = 3;
@@ -548,7 +558,7 @@ function YearGrid({
         const future = day > todayKey;
         const locked = lockedBeforeDay != null && day < lockedBeforeDay;
         const record = future || locked ? undefined : recordFor(day);
-        const shadeIdx = future || locked ? 0 : metricShade(metric, record, target);
+        const shadeIdx = future || locked ? 0 : metricShade(metric, record, target, stepGoal);
         if (!future && !locked) {
           hasUnlockedElapsed = true;
           elapsed++;

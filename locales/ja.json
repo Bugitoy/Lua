@@ -1441,5 +1441,31 @@
     "lockedOffTitle": "明日から利用可能",
     "lockedOffMessage": "休息モードは明日またオンにできます。",
     "cheerReceivedNoXp": "{{name}}さんから応援が届きました！"
+  },
+  "stepGoal": {
+    "rowLabel": "1日の歩数目標",
+    "rowSublabel": "{{steps}}歩 / 日",
+    "modalTitle": "1日の歩数目標",
+    "stepsUnit": "歩 / 日",
+    "rangeHint": "{{min}}〜{{max}}歩の範囲で設定できます",
+    "decrease": "歩数目標を減らす",
+    "increase": "歩数目標を増やす",
+    "save": "保存",
+    "subtitle": "Luaの1日の目標歩数を決めましょう",
+    "stepsADay": "歩 / 日",
+    "walkingEstimate": "約{{miles}} mi · 徒歩{{duration}}",
+    "durationHoursMins": "{{hours}}時間{{mins}}分",
+    "durationHours": "{{hours}}時間",
+    "durationMins": "{{mins}}分",
+    "shortK": "{{count}}k",
+    "done": "完了",
+    "saveSteps": "{{steps}}歩を保存",
+    "levels": {
+      "easyStart": "ゆるめ",
+      "steady": "ちょうどいい",
+      "active": "アクティブ",
+      "challenging": "チャレンジ",
+      "beastMode": "本気モード"
+    }
   }
 }

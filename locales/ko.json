@@ -1441,5 +1441,31 @@
     "lockedOffTitle": "내일 사용 가능",
     "lockedOffMessage": "휴식 모드는 내일 다시 켤 수 있습니다.",
     "cheerReceivedNoXp": "{{name}}님이 응원했어요!"
+  },
+  "stepGoal": {
+    "rowLabel": "일일 걸음 목표",
+    "rowSublabel": "{{steps}}걸음 / 일",
+    "modalTitle": "일일 걸음 목표",
+    "stepsUnit": "걸음 / 일",
+    "rangeHint": "{{min}}~{{max}}걸음 사이로 설정하세요",
+    "decrease": "걸음 목표 줄이기",
+    "increase": "걸음 목표 늘리기",
+    "save": "저장",
+    "subtitle": "Lua가 매일 목표로 할 걸음 수를 정해보세요",
+    "stepsADay": "보 / 일",
+    "walkingEstimate": "약 {{miles}} mi · 도보 {{duration}}",
+    "durationHoursMins": "{{hours}}시간 {{mins}}분",
+    "durationHours": "{{hours}}시간",
+    "durationMins": "{{mins}}분",
+    "shortK": "{{count}}k",
+    "done": "완료",
+    "saveSteps": "{{steps}}보 저장",
+    "levels": {
+      "easyStart": "가볍게",
+      "steady": "꾸준히",
+      "active": "활발하게",
+      "challenging": "도전적",
+      "beastMode": "하드코어"
+    }
   }
 }

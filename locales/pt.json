@@ -1443,5 +1443,31 @@
     "lockedOffTitle": "Disponível amanhã",
     "lockedOffMessage": "Você poderá ativar o Modo Descanso novamente amanhã.",
     "cheerReceivedNoXp": "{{name}} torceu por você!"
+  },
+  "stepGoal": {
+    "rowLabel": "Meta diária de passos",
+    "rowSublabel": "{{steps}} passos / dia",
+    "modalTitle": "Meta diária de passos",
+    "stepsUnit": "passos / dia",
+    "rangeHint": "Escolha entre {{min}} e {{max}} passos",
+    "decrease": "Diminuir meta de passos",
+    "increase": "Aumentar meta de passos",
+    "save": "Salvar",
+    "subtitle": "Quantos passos o Lua deve buscar por dia?",
+    "stepsADay": "passos por dia",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} caminhando",
+    "durationHoursMins": "{{hours}} h {{mins}} min",
+    "durationHours": "{{hours}} h",
+    "durationMins": "{{mins}} min",
+    "shortK": "{{count}}k",
+    "done": "Pronto",
+    "saveSteps": "Salvar {{steps}} passos",
+    "levels": {
+      "easyStart": "Começo leve",
+      "steady": "Constante",
+      "active": "Ativo",
+      "challenging": "Desafiador",
+      "beastMode": "Modo turbo"
+    }
   }
 }

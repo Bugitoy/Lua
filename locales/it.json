@@ -1443,5 +1443,31 @@
     "lockedOffTitle": "Disponibile domani",
     "lockedOffMessage": "Potrai riattivare la Modalità Riposo domani.",
     "cheerReceivedNoXp": "{{name}} ha fatto il tifo per te!"
+  },
+  "stepGoal": {
+    "rowLabel": "Obiettivo passi giornaliero",
+    "rowSublabel": "{{steps}} passi / giorno",
+    "modalTitle": "Obiettivo passi giornaliero",
+    "stepsUnit": "passi / giorno",
+    "rangeHint": "Scegli tra {{min}} e {{max}} passi",
+    "decrease": "Riduci obiettivo passi",
+    "increase": "Aumenta obiettivo passi",
+    "save": "Salva",
+    "subtitle": "A quanti passi dovrebbe puntare Lua ogni giorno?",
+    "stepsADay": "passi al giorno",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} di cammino",
+    "durationHoursMins": "{{hours}} h {{mins}} min",
+    "durationHours": "{{hours}} h",
+    "durationMins": "{{mins}} min",
+    "shortK": "{{count}}k",
+    "done": "Fatto",
+    "saveSteps": "Salva {{steps}} passi",
+    "levels": {
+      "easyStart": "Inizio soft",
+      "steady": "Costante",
+      "active": "Attivo",
+      "challenging": "Impegnativo",
+      "beastMode": "Modalità pro"
+    }
   }
 }

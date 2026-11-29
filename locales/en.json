@@ -1504,5 +1504,31 @@
     "lockedOffTitle": "Available tomorrow",
     "lockedOffMessage": "Rest Mode can be turned back on tomorrow.",
     "cheerReceivedNoXp": "{{name}} cheered for you!"
+  },
+  "stepGoal": {
+    "rowLabel": "Daily Step Goal",
+    "rowSublabel": "{{steps}} steps / day",
+    "modalTitle": "Daily Step Goal",
+    "stepsUnit": "steps / day",
+    "rangeHint": "Choose between {{min}} and {{max}} steps",
+    "decrease": "Decrease step goal",
+    "increase": "Increase step goal",
+    "save": "Save",
+    "subtitle": "How many steps should Lua aim for each day?",
+    "stepsADay": "steps a day",
+    "walkingEstimate": "≈ {{miles}} mi · {{duration}} walking",
+    "durationHoursMins": "{{hours}} h {{mins}} min",
+    "durationHours": "{{hours}} h",
+    "durationMins": "{{mins}} min",
+    "shortK": "{{count}}k",
+    "done": "Done",
+    "saveSteps": "Save {{steps}} steps",
+    "levels": {
+      "easyStart": "Easy start",
+      "steady": "Steady",
+      "active": "Active",
+      "challenging": "Challenging",
+      "beastMode": "Beast mode"
+    }
   }
 }

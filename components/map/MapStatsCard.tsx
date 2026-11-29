@@ -9,7 +9,7 @@ import { formatXp } from "@/components/achievements/theme";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
-import { DAILY_STEP_GOAL } from "@/lib/walkingRules";
+import { useDailyStepGoal } from "@/lib/stepGoal";
 
 type MapStatsCardProps = {
   goalsDone: number;
@@ -27,6 +27,7 @@ export function MapStatsCard({
   bottomInset,
 }: MapStatsCardProps) {
   const { t } = useTranslation();
+  const stepGoal = useDailyStepGoal();
   const openHealthStatus = useCallback(() => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push("/health-status");
@@ -92,7 +93,7 @@ export function MapStatsCard({
           >
             {t("map.statsCard.stepsRatio", {
               steps: formatXp(stepsToday, getAppLocale()),
-              goal: formatXp(DAILY_STEP_GOAL, getAppLocale()),
+              goal: formatXp(stepGoal, getAppLocale()),
             })}
           </Text>
         </View>
