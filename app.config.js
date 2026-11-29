@@ -5,7 +5,7 @@ const path = require("path");
 const appJson = JSON.parse(fs.readFileSync(path.join(__dirname, "app.json"), "utf8"));
 const androidPackage = appJson.expo.android.package;
 
-// The invite site (see web/), e.g. "lua-friends.vercel.app". With it set,
+// The invite site (see web/), e.g. "luarly.com". With it set,
 // Android opens https://<host>/friend/… links straight in Luarly; the site's
 // .well-known/assetlinks.json is what lets Android verify that.
 const inviteHost = (process.env.EXPO_PUBLIC_INVITE_HOST ?? "").trim();
