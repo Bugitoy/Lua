@@ -4,10 +4,13 @@ import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatXp } from "@/components/achievements/theme";
+import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { ProgressRing } from "@/components/stats/ProgressRing";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { startOfDay } from "@/lib/dayKey";
+import { FREE_HISTORY_WINDOW_DAYS, isDayHistoryLocked } from "@/constants/tierLimits";
+import { useIsPlus } from "@/lib/billing";
+import { dayKey, startOfDay } from "@/lib/dayKey";
 import type { DayRecord, GoalRecord } from "@/lib/dayHistory";
 import { typeHours } from "@/components/stats/calendarMetrics";
 import { formatHours } from "@/lib/formatters";
@@ -20,6 +23,7 @@ const MISSED_RED = "#dc2626";
 
 type DayDetailCardProps = {
   day: string;
+  todayDay?: string;
   record: DayRecord | undefined;
   isToday: boolean;
   /** Which goal type's time the time figure shows; Work by default. */
@@ -27,12 +31,20 @@ type DayDetailCardProps = {
 };
 
 /** What happened on one day: steps, distance, work, XP, health, and each goal done or missed. */
-export function DayDetailCard({ day, record, isToday, timeType = WORK_TYPE_ID }: DayDetailCardProps) {
+export function DayDetailCard({
+  day,
+  todayDay,
+  record,
+  isToday,
+  timeType = WORK_TYPE_ID,
+}: DayDetailCardProps) {
   const { t } = useTranslation();
+  const isPlus = useIsPlus();
   const chosenType = useGoalTypes().find((type) => type.id === timeType);
   const showsWork = isWorkType(timeType) || !chosenType;
   const locale = getAppLocale();
   const title = formatAppDate(startOfDay(day), { weekday: "long", month: "long", day: "numeric" });
+  const locked = !isToday && isDayHistoryLocked(day, todayDay ?? dayKey(), isPlus);
 
   return (
     <View
@@ -56,7 +68,56 @@ export function DayDetailCard({ day, record, isToday, timeType = WORK_TYPE_ID }:
         ) : null}
       </View>
 
-      {!record ? (
+      {locked ? (
+        <View style={{ position: "relative", minHeight: 205, justifyContent: "center" }}>
+          {/* Soft redacted placeholder underneath to convey locked history without leaking values */}
+          <View pointerEvents="none" style={{ opacity: 0.14 }}>
+            <View className="flex-row flex-wrap" style={{ rowGap: 14 }}>
+              <Figure
+                icon="footsteps"
+                accent="#3b82f6"
+                label={t("stats.summary.distance")}
+                value={t("common.emDash")}
+              />
+              <Figure
+                icon={showsWork ? "briefcase-outline" : chosenType.icon}
+                accent="#8b5cf6"
+                label={showsWork ? t("stats.summary.study") : t("stats.time.typeTime", { type: goalTypeName(chosenType) })}
+                value={t("common.emDash")}
+              />
+              <Figure
+                icon="star-outline"
+                accent="#f59e0b"
+                label={t("stats.day.xpEarned")}
+                value={t("common.emDash")}
+              />
+              <Figure
+                icon="heart-outline"
+                accent="#ef4444"
+                label={t("stats.day.health")}
+                value={t("common.emDash")}
+              />
+            </View>
+            <View className="mt-4 h-16 rounded-2xl bg-neutral-200" />
+          </View>
+          <View
+            style={{
+              position: "absolute",
+              inset: 0,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <LockedHistoryPrompt
+              compact
+              title={t("luarlyPlus.limits.historyTitle")}
+              message={t("luarlyPlus.limits.historyStatsMessage", {
+                days: FREE_HISTORY_WINDOW_DAYS,
+              })}
+            />
+          </View>
+        </View>
+      ) : !record ? (
         <Text className="text-sm text-neutral-500" style={{ fontFamily: Pixelify.regular }}>
           {t("stats.day.noRecord")}
         </Text>

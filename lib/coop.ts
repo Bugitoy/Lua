@@ -12,7 +12,7 @@ import i18n from "@/lib/i18n";
 import { formatAppTime } from "@/lib/i18n/formatLocale";
 import { getProfile, loadProfile } from "@/lib/profileStore";
 import { notifyCoopBonus, notifyCoopInvite } from "@/lib/pushNotifications";
-import { addGoal } from "@/lib/scheduleActions";
+import { addGoal, isGoalDayAtLimit } from "@/lib/scheduleActions";
 import type { ScheduledItem } from "@/lib/scheduleStore";
 import type { SocialPerson } from "@/lib/social";
 import { supabase } from "@/lib/supabase";
@@ -315,6 +315,12 @@ export async function respondCoopInvite(
   accept: boolean,
 ): Promise<{ ok: true; status: string } | { ok: false; error: "notSignedIn" | "network" | "unknown" }> {
   if (!supabase || getAccount().status !== "signedIn") return { ok: false, error: "notSignedIn" };
+  const today = dayKey();
+  const targetDay = invite.day >= today ? invite.day : today;
+  if (accept && isGoalDayAtLimit(targetDay, today)) {
+    return { ok: true, status: "daily_limit" };
+  }
+
   const { data, error } = await supabase.rpc("respond_coop_invite", {
     p_invite_id: invite.id,
     p_accept: accept,
@@ -323,8 +329,6 @@ export async function respondCoopInvite(
   const status = String((data as { status?: string } | null)?.status ?? "");
 
   if (accept && status === "accepted") {
-    const today = dayKey();
-    const targetDay = invite.day >= today ? invite.day : today;
     const themeKey = invite.themeKey && getGoalType(invite.themeKey) ? invite.themeKey : null;
     const preset = themePreset(themeKey);
     const goalType = getGoalType(themeKey);

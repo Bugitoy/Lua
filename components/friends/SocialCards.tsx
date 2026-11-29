@@ -10,7 +10,9 @@ import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
+import { useBilling } from "@/lib/billing";
 import { formatHours } from "@/lib/formatters";
+import { showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import {
   cancelChallenge,
   claimChallengeReward,
@@ -92,6 +94,8 @@ export function ChallengesSection({
         },
         t("common.ok"),
       );
+    } else if (accept && res.status === "plus_required") {
+      showLuarlyPlusLimitPrompt("challenges");
     }
   };
 
@@ -293,8 +297,21 @@ export function SharedStreaksSection({
 
   const onRespond = async (friendId: string, accept: boolean) => {
     setBusyId(friendId);
-    await respondSharedStreak(friendId, accept);
+    const res = await respondSharedStreak(friendId, accept);
     setBusyId(null);
+    if (!res.ok) {
+      showAppNotice(
+        {
+          icon: "alert-circle-outline",
+          tone: "danger",
+          title: t("account.errors.genericTitle"),
+          message: t(res.error === "network" ? "account.errors.network" : "account.errors.unknown"),
+        },
+        t("common.ok"),
+      );
+    } else if (accept && res.status === "plus_required") {
+      showLuarlyPlusLimitPrompt("sharedStreaks");
+    }
   };
 
   const onCancelStreak = async (friendId: string) => {

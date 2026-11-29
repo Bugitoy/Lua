@@ -15,6 +15,8 @@ import { DropdownMenu } from "@/components/stats/DropdownMenu";
 import { StepCalendar } from "@/components/stats/StepCalendar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { freeHistoryCutoffDay } from "@/constants/tierLimits";
+import { useIsPlus } from "@/lib/billing";
 import { weekDays } from "@/lib/calendarGrid";
 import { useDayHistory, type DayRecord } from "@/lib/dayHistory";
 import { formatHours } from "@/lib/formatters";
@@ -28,6 +30,7 @@ import {
   type LeaderboardPeriod,
   type LeaderboardSortKey,
 } from "@/lib/leaderboard";
+import { openLuarlyPlusScreen } from "@/lib/plusUpsell";
 import { useTodayRecord } from "@/lib/todayRecord";
 
 /** Players shown on the Stats page before "See full leaderboard". */
@@ -50,6 +53,8 @@ export default function StatsScreen() {
   const insets = useSafeAreaInsets();
   const history = useDayHistory();
   const todayRecord = useTodayRecord();
+  const isPlus = useIsPlus();
+  const freeCutoffDay = useMemo(() => freeHistoryCutoffDay(todayRecord.day), [todayRecord.day]);
   const [calendarDay, setCalendarDay] = useState(todayRecord.day);
   /** The week on screen in the calendar's Week view; null in Month and Year, where the picked day's week is used. */
   const [shownWeekDay, setShownWeekDay] = useState<string | null>(todayRecord.day);
@@ -70,33 +75,38 @@ export default function StatsScreen() {
   const showsWork = isWorkType(timeType);
 
   // Averages for the Monday–Sunday week on screen in the Week view (or, in Month
-  // and Year, the picked day's week), over its days so far. A day with nothing
-  // saved counts as zero.
+  // and Year, the picked day's week), over its unlocked days so far. A day with
+  // nothing saved counts as zero.
   const averageWeek = useMemo(() => {
     const days = weekDays(shownWeekDay ?? calendarDay);
-    const counted = days.filter((d) => d <= todayRecord.day);
+    const elapsed = days.filter((d) => d <= todayRecord.day);
+    const counted = isPlus ? elapsed : elapsed.filter((d) => d >= freeCutoffDay);
+    const locked = !isPlus && elapsed.length > 0 && counted.length === 0;
     const records = counted.map((d) => (d === todayRecord.day ? todayRecord : history[d]));
     const average = (pick: (r: DayRecord) => number) =>
       counted.length > 0 ? records.reduce((s, r) => s + (r ? pick(r) : 0), 0) / counted.length : 0;
     return {
+      locked,
       steps: average((r) => r.steps),
       miles: average((r) => r.meters * MILES_PER_METER),
       timeHours: average((r) => typeHours(r, timeType)),
     };
-  }, [shownWeekDay, calendarDay, history, todayRecord, timeType]);
+  }, [shownWeekDay, calendarDay, history, todayRecord, timeType, isPlus, freeCutoffDay]);
 
   const averages = [
     {
       icon: "walk-outline" as const,
       label: t("stats.day.steps"),
       accent: LUA_GREEN,
-      value: formatXp(Math.round(averageWeek.steps), getAppLocale()),
+      value: averageWeek.locked ? t("common.emDash") : formatXp(Math.round(averageWeek.steps), getAppLocale()),
     },
     {
       icon: "footsteps" as const,
       label: t("stats.summary.distance"),
       accent: "#3b82f6",
-      value: t("stats.summary.distanceValue", { distance: averageWeek.miles.toFixed(1) }),
+      value: averageWeek.locked
+        ? t("common.emDash")
+        : t("stats.summary.distanceValue", { distance: averageWeek.miles.toFixed(1) }),
     },
     {
       icon: showsWork || !chosenType ? ("briefcase-outline" as const) : chosenType.icon,
@@ -105,7 +115,7 @@ export default function StatsScreen() {
           ? t("stats.averages.workTime")
           : t("stats.time.typeTime", { type: goalTypeName(chosenType) }),
       accent: "#8b5cf6",
-      value: formatHours(averageWeek.timeHours),
+      value: averageWeek.locked ? t("common.emDash") : formatHours(averageWeek.timeHours),
       // Tapping it picks which type's time to show, like the calendar's menu.
       chooseType: true,
     },
@@ -144,27 +154,44 @@ export default function StatsScreen() {
             // The wrapper below sets the width; flex-1 here would start the card at zero height
             // inside it, so the cards collapsed and their numbers shrank when the screen re-laid out.
             const body = (
-            <View className="min-w-0 rounded-2xl bg-white p-3" style={[CARD_SHADOW, { flexGrow: 1 }]}>
-              <View
-                className="mb-3 size-9 items-center justify-center rounded-xl"
-                style={{ backgroundColor: `${card.accent}15` }}
-              >
-                <Ionicons name={card.icon} size={17} color={card.accent} />
+              <View className="min-w-0 rounded-2xl bg-white p-3" style={[CARD_SHADOW, { flexGrow: 1 }]}>
+                <View className="mb-3 flex-row items-center justify-between">
+                  <View
+                    className="size-9 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${card.accent}15` }}
+                  >
+                    <Ionicons name={card.icon} size={17} color={card.accent} />
+                  </View>
+                  {averageWeek.locked ? (
+                    <Ionicons name="lock-closed" size={13} color="#d97706" />
+                  ) : null}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  className={averageWeek.locked ? "text-neutral-300" : "text-neutral-900"}
+                  style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
+                >
+                  {card.value}
+                </Text>
+                <Text numberOfLines={1} className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }}>
+                  {card.label}
+                </Text>
               </View>
-              <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                className="text-neutral-900"
-                style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
-              >
-                {card.value}
-              </Text>
-              <Text numberOfLines={1} className="text-neutral-500" style={{ fontFamily: Pixelify.regular, fontSize: 11 }}>
-                {card.label}
-              </Text>
-            </View>
             );
+            if (averageWeek.locked) {
+              return (
+                <Pressable
+                  key={"chooseType" in card ? "time" : card.label}
+                  onPress={() => openLuarlyPlusScreen()}
+                  accessibilityRole="button"
+                  className="min-w-0 flex-1 active:opacity-80"
+                >
+                  {body}
+                </Pressable>
+              );
+            }
             return "chooseType" in card ? (
               <View key="time" className="min-w-0 flex-1">
                 <DropdownMenu
@@ -196,6 +223,7 @@ export default function StatsScreen() {
         />
         <DayDetailCard
           day={calendarDay}
+          todayDay={todayRecord.day}
           record={calendarDay === todayRecord.day ? todayRecord : history[calendarDay]}
           isToday={calendarDay === todayRecord.day}
           timeType={timeType}

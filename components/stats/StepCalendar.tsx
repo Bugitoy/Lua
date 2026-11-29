@@ -16,10 +16,13 @@ import {
   type MetricKey,
 } from "@/components/stats/calendarMetrics";
 import { DropdownMenu } from "@/components/stats/DropdownMenu";
+import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { MetricButtons } from "@/components/stats/MetricButtons";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
-import { addDays, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
+import { FREE_HISTORY_WINDOW_DAYS, freeHistoryCutoffDay } from "@/constants/tierLimits";
+import { useIsPlus } from "@/lib/billing";
+import { addDays, daysIn, monthWeeks, shiftPeriod, weekDays, type CalendarView, type Week } from "@/lib/calendarGrid";
 import { startOfDay } from "@/lib/dayKey";
 import { isStreakDay, type DayHistory, type DayRecord } from "@/lib/dayHistory";
 import { goalTypeName, isWorkType, useGoalTypes } from "@/lib/goalTypes";
@@ -73,6 +76,8 @@ export function StepCalendar({
 }: StepCalendarProps) {
   const { t } = useTranslation();
   const goalTypes = useGoalTypes();
+  const isPlus = useIsPlus();
+  const lockedBeforeDay = isPlus ? null : freeHistoryCutoffDay(today.day);
   const [view, setView] = useState<CalendarView>("week");
   const [metric, setMetric] = useState<MetricKey>("goals");
   const [anchor, setAnchor] = useState(today.day);
@@ -119,6 +124,17 @@ export function StepCalendar({
   };
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+
+  const monthWeeksForAnchor = view === "month" ? monthWeeks(anchor) : null;
+  const periodFullyLocked =
+    lockedBeforeDay != null &&
+    (view === "week"
+      ? weekDays(anchor).every((d) => d < lockedBeforeDay)
+      : view === "month" && monthWeeksForAnchor != null
+        ? daysIn(monthWeeksForAnchor).every((d) => d < lockedBeforeDay)
+        : view === "year"
+          ? `${startOfDay(anchor).getFullYear()}-12-31` < lockedBeforeDay
+          : false);
 
   return (
     <View className="mb-4">
@@ -179,43 +195,80 @@ export function StepCalendar({
           />
         </View>
 
-        <View onLayout={onLayout}>
-          {view === "week" ? (
-            <WeekChart
-              anchor={anchor}
-              metric={metric}
-              todayKey={today.day}
-              selectedDay={selectedDay}
-              recordFor={recordFor}
-              onSelectDay={onSelectDay}
-            />
-          ) : width > 0 && view === "year" ? (
-            <YearGrid
-              anchor={anchor}
-              metric={metric}
-              todayKey={today.day}
-              selectedDay={selectedDay}
-              recordFor={recordFor}
-              onOpenMonth={openMonth}
-              width={width}
-            />
-          ) : width > 0 ? (
-            <MonthGrid
-              weeks={monthWeeks(anchor)}
-              metric={metric}
-              todayKey={today.day}
-              selectedDay={selectedDay}
-              recordFor={recordFor}
-              onSelectDay={onSelectDay}
-              width={width}
-            />
+        <View onLayout={onLayout} style={{ position: "relative" }}>
+          <View
+            pointerEvents={periodFullyLocked ? "none" : "auto"}
+            style={periodFullyLocked ? { opacity: 0.2 } : undefined}
+          >
+            {view === "week" ? (
+              <WeekChart
+                anchor={anchor}
+                metric={metric}
+                todayKey={today.day}
+                selectedDay={selectedDay}
+                lockedBeforeDay={lockedBeforeDay}
+                recordFor={recordFor}
+                onSelectDay={onSelectDay}
+              />
+            ) : width > 0 && view === "year" ? (
+              <YearGrid
+                anchor={anchor}
+                metric={metric}
+                todayKey={today.day}
+                selectedDay={selectedDay}
+                lockedBeforeDay={lockedBeforeDay}
+                recordFor={recordFor}
+                onOpenMonth={openMonth}
+                width={width}
+              />
+            ) : width > 0 && monthWeeksForAnchor ? (
+              <MonthGrid
+                weeks={monthWeeksForAnchor}
+                metric={metric}
+                todayKey={today.day}
+                selectedDay={selectedDay}
+                lockedBeforeDay={lockedBeforeDay}
+                recordFor={recordFor}
+                onSelectDay={onSelectDay}
+                width={width}
+              />
+            ) : null}
+          </View>
+          {periodFullyLocked ? (
+            <View
+              style={{
+                position: "absolute",
+                inset: 0,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 8,
+              }}
+            >
+              <LockedHistoryPrompt
+                compact
+                title={t("luarlyPlus.limits.historyCalendarTitle", {
+                  days: FREE_HISTORY_WINDOW_DAYS,
+                })}
+                message={t("luarlyPlus.limits.historyCalendarMessage")}
+              />
+            </View>
           ) : null}
         </View>
 
         {/* Month: the shade key. Year: the year's best streak and the shade key. */}
         {(view === "month" || view === "year") && (
           <View className="mt-4 flex-row items-center justify-between gap-2">
-            {view === "year" ? <BestStreak anchor={anchor} metric={metric} todayKey={today.day} recordFor={recordFor} /> : <View />}
+            {view === "year" ? (
+              <BestStreak
+                anchor={anchor}
+                metric={metric}
+                todayKey={today.day}
+                lockedBeforeDay={lockedBeforeDay}
+                recordFor={recordFor}
+              />
+            ) : (
+              <View />
+            )}
             <ShadeKey metric={metric} />
           </View>
         )}
@@ -272,15 +325,20 @@ function BestStreak({
   anchor,
   metric,
   todayKey,
+  lockedBeforeDay,
   recordFor,
 }: {
   anchor: string;
   metric: MetricKey;
   todayKey: string;
+  lockedBeforeDay: string | null;
   recordFor: (day: string) => DayRecord | undefined;
 }) {
   const { t } = useTranslation();
   const year = startOfDay(anchor).getFullYear();
+  const yearStart = `${year}-01-01`;
+  const yearEnd = `${year}-12-31`;
+  const startDay = lockedBeforeDay && lockedBeforeDay > yearStart ? lockedBeforeDay : yearStart;
   let best = 0;
   let run = 0;
   for (let day = `${year}-01-01`; day <= `${year}-12-31` && day <= todayKey; day = addDays(day, 1)) {
@@ -305,6 +363,7 @@ function WeekChart({
   metric,
   todayKey,
   selectedDay,
+  lockedBeforeDay,
   recordFor,
   onSelectDay,
 }: Omit<GridProps, "width"> & { anchor: string }) {
@@ -312,18 +371,20 @@ function WeekChart({
   const locale = getAppLocale();
   const bars: ChartBar[] = weekDays(anchor).map((day) => {
     const future = day > todayKey;
-    const record = future ? undefined : recordFor(day);
+    const locked = lockedBeforeDay != null && day < lockedBeforeDay;
+    const record = future || locked ? undefined : recordFor(day);
     const date = startOfDay(day);
-    const text = formatMetric(metric, record, t, locale);
+    const text = locked ? t("luarlyPlus.limits.plusBadge") : formatMetric(metric, record, t, locale);
     return {
       key: day,
       label: formatAppDate(date, { weekday: "short" }),
       sublabel: String(date.getDate()),
-      value: metricValue(metric, record),
-      total: metricTotal(metric, record) ?? undefined,
+      value: locked ? 0 : metricValue(metric, record),
+      total: locked ? undefined : (metricTotal(metric, record) ?? undefined),
       text,
       accessibilityLabel: `${formatAppDate(date, { weekday: "long", month: "long", day: "numeric" })}: ${text}`,
       future,
+      locked,
       current: day === todayKey,
     };
   });
@@ -344,6 +405,7 @@ type GridProps = {
   metric: MetricKey;
   todayKey: string;
   selectedDay: string;
+  lockedBeforeDay: string | null;
   recordFor: (day: string) => DayRecord | undefined;
   onSelectDay: (day: string) => void;
   width: number;
@@ -354,6 +416,7 @@ type CellProps = {
   metric: MetricKey;
   todayKey: string;
   selected: boolean;
+  locked: boolean;
   record: DayRecord | undefined;
   size: number;
   radius: number;
@@ -363,12 +426,12 @@ type CellProps = {
   children?: ReactNode;
 };
 
-function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWidth, onSelectDay, children }: CellProps) {
+function DayCell({ day, metric, todayKey, selected, locked, record, size, radius, ringWidth, onSelectDay, children }: CellProps) {
   const future = day > todayKey;
   const isToday = day === todayKey;
   const target = useContext(TimeTargetContext);
-  const fill = METRICS[metric].shades[metricShade(metric, record, target)];
-  const ring = selected ? SELECTED_RING : isToday ? TODAY_RING : null;
+  const fill = locked ? "#f3f4f6" : METRICS[metric].shades[metricShade(metric, record, target)];
+  const ring = selected ? (locked ? "#d97706" : SELECTED_RING) : isToday ? TODAY_RING : null;
   return (
     <Pressable
       onPress={onSelectDay ? () => onSelectDay(day) : undefined}
@@ -382,9 +445,9 @@ function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWi
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: future ? "transparent" : fill,
-        borderWidth: future ? 1 : ring ? ringWidth : 0,
+        borderWidth: future ? 1 : ring ? ringWidth : locked ? 1 : 0,
         borderStyle: future ? "dashed" : "solid",
-        borderColor: future ? "#d4d4d4" : (ring ?? "transparent"),
+        borderColor: future ? "#d4d4d4" : (ring ?? (locked ? "#e5e7eb" : "transparent")),
       }}
     >
       {children}
@@ -392,7 +455,7 @@ function DayCell({ day, metric, todayKey, selected, record, size, radius, ringWi
   );
 }
 
-function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDay, width }: GridProps & { weeks: Week[] }) {
+function MonthGrid({ weeks, metric, todayKey, selectedDay, lockedBeforeDay, recordFor, onSelectDay, width }: GridProps & { weeks: Week[] }) {
   const target = useContext(TimeTargetContext);
   const size = Math.floor((width - GAP * 6) / 7);
   const weekdays = getWeekdayLabels("narrow");
@@ -413,9 +476,16 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDa
         <View key={w} style={{ flexDirection: "row", gap: GAP }}>
           {week.map((day, i) => {
             if (!day) return <View key={i} style={{ width: size, height: size }} />;
-            const record = recordFor(day);
+            const locked = lockedBeforeDay != null && day < lockedBeforeDay;
+            const record = locked ? undefined : recordFor(day);
             const future = day > todayKey;
-            const color = future ? "#a3a3a3" : metricShade(metric, record, target) >= 3 ? "#ffffff" : "#404040";
+            const color = future
+              ? "#a3a3a3"
+              : locked
+                ? "#a3a3a3"
+                : metricShade(metric, record, target) >= 3
+                  ? "#ffffff"
+                  : "#404040";
             return (
               <DayCell
                 key={i}
@@ -423,13 +493,17 @@ function MonthGrid({ weeks, metric, todayKey, selectedDay, recordFor, onSelectDa
                 metric={metric}
                 todayKey={todayKey}
                 selected={day === selectedDay}
+                locked={locked}
                 record={record}
                 size={size}
                 radius={10}
                 ringWidth={2}
                 onSelectDay={onSelectDay}
               >
-                <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color }}>{Number(day.slice(8, 10))}</Text>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: locked ? 11 : 13, color }}>
+                  {Number(day.slice(8, 10))}
+                </Text>
+                {locked ? <Ionicons name="lock-closed" size={8} color="#a3a3a3" style={{ marginTop: -1 }} /> : null}
               </DayCell>
             );
           })}
@@ -445,6 +519,7 @@ function YearGrid({
   metric,
   todayKey,
   selectedDay,
+  lockedBeforeDay,
   recordFor,
   onOpenMonth,
   width,
@@ -464,19 +539,22 @@ function YearGrid({
     const weeks = monthWeeks(first);
     let elapsed = 0;
     let active = 0;
+    let hasUnlockedElapsed = false;
     const rows: (MiniMonthCell | null)[][] = weeks.map((week) =>
       week.map((day) => {
         if (!day) return null;
         const future = day > todayKey;
-        const record = future ? undefined : recordFor(day);
-        const shadeIdx = future ? 0 : metricShade(metric, record, target);
-        if (!future) {
+        const locked = lockedBeforeDay != null && day < lockedBeforeDay;
+        const record = future || locked ? undefined : recordFor(day);
+        const shadeIdx = future || locked ? 0 : metricShade(metric, record, target);
+        if (!future && !locked) {
+          hasUnlockedElapsed = true;
           elapsed++;
           if (shadeIdx > 0) active++;
         }
         return {
-          fill: future ? null : shades[shadeIdx],
-          ring: day === selectedDay ? SELECTED_RING : day === todayKey ? TODAY_RING : null,
+          fill: future ? null : locked ? "#f3f4f6" : shades[shadeIdx],
+          ring: day === selectedDay ? (locked ? "#d97706" : SELECTED_RING) : day === todayKey ? TODAY_RING : null,
           dashed: future,
         };
       }),
@@ -489,12 +567,20 @@ function YearGrid({
       radiusDp: 3,
       ringWidthDp: 1.5,
     });
-    return { m, first, bitmap, elapsed, active };
+    const futureMonth = first > todayKey;
+    return {
+      m,
+      first,
+      bitmap,
+      elapsed,
+      active,
+      fullyLocked: !futureMonth && lockedBeforeDay != null && !hasUnlockedElapsed,
+    };
   });
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: YEAR_COL_GAP, rowGap: 10 }}>
-      {months.map(({ m, first, bitmap, elapsed, active }) => {
+      {months.map(({ m, first, bitmap, elapsed, active, fullyLocked }) => {
         const isNow = first.slice(0, 7) === todayMonth;
         const future = first > todayKey;
         return (
@@ -508,18 +594,20 @@ function YearGrid({
               width: tileW,
               padding: pad,
               borderRadius: 10,
-              opacity: pressed ? 0.55 : 1,
+              opacity: pressed ? 0.55 : fullyLocked ? 0.6 : 1,
             })}
           >
             <View className="mb-1.5 flex-row items-baseline justify-between">
               <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: isNow ? accent : "#262626" }}>
                 {formatAppDate(startOfDay(first), { month: "short" })}
               </Text>
-              {elapsed > 0 && (
+              {fullyLocked ? (
+                <Ionicons name="lock-closed" size={9} color="#a3a3a3" />
+              ) : elapsed > 0 ? (
                 <Text style={{ fontFamily: Pixelify.regular, fontSize: 9, color: "#a3a3a3" }}>
                   {active}/{elapsed}
                 </Text>
-              )}
+              ) : null}
             </View>
             {bitmap ? (
               <Image

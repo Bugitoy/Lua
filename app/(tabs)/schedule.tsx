@@ -15,11 +15,19 @@ import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerMod
 import { GoalList, type GoalRowData, type GoalStatus } from "@/components/schedule/GoalList";
 import { ScheduleCalendar } from "@/components/schedule/ScheduleCalendar";
 import type { GoalFields } from "@/components/schedule/scheduleTypes";
+import { LockedHistoryPrompt } from "@/components/stats/LockedHistoryCard";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import {
+  FREE_HISTORY_WINDOW_DAYS,
+  FREE_MAX_GOALS_PER_DAY,
+  freeHistoryCutoffDay,
+  isDayHistoryLocked,
+} from "@/constants/tierLimits";
 import { useLocation } from "@/hooks/useLocation";
 import { showAppNotice } from "@/lib/appAlert";
 import { findMyPinForGoal, HOME_PRIVACY_RADIUS_METERS, useMyArrivalPins } from "@/lib/arrivalPins";
+import { useIsPlus } from "@/lib/billing";
 import { refreshCoop, sendCoopInvites, useCoop, type CoopInvitePayload } from "@/lib/coop";
 import { dayKey, startOfDay } from "@/lib/dayKey";
 import { useDayHistory } from "@/lib/dayHistory";
@@ -28,6 +36,7 @@ import { tickOffGoal } from "@/lib/goalCheckIn";
 import { getGoalPlan, planFields, planOccursOn, plansOn, useGoalPlans } from "@/lib/goalPlans";
 import { HOME_PLACE_ID } from "@/lib/homeAddress";
 import { formatAppDate } from "@/lib/i18n/formatLocale";
+import { openLuarlyPlusScreen, showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import { useProfile } from "@/lib/profileStore";
 import {
   addGoal,
@@ -111,6 +120,7 @@ export default function ScheduleScreen() {
   const scheduledItems = useScheduledItems();
   const plans = useGoalPlans();
   const history = useDayHistory();
+  const isPlus = useIsPlus();
   // A rough position while this tab is showing, to rank the new goal sheet's place search.
   const isFocused = useIsFocused();
   const { location } = useLocation({ enabled: isFocused });
@@ -153,6 +163,8 @@ export default function ScheduleScreen() {
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const selectedDay = pickedDay ?? today;
   const kind: DayKind = selectedDay < today ? "past" : selectedDay === today ? "today" : "future";
+  const freeCutoffDay = useMemo(() => freeHistoryCutoffDay(today), [today]);
+  const selectedDayLocked = kind === "past" && isDayHistoryLocked(selectedDay, today, isPlus);
   const selectDay = useCallback(
     (day: string) => setPickedDay(day === today ? null : day),
     [today],
@@ -283,10 +295,15 @@ export default function ScheduleScreen() {
   const [sheetDraft, setSheetDraft] = useState<GoalDraft | null>(null);
 
   const openNewGoal = useCallback(() => {
+    const targetDay = kind === "past" ? today : selectedDay;
+    if (!isPlus && countFor(targetDay) >= FREE_MAX_GOALS_PER_DAY) {
+      showLuarlyPlusLimitPrompt("dailyGoals");
+      return;
+    }
     setSheetTarget(null);
     setSheetDraft(null);
     setSheetOpen(true);
-  }, []);
+  }, [countFor, isPlus, kind, selectedDay, today]);
 
   const closeSheet = useCallback(() => setSheetOpen(false), []);
   const closeRemoving = useCallback(() => setRemoving(null), []);
@@ -304,8 +321,13 @@ export default function ScheduleScreen() {
 
   const handleSave = useCallback(
     (draft: GoalDraft, scope: RepeatScope, inviteFriendIds?: string[]) => {
-      if (sheetTarget) editGoal(sheetTarget, draft, today, scope);
-      else addGoal(draft, today);
+      const saved = sheetTarget
+        ? editGoal(sheetTarget, draft, today, scope, { isPlus })
+        : addGoal(draft, today, { isPlus });
+      if (!saved) {
+        showLuarlyPlusLimitPrompt("dailyGoals");
+        return;
+      }
       // Show the day the goal landed on.
       selectDay(draft.day);
       if (inviteFriendIds && inviteFriendIds.length > 0 && !draft.fields.isPrivate) {
@@ -336,7 +358,7 @@ export default function ScheduleScreen() {
         });
       }
     },
-    [selectDay, sheetTarget, t, today],
+    [isPlus, selectDay, sheetTarget, t, today],
   );
 
   /** The goal being removed, while "Remove goal?" is open. */
@@ -455,6 +477,7 @@ export default function ScheduleScreen() {
           today={today}
           onSelectDay={selectDay}
           countFor={countFor}
+          lockedBeforeDay={!isPlus ? freeCutoffDay : undefined}
         />
 
         {coopInvites.some((inv) => !inv.isSender && inv.status === "pending") ? (
@@ -475,7 +498,7 @@ export default function ScheduleScreen() {
           {listDetail ? `${t("schedule.list.title")} · ${listDetail}` : t("schedule.list.title")}
         </Text>
 
-        {showFilters ? (
+        {!selectedDayLocked && showFilters ? (
           <View className="mb-3 flex-row items-center gap-2">
             <FilterChip label={t("schedule.filter.all", { count: cards.length })} active={filter === "all"} onPress={() => setFilter("all")} />
             <FilterChip label={t("schedule.filter.done", { count: doneCount })} active={filter === "done"} onPress={() => setFilter("done")} />
@@ -483,7 +506,16 @@ export default function ScheduleScreen() {
           </View>
         ) : null}
 
-        {cards.length === 0 ? (
+        {selectedDayLocked ? (
+          <View className="rounded-3xl border border-amber-200 bg-white px-5 py-6">
+            <LockedHistoryPrompt
+              title={t("luarlyPlus.limits.historyTitle")}
+              message={t("luarlyPlus.limits.historyScheduleMessage", {
+                days: FREE_HISTORY_WINDOW_DAYS,
+              })}
+            />
+          </View>
+        ) : cards.length === 0 ? (
           <View className="items-center rounded-3xl border border-dashed border-neutral-300 bg-white px-6 py-10">
             <Ionicons name={kind === "today" ? "flag-outline" : "calendar-outline"} size={32} color="#a3a3a3" />
             <Text

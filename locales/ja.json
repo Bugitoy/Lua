@@ -1370,6 +1370,36 @@
         "title": "Luarly+スタイル＆限定コスチューム2着",
         "body": "Luarly+バッジ、輝くユーザー名、メンバー限定の2着から選べます。"
       }
+    },
+    "limits": {
+      "upgradeCta": "Luarly+にアップグレード",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "1日のゴール上限に達しました",
+      "dailyGoalsMessage": "Luarly+にアップグレードしてゴールを無制限に追加しよう。",
+      "dailyGoalsInline": "この日はすでに{{max}}個のゴールがあります（無料上限）。Luarly+で無制限に追加できます。",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "カスタムタイプの上限です",
+      "customTypesMessage": "Luarly+にアップグレードしてカスタムタイプを無制限に作ろう。",
+      "customTypesCounter": "カスタムタイプ {{count}}/{{max}}",
+      "historyTitle": "すべての履歴を解放",
+      "historyStatsMessage": "Luarly+で{{days}}日より前の統計を見られます。",
+      "historyScheduleMessage": "Luarly+で{{days}}日より前のゴールを見られます。",
+      "historyCalendarTitle": "無料プランは直近{{days}}日間",
+      "historyCalendarMessage": "Luarly+にアップグレードしてカレンダー全体を解放しよう。",
+      "challengesTitle": "無料プランではチャレンジ1件まで",
+      "challengesMessage": "Luarly+にアップグレードして複数のチャレンジに同時挑戦しよう。",
+      "sharedStreaksTitle": "無料プランでは共有連続記録1件まで",
+      "sharedStreaksMessage": "Luarly+にアップグレードして共有連続記録を無制限にしよう。",
+      "restModeTitle": "休息モード",
+      "restModeMessage": "Luarly+にアップグレードすると体力減少を止め、連続記録を守れます。",
+      "sharedStreakFreezeTitle": "週ごとのフリーズ保護",
+      "sharedStreakFreezeMessage": "Luarly+にアップグレードすると共有ストリークごとに毎週1回のフリーズが使えます。",
+      "customStepGoalTitle": "1日の歩数目標",
+      "customStepGoalMessage": "Luarly+にアップグレードすると1日の歩数目標をカスタマイズできます。",
+      "templatesTitle": "1タップ・スケジュールテンプレート",
+      "templatesMessage": "Luarly+にアップグレードして1タップで毎日のルーティンを適用しましょう。",
+      "cloudSyncTitle": "クラウドバックアップ＆同期",
+      "cloudSyncMessage": "Luarly+にアップグレードすると、スケジュール・テンプレート・XP・履歴・ワードローブを自動バックアップして複数端末で同期できます。"
     }
   }
 }

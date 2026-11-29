@@ -19,8 +19,8 @@ export type AppAlertButton = {
 
 export type AppAlert = {
   icon: keyof typeof Ionicons.glyphMap;
-  /** Tints the icon: green for information and questions, red for errors and destructive ones. */
-  tone: "primary" | "danger";
+  /** Tints the icon: green for info/questions, red for destructive actions, gold for Luarly+ prompts. */
+  tone: "primary" | "danger" | "plus";
   title: string;
   message: string;
   buttons: AppAlertButton[];

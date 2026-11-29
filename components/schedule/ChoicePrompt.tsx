@@ -15,6 +15,9 @@ const CHECK_PATH = (() => {
 })();
 
 const DANGER = "#dc2626";
+const PLUS_GOLD = "#d97706";
+const PLUS_GOLD_BG = "#fef3c7";
+const PLUS_GOLD_BORDER = "#e2b324";
 
 export type ChoiceTone = "primary" | "danger" | "neutral";
 
@@ -28,8 +31,8 @@ export type PromptChoice = {
 
 type ChoicePromptProps = {
   icon: keyof typeof Ionicons.glyphMap;
-  /** Tints the icon: green for changes, red for removing. */
-  tone: "primary" | "danger";
+  /** Tints the icon: green for changes, red for removing, gold for Luarly+ upsells. */
+  tone: "primary" | "danger" | "plus";
   title: string;
   message: string;
   choices: PromptChoice[];
@@ -51,7 +54,9 @@ const TONES: Record<ChoiceTone, { bg: string; border: string; text: string; deta
  */
 export function ChoicePrompt({ icon, tone, title, message, choices, onCancel, cancelLabel }: ChoicePromptProps) {
   const { t } = useTranslation();
-  const accent = tone === "danger" ? DANGER : LUA_GREEN;
+  const accent = tone === "danger" ? DANGER : tone === "plus" ? PLUS_GOLD : LUA_GREEN;
+  const badgeBg = tone === "plus" ? PLUS_GOLD_BG : `${accent}29`;
+  const badgeBorder = tone === "plus" ? PLUS_GOLD_BORDER : `${accent}b3`;
   const cancelText = cancelLabel === undefined ? t("common.cancel") : cancelLabel;
   const resolvedIcon =
     icon === "checkmark-circle" || icon === "checkmark-circle-outline" ? "checkmark" : icon;
@@ -72,7 +77,7 @@ export function ChoicePrompt({ icon, tone, title, message, choices, onCancel, ca
       >
         <View
           className="mb-3 size-14 items-center justify-center self-center rounded-full"
-          style={{ backgroundColor: `${accent}29`, borderWidth: 2, borderColor: `${accent}b3` }}
+          style={{ backgroundColor: badgeBg, borderWidth: 2, borderColor: badgeBorder }}
         >
           {resolvedIcon === "checkmark" ? (
             <Canvas style={{ width: 28, height: 28 }} pointerEvents="none">

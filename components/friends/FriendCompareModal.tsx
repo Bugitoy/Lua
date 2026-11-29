@@ -40,8 +40,13 @@ import { openPersonMenu } from "@/components/friends/personMenu";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import {
+  FREE_MAX_ACTIVE_CHALLENGES,
+  FREE_MAX_ACTIVE_SHARED_STREAKS,
+} from "@/constants/tierLimits";
 import { showAppNotice } from "@/lib/appAlert";
 import { useMyLook, type AvatarLook } from "@/lib/avatarLook";
+import { useBilling } from "@/lib/billing";
 import {
   fetchFriendCard,
   getCachedFriendCard,
@@ -53,9 +58,12 @@ import {
 import { formatHours } from "@/lib/formatters";
 import { useGameStats } from "@/lib/gameStats";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
+import { showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import {
   cancelChallenge,
   claimSharedStreakReward,
+  countActiveOrOutgoingChallenges,
+  countActiveOrOutgoingSharedStreaks,
   createChallenge,
   nudgeSharedStreak,
   removeSharedStreak,
@@ -220,6 +228,8 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
   const { stats: myStats } = useGameStats();
   const myToday = useTodayRecord();
   const { challenges, streaks, nudgedToday } = useSocial();
+  const billing = useBilling();
+  const isPlus = billing.isPlus;
 
   const [card, setCard] = useState<FriendCardData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -339,6 +349,10 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
         );
         return;
       }
+      if (res.status === "plus_required") {
+        showLuarlyPlusLimitPrompt("challenges", { beforeNavigate: onClose });
+        return;
+      }
       if (res.status === "created") {
         showAppNotice(
           {
@@ -359,6 +373,10 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
 
   const onPressChallenge = useCallback(() => {
     if (!activeChallenge) {
+      if (!isPlus && countActiveOrOutgoingChallenges(challenges) >= FREE_MAX_ACTIVE_CHALLENGES) {
+        showLuarlyPlusLimitPrompt("challenges", { beforeNavigate: onClose });
+        return;
+      }
       setChallengePickerOpen((open) => !open);
       return;
     }
@@ -367,13 +385,33 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
       if (activeChallenge.isChallenger) {
         void cancelChallenge(activeChallenge.id).finally(() => setChallengeBusy(false));
       } else {
-        void respondChallenge(activeChallenge, true).finally(() => setChallengeBusy(false));
+        void respondChallenge(activeChallenge, true)
+          .then((res) => {
+            if (!res.ok) {
+              showAppNotice(
+                {
+                  icon: "alert-circle-outline",
+                  tone: "danger",
+                  title: t("account.errors.genericTitle"),
+                  message: t(res.error === "network" ? "account.errors.network" : "account.errors.unknown"),
+                },
+                t("common.ok"),
+              );
+            } else if (res.status === "plus_required") {
+              showLuarlyPlusLimitPrompt("challenges", { beforeNavigate: onClose });
+            }
+          })
+          .finally(() => setChallengeBusy(false));
       }
     }
-  }, [activeChallenge]);
+  }, [activeChallenge, challenges, isPlus, onClose, t]);
 
   const onRequestStreak = useCallback(async () => {
     if (!friendId || streakBusy) return;
+    if (!isPlus && countActiveOrOutgoingSharedStreaks(streaks) >= FREE_MAX_ACTIVE_SHARED_STREAKS) {
+      showLuarlyPlusLimitPrompt("sharedStreaks", { beforeNavigate: onClose });
+      return;
+    }
     setStreakBusy(true);
     const res = await requestSharedStreak(friendId);
     setStreakBusy(false);
@@ -387,8 +425,12 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
         },
         t("common.ok"),
       );
+      return;
     }
-  }, [friendId, streakBusy, t]);
+    if (res.status === "plus_required") {
+      showLuarlyPlusLimitPrompt("sharedStreaks", { beforeNavigate: onClose });
+    }
+  }, [friendId, isPlus, onClose, streakBusy, streaks, t]);
 
   const onCancelStreakRequest = useCallback(async () => {
     if (!friendId || streakBusy) return;
@@ -401,10 +443,25 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
     async (accept: boolean) => {
       if (!friendId || streakBusy) return;
       setStreakBusy(true);
-      await respondSharedStreak(friendId, accept);
+      const res = await respondSharedStreak(friendId, accept);
       setStreakBusy(false);
+      if (!res.ok) {
+        showAppNotice(
+          {
+            icon: "alert-circle-outline",
+            tone: "danger",
+            title: t("account.errors.genericTitle"),
+            message: t(res.error === "network" ? "account.errors.network" : "account.errors.unknown"),
+          },
+          t("common.ok"),
+        );
+        return;
+      }
+      if (accept && res.status === "plus_required") {
+        showLuarlyPlusLimitPrompt("sharedStreaks", { beforeNavigate: onClose });
+      }
     },
-    [friendId, streakBusy],
+    [friendId, onClose, streakBusy, t],
   );
 
   const onNudgeStreak = useCallback(async () => {

@@ -2,6 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 import type { ScheduleIconName } from "@/components/schedule/scheduleTypes";
+import { FREE_MAX_CUSTOM_GOAL_TYPES } from "@/constants/tierLimits";
+import { getBillingState } from "@/lib/billing";
 import i18n from "@/lib/i18n";
 
 /**
@@ -145,6 +147,23 @@ export function isWorkType(id: string | null | undefined): boolean {
   return id === WORK_TYPE_ID;
 }
 
+/** True when `type` is a user-created custom goal type (not one of the 3 built-ins). */
+export function isCustomGoalType(type: Pick<GoalType, "id">): boolean {
+  return !BUILT_IN_IDS.has(type.id);
+}
+
+/** Number of user-created custom goal types currently saved. */
+export function countCustomGoalTypes(types: readonly GoalType[] = state.types): number {
+  let count = 0;
+  for (const t of types) if (isCustomGoalType(t)) count++;
+  return count;
+}
+
+/** True when the user can create another custom goal type on their current tier. */
+export function canAddCustomGoalType(isPlus: boolean = getBillingState().isPlus): boolean {
+  return isPlus || countCustomGoalTypes() < FREE_MAX_CUSTOM_GOAL_TYPES;
+}
+
 /** A type's name: the user's, or the built-in name in the app's language. */
 export function goalTypeName(type: Pick<GoalType, "id" | "name">): string {
   return type.name ?? i18n.t(`schedule.addModal.types.${type.id}`);
@@ -184,10 +203,16 @@ function cleanName(name: string): string {
   return name.trim().slice(0, MAX_TYPE_NAME);
 }
 
-/** Adds a type and returns its id, or null for an empty name. */
-export function addGoalType(name: string, icon: ScheduleIconName): string | null {
+/** Adds a type and returns its id, or null for an empty name or Free-tier cap reached. */
+export function addGoalType(
+  name: string,
+  icon: ScheduleIconName,
+  options?: { isPlus?: boolean },
+): string | null {
   const clean = cleanName(name);
   if (!clean) return null;
+  const isPlus = options?.isPlus ?? getBillingState().isPlus;
+  if (!canAddCustomGoalType(isPlus)) return null;
   const id = `type-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   commit([...state.types, { id, name: clean, icon, locked: false }]);
   return id;

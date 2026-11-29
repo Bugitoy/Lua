@@ -37,6 +37,8 @@ type ScheduleCalendarProps = {
   countFor?: (day: string) => number;
   /** Days before this can't be picked (the sheet's date picker). */
   minDay?: string;
+  /** Days strictly before this are locked behind Luarly+ (tappable to show upgrade prompt, counts hidden). */
+  lockedBeforeDay?: string;
   /** Just the month, with no year view (the sheet's date picker). */
   monthOnly?: boolean;
 };
@@ -53,6 +55,7 @@ export const ScheduleCalendar = memo(function ScheduleCalendar({
   onSelectDay,
   countFor,
   minDay,
+  lockedBeforeDay,
   monthOnly = false,
 }: ScheduleCalendarProps) {
   const { t, i18n } = useTranslation();
@@ -147,6 +150,7 @@ export const ScheduleCalendar = memo(function ScheduleCalendar({
             today={today}
             selectedDay={selectedDay}
             countFor={countFor}
+            lockedBeforeDay={lockedBeforeDay}
             // The card's own padding (16 each side) isn't room for the months.
             width={width - 32}
             onOpenMonth={openMonth}
@@ -161,6 +165,7 @@ export const ScheduleCalendar = memo(function ScheduleCalendar({
           selectedDay={selectedDay}
           countFor={countFor}
           minDay={minDay}
+          lockedBeforeDay={lockedBeforeDay}
           compact={monthOnly}
           onSelectDay={onSelectDay}
         />
@@ -179,6 +184,7 @@ const MonthGrid = memo(function MonthGrid({
   selectedDay,
   countFor,
   minDay,
+  lockedBeforeDay,
   compact,
   onSelectDay,
 }: {
@@ -189,6 +195,7 @@ const MonthGrid = memo(function MonthGrid({
   selectedDay: string;
   countFor?: (day: string) => number;
   minDay?: string;
+  lockedBeforeDay?: string;
   compact: boolean;
   onSelectDay: (day: string) => void;
 }) {
@@ -219,8 +226,9 @@ const MonthGrid = memo(function MonthGrid({
                   monthTitle={monthTitle}
                   isToday={day === today}
                   past={day < today}
+                  locked={lockedBeforeDay != null && day < lockedBeforeDay}
                   selected={day === selectedDay}
-                  count={countFor?.(day) ?? 0}
+                  count={lockedBeforeDay != null && day < lockedBeforeDay ? 0 : (countFor?.(day) ?? 0)}
                   disabled={minDay != null && day < minDay}
                   compact={compact}
                   onPress={onSelectDay}
@@ -242,6 +250,7 @@ const DayCell = memo(function DayCell({
   monthTitle,
   isToday,
   past,
+  locked,
   selected,
   count,
   disabled,
@@ -253,15 +262,24 @@ const DayCell = memo(function DayCell({
   monthTitle: string;
   isToday: boolean;
   past: boolean;
+  locked: boolean;
   selected: boolean;
   count: number;
   disabled: boolean;
   compact: boolean;
   onPress: (day: string) => void;
 }) {
-  const textColor = selected ? "#ffffff" : disabled ? "#d4d4d4" : past ? "#8a8a8a" : "#171717";
+  const textColor = selected
+    ? "#ffffff"
+    : disabled
+      ? "#d4d4d4"
+      : locked
+        ? "#c4c4c4"
+        : past
+          ? "#8a8a8a"
+          : "#171717";
   const lineColor = selected ? "#ffffff" : LUA_GREEN;
-  const lines = Math.min(count, MAX_LINES);
+  const lines = locked ? 0 : Math.min(count, MAX_LINES);
   const a11yLabel = count > 0 ? `${monthTitle} ${dayNum}, ${count}` : `${monthTitle} ${dayNum}`;
 
   return (
@@ -278,7 +296,7 @@ const DayCell = memo(function DayCell({
           maxWidth: compact ? 38 : 44,
           height: compact ? 40 : 38,
           borderRadius: 12,
-          backgroundColor: selected ? LUA_GREEN : "transparent",
+          backgroundColor: selected ? (locked ? "#d97706" : LUA_GREEN) : "transparent",
           borderWidth: isToday && !selected ? 1.5 : 0,
           borderColor: LUA_GREEN,
         }}
@@ -286,11 +304,24 @@ const DayCell = memo(function DayCell({
         <Text style={{ fontFamily: Pixelify.bold, fontSize: compact ? 14 : 15, color: textColor }}>
           {dayNum}
         </Text>
-        <View className={`${compact ? "mt-1.5" : "mt-1"} flex-row`} style={{ height: 2.5, gap: 2 }}>
-          {lines >= 1 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
-          {lines >= 2 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
-          {lines >= 3 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
-          {lines >= 4 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+        <View className={`${compact ? "mt-1.5" : "mt-1"} flex-row items-center`} style={{ height: 2.5, gap: 2 }}>
+          {locked ? (
+            <View
+              style={{
+                width: 4,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: selected ? "#fef3c7" : "#d4d4d4",
+              }}
+            />
+          ) : (
+            <>
+              {lines >= 1 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+              {lines >= 2 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+              {lines >= 3 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+              {lines >= 4 ? <View style={{ width: 6, height: 2.5, borderRadius: 1.25, backgroundColor: lineColor }} /> : null}
+            </>
+          )}
         </View>
       </Pressable>
     </View>
@@ -305,6 +336,7 @@ const YearGrid = memo(function YearGrid({
   today,
   selectedDay,
   countFor,
+  lockedBeforeDay,
   width,
   onOpenMonth,
 }: {
@@ -312,6 +344,7 @@ const YearGrid = memo(function YearGrid({
   today: string;
   selectedDay: string;
   countFor?: (day: string) => number;
+  lockedBeforeDay?: string;
   width: number;
   onOpenMonth: (firstOfMonth: string) => void;
 }) {
@@ -327,15 +360,18 @@ const YearGrid = memo(function YearGrid({
         const date = startOfDay(first);
         const weeks = monthWeeks(first);
         let total = 0;
+        let hasUnlockedDay = false;
         const rows: (MiniMonthCell | null)[][] = weeks.map((week) =>
           week.map((day) => {
             if (!day) return null;
-            const n = countFor?.(day) ?? 0;
+            const dayLocked = lockedBeforeDay != null && day < lockedBeforeDay;
+            if (!dayLocked) hasUnlockedDay = true;
+            const n = dayLocked ? 0 : (countFor?.(day) ?? 0);
             total += n;
             const selected = day === selectedDay;
-            const shade = YEAR_SHADES[Math.min(n, YEAR_SHADES.length - 1)];
+            const shade = dayLocked ? "#f3f4f6" : YEAR_SHADES[Math.min(n, YEAR_SHADES.length - 1)];
             return {
-              fill: selected ? YEAR_SELECTED : shade,
+              fill: selected ? (dayLocked ? "#d97706" : YEAR_SELECTED) : shade,
               ring: day === today ? YEAR_TODAY_RING : null,
             };
           }),
@@ -355,16 +391,17 @@ const YearGrid = memo(function YearGrid({
           longName: formatAppDate(date, { month: "long", year: "numeric" }),
           bitmap,
           total,
+          fullyLocked: lockedBeforeDay != null && !hasUnlockedDay,
         };
       }),
     // Recompute month names if locale changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [year, today, selectedDay, countFor, tileW, cell, i18n.language],
+    [year, today, selectedDay, countFor, lockedBeforeDay, tileW, cell, i18n.language],
   );
 
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: YEAR_COL_GAP, rowGap: 14 }}>
-      {months.map(({ m, first, shortName, longName, bitmap, total }) => {
+      {months.map(({ m, first, shortName, longName, bitmap, total, fullyLocked }) => {
         const isNow = first.slice(0, 7) === todayMonth;
         return (
           <Pressable
@@ -372,15 +409,17 @@ const YearGrid = memo(function YearGrid({
             onPress={() => onOpenMonth(first)}
             accessibilityRole="button"
             accessibilityLabel={longName}
-            style={({ pressed }) => ({ width: tileW, opacity: pressed ? 0.55 : 1 })}
+            style={({ pressed }) => ({ width: tileW, opacity: pressed ? 0.55 : fullyLocked ? 0.6 : 1 })}
           >
             <View className="mb-1.5 flex-row items-baseline justify-between">
               <Text style={{ fontFamily: Pixelify.bold, fontSize: 12, color: isNow ? LUA_GREEN : "#262626" }}>
                 {shortName}
               </Text>
-              {total > 0 && (
+              {fullyLocked ? (
+                <Ionicons name="lock-closed" size={10} color="#a3a3a3" />
+              ) : total > 0 ? (
                 <Text style={{ fontFamily: Pixelify.medium, fontSize: 10, color: "#737373" }}>{total}</Text>
-              )}
+              ) : null}
             </View>
             {bitmap ? (
               <Image

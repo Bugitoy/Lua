@@ -24,6 +24,7 @@ import Animated, {
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ACH } from "@/components/achievements/theme";
 import { GoalTypesManager } from "@/components/schedule/GoalTypesManager";
 import { HomeAddressPrompt } from "@/components/schedule/HomeAddressPrompt";
 import { MapLocationPicker } from "@/components/schedule/MapLocationPicker";
@@ -42,18 +43,23 @@ import { TimeWheelPicker } from "@/components/schedule/TimeWheelPicker";
 import { AppAlertHost } from "@/components/settings/AppAlertHost";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { FREE_MAX_GOALS_PER_DAY } from "@/constants/tierLimits";
 import { closeAppAlert, useAppAlert } from "@/lib/appAlert";
 import { HOME_PRIVACY_RADIUS_METERS } from "@/lib/arrivalPins";
+import { useIsPlus } from "@/lib/billing";
 import { startOfDay } from "@/lib/dayKey";
 import { useFriends } from "@/lib/friends";
 import { haversineMeters } from "@/lib/geo";
+import { plansOn, useGoalPlans } from "@/lib/goalPlans";
 import { getGoalType, goalTypeName, UNTYPED_ICON, useGoalTypes } from "@/lib/goalTypes";
 import { HOME_PLACE_ID, homeAsPlace } from "@/lib/homeAddress";
 import { formatAppDate, formatAppTime } from "@/lib/i18n/formatLocale";
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
+import { openLuarlyPlusScreen, showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import { useProfile, type HomeAddress } from "@/lib/profileStore";
 import { presetOf, type RepeatRule } from "@/lib/repeatRule";
 import type { GoalDraft, RepeatScope } from "@/lib/scheduleActions";
+import { useScheduledItems } from "@/lib/scheduleStore";
 import { TOO_CLOSE_GOAL_METERS } from "@/lib/walkingRules";
 
 import { themePreset, type ScheduleIconName, type ScheduleThemeKey } from "./scheduleTypes";
@@ -293,6 +299,9 @@ function AddScheduleSheet({
 
   const { profile } = useProfile();
   const { connections } = useFriends();
+  const isPlus = useIsPlus();
+  const scheduledItems = useScheduledItems();
+  const goalPlans = useGoalPlans();
   const homeLabel = t("schedule.search.home");
   const homePlace = profile.home ? homeAsPlace(profile.home, homeLabel) : null;
 
@@ -447,11 +456,31 @@ function AddScheduleSheet({
   const goalDay = day < today ? today : day;
   const savedRule = ruleFromChoice(repeat);
   const savedUntil = savedRule && until && until >= goalDay ? until : null;
+  const dayGoalCount =
+    goalDay === today ? scheduledItems.length : plansOn(goalDay, goalPlans).length;
+  const editingSameDay = editing != null && editing.day === goalDay;
+  const dayAtFreeLimit =
+    !isPlus && !editingSameDay && dayGoalCount >= FREE_MAX_GOALS_PER_DAY;
+
+  const closeAllForUpgrade = useCallback(() => {
+    Keyboard.dismiss();
+    setTypesOpen(false);
+    onClose();
+  }, [onClose]);
+
+  const closeAndUpgrade = useCallback(() => {
+    openLuarlyPlusScreen(closeAllForUpgrade);
+  }, [closeAllForUpgrade]);
 
   /** Saves the goal at `place`. */
   const saveAt = useCallback((place: NearbyPlace, scope: RepeatScope = "future") => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
+    if (dayAtFreeLimit) {
+      Keyboard.dismiss();
+      showLuarlyPlusLimitPrompt("dailyGoals", { beforeNavigate: onClose });
+      return;
+    }
     const preset = themePreset(theme);
     const trimmedNote = note.trim();
     const isNearHome =
@@ -516,6 +545,11 @@ function AddScheduleSheet({
   /** A goal with no place is set at home; with no home yet, ask for one first. */
   const handleSave = useCallback(() => {
     if (!title.trim()) return;
+    if (dayAtFreeLimit) {
+      Keyboard.dismiss();
+      showLuarlyPlusLimitPrompt("dailyGoals", { beforeNavigate: onClose });
+      return;
+    }
     const place = picked ?? homePlace;
     if (place) {
       saveOrAsk(place);
@@ -523,7 +557,7 @@ function AddScheduleSheet({
     }
     Keyboard.dismiss();
     setHomePrompt({ saveAfter: true });
-  }, [homePlace, picked, saveOrAsk, title]);
+  }, [dayAtFreeLimit, homePlace, onClose, picked, saveOrAsk, title]);
 
   /** The Home button: use the saved home, or ask for one. */
   const pickHome = useCallback(() => {
@@ -742,6 +776,23 @@ function AddScheduleSheet({
                 </View>
               ) : null}
               <View className="mb-2" />
+              {dayAtFreeLimit ? (
+                <Pressable
+                  onPress={closeAndUpgrade}
+                  accessibilityRole="button"
+                  className="mb-4 flex-row items-center gap-2.5 rounded-xl border px-3 py-2.5 active:opacity-85"
+                  style={{ backgroundColor: "#fffbeb", borderColor: ACH.gold }}
+                >
+                  <Ionicons name="sparkles" size={16} color="#b45309" />
+                  <Text
+                    className="flex-1 text-xs"
+                    style={{ fontFamily: Pixelify.medium, color: "#78350f", lineHeight: 16 }}
+                  >
+                    {t("luarlyPlus.limits.dailyGoalsInline", { max: FREE_MAX_GOALS_PER_DAY })}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={14} color="#b45309" />
+                </Pressable>
+              ) : null}
 
               <FieldLabel onLayout={recordFieldY("title")}>{t("schedule.addModal.titleLabel")}</FieldLabel>
               <TextInput
@@ -976,7 +1027,11 @@ function AddScheduleSheet({
             />
           ) : null}
           {typesOpen ? (
-            <GoalTypesManager bottomInset={keyboardOverlap} onClose={() => setTypesOpen(false)} />
+            <GoalTypesManager
+              bottomInset={keyboardOverlap}
+              onClose={() => setTypesOpen(false)}
+              onUpgrade={closeAllForUpgrade}
+            />
           ) : null}
           <CoopFriendPickerModal
             visible={invitePickerOpen}

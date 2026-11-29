@@ -1372,6 +1372,36 @@
         "title": "Luarly+-Flair & 2 exklusive Kostüme",
         "body": "Hebe dich mit Luarly+-Badge, leuchtendem Nutzernamen und 2 exklusiven Abo-Kostümen ab."
       }
+    },
+    "limits": {
+      "upgradeCta": "Auf Luarly+ upgraden",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "Tageslimit für Ziele erreicht",
+      "dailyGoalsMessage": "Upgrade auf Luarly+, um unbegrenzte Ziele hinzuzufügen.",
+      "dailyGoalsInline": "Dieser Tag hat bereits {{max}} Ziele (Free-Limit). Upgrade auf Luarly+ für unbegrenzte Ziele.",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "Limit für eigene Typen erreicht",
+      "customTypesMessage": "Upgrade auf Luarly+ für unbegrenzte eigene Typen.",
+      "customTypesCounter": "{{count}}/{{max}} eigene Typen",
+      "historyTitle": "Gesamten Verlauf freischalten",
+      "historyStatsMessage": "Upgrade auf Luarly+, um Statistiken älter als {{days}} Tage zu sehen.",
+      "historyScheduleMessage": "Upgrade auf Luarly+, um Ziele älter als {{days}} Tage zu sehen.",
+      "historyCalendarTitle": "Letzte {{days}} Tage im Free-Tarif",
+      "historyCalendarMessage": "Upgrade auf Luarly+, um den gesamten Kalender freizuschalten.",
+      "challengesTitle": "1 aktive Challenge im Free-Tarif",
+      "challengesMessage": "Upgrade auf Luarly+ für unbegrenzte gleichzeitige Challenges.",
+      "sharedStreaksTitle": "1 aktive geteilte Serie im Free-Tarif",
+      "sharedStreaksMessage": "Upgrade auf Luarly+ für unbegrenzte geteilte Serien.",
+      "restModeTitle": "Ruhemodus",
+      "restModeMessage": "Upgrade auf Luarly+, um Gesundheitsverlust zu pausieren und deine Serie zu schützen.",
+      "sharedStreakFreezeTitle": "Wöchentlicher Serienschutz",
+      "sharedStreakFreezeMessage": "Upgrade auf Luarly+ für 1 Schutz pro geteilter Serie pro Woche.",
+      "customStepGoalTitle": "Tägliches Schrittziel",
+      "customStepGoalMessage": "Upgrade auf Luarly+, um dein tägliches Schrittziel anzupassen.",
+      "templatesTitle": "1-Tap-Zeitplanvorlagen",
+      "templatesMessage": "Upgrade auf Luarly+, um Tagesroutinen mit 1 Tipp zu speichern und zu nutzen.",
+      "cloudSyncTitle": "Cloud-Backup & Geräte-Sync",
+      "cloudSyncMessage": "Upgrade auf Luarly+, um Zeitplan, Vorlagen, XP, Verlauf und Garderobe automatisch zu sichern und geräteübergreifend zu synchronisieren."
     }
   }
 }

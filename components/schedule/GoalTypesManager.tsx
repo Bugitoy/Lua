@@ -3,19 +3,24 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ACH } from "@/components/achievements/theme";
 import type { ScheduleIconName } from "@/components/schedule/scheduleTypes";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { FREE_MAX_CUSTOM_GOAL_TYPES } from "@/constants/tierLimits";
 import { showAppAlert } from "@/lib/appAlert";
+import { useIsPlus } from "@/lib/billing";
 import { deleteGoalType, editGoalType, historyUsesType } from "@/lib/goalTypeActions";
 import {
   addGoalType,
+  countCustomGoalTypes,
   goalTypeName,
   MAX_TYPE_NAME,
   TYPE_ICON_CHOICES,
   useGoalTypes,
   type GoalType,
 } from "@/lib/goalTypes";
+import { showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 
 const CARD_SHADOW = {
   shadowColor: "#000",
@@ -29,6 +34,8 @@ type GoalTypesManagerProps = {
   /** Keyboard height to keep clear of, so the card isn't hidden while typing. */
   bottomInset?: number;
   onClose: () => void;
+  /** Closes parent modal and navigates to `/luarly-plus` when hitting the Free custom-type cap. */
+  onUpgrade?: () => void;
 };
 
 /**
@@ -36,11 +43,24 @@ type GoalTypesManagerProps = {
  * deleting. Work is locked. Editing or deleting a type that past days used
  * asks whether those days change too. Drawn over the New goal sheet.
  */
-export function GoalTypesManager({ bottomInset = 0, onClose }: GoalTypesManagerProps) {
+export function GoalTypesManager({ bottomInset = 0, onClose, onUpgrade }: GoalTypesManagerProps) {
   const { t } = useTranslation();
   const types = useGoalTypes();
+  const isPlus = useIsPlus();
+  const customCount = countCustomGoalTypes(types);
+  const atFreeLimit = !isPlus && customCount >= FREE_MAX_CUSTOM_GOAL_TYPES;
   /** The type being edited, "new" for one being added, or null for the list. */
   const [editing, setEditing] = useState<GoalType | "new" | null>(null);
+
+  const handlePressAdd = () => {
+    if (atFreeLimit) {
+      showLuarlyPlusLimitPrompt("customGoalTypes", {
+        beforeNavigate: onUpgrade ?? onClose,
+      });
+      return;
+    }
+    setEditing("new");
+  };
 
   return (
     <View className="absolute inset-0 items-center justify-center bg-black/45 px-5" style={{ paddingBottom: bottomInset }}>
@@ -51,16 +71,40 @@ export function GoalTypesManager({ bottomInset = 0, onClose }: GoalTypesManagerP
       />
       <View className="w-full max-w-[400px] rounded-3xl bg-white px-5 pb-5 pt-6" style={CARD_SHADOW}>
         {editing ? (
-          <TypeEditor key={editing === "new" ? "new" : editing.id} type={editing === "new" ? null : editing} onDone={() => setEditing(null)} />
+          <TypeEditor
+            key={editing === "new" ? "new" : editing.id}
+            type={editing === "new" ? null : editing}
+            onDone={() => setEditing(null)}
+            onLimitReached={() =>
+              showLuarlyPlusLimitPrompt("customGoalTypes", {
+                beforeNavigate: onUpgrade ?? onClose,
+              })
+            }
+          />
         ) : (
           <>
             <Text
-              className="mb-4 text-center text-neutral-900"
+              className={`${!isPlus ? "mb-1" : "mb-4"} text-center text-neutral-900`}
               style={{ fontFamily: Pixelify.bold, fontSize: 18 }}
               accessibilityRole="header"
             >
               {t("schedule.types.title")}
             </Text>
+            {!isPlus ? (
+              <Text
+                className="mb-3.5 text-center"
+                style={{
+                  fontFamily: Pixelify.medium,
+                  fontSize: 12,
+                  color: atFreeLimit ? "#b45309" : "#737373",
+                }}
+              >
+                {t("luarlyPlus.limits.customTypesCounter", {
+                  count: customCount,
+                  max: FREE_MAX_CUSTOM_GOAL_TYPES,
+                })}
+              </Text>
+            ) : null}
             <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ gap: 8 }} bounces={false}>
               {types.map((type) => (
                 <Pressable
@@ -94,13 +138,38 @@ export function GoalTypesManager({ bottomInset = 0, onClose }: GoalTypesManagerP
             </ScrollView>
 
             <Pressable
-              onPress={() => setEditing("new")}
+              onPress={handlePressAdd}
               accessibilityRole="button"
               className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed py-3 active:opacity-70"
-              style={{ borderColor: LUA_GREEN }}
+              style={{
+                borderColor: atFreeLimit ? ACH.gold : LUA_GREEN,
+                backgroundColor: atFreeLimit ? "#fffbeb" : "transparent",
+              }}
             >
-              <Ionicons name="add" size={16} color={LUA_GREEN} />
-              <Text style={{ fontFamily: Pixelify.semibold, fontSize: 13, color: LUA_GREEN }}>{t("schedule.types.add")}</Text>
+              <Ionicons
+                name={atFreeLimit ? "sparkles" : "add"}
+                size={15}
+                color={atFreeLimit ? "#b45309" : LUA_GREEN}
+              />
+              <Text
+                style={{
+                  fontFamily: Pixelify.semibold,
+                  fontSize: 13,
+                  color: atFreeLimit ? ACH.shopText : LUA_GREEN,
+                }}
+              >
+                {t("schedule.types.add")}
+              </Text>
+              {atFreeLimit ? (
+                <View
+                  className="ml-1 rounded-full px-2 py-0.5"
+                  style={{ backgroundColor: "#fde68a" }}
+                >
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 10, color: ACH.shopText }}>
+                    {t("luarlyPlus.limits.plusBadge")}
+                  </Text>
+                </View>
+              ) : null}
             </Pressable>
 
             <Pressable
@@ -121,7 +190,15 @@ export function GoalTypesManager({ bottomInset = 0, onClose }: GoalTypesManagerP
 }
 
 /** Name and icon for a new type (`type` null) or an existing one, with Delete for an existing one. */
-function TypeEditor({ type, onDone }: { type: GoalType | null; onDone: () => void }) {
+function TypeEditor({
+  type,
+  onDone,
+  onLimitReached,
+}: {
+  type: GoalType | null;
+  onDone: () => void;
+  onLimitReached: () => void;
+}) {
   const { t } = useTranslation();
   const [name, setName] = useState(type ? goalTypeName(type) : "");
   const [icon, setIcon] = useState<ScheduleIconName>(type?.icon ?? TYPE_ICON_CHOICES[3]);
@@ -130,7 +207,11 @@ function TypeEditor({ type, onDone }: { type: GoalType | null; onDone: () => voi
   const save = () => {
     if (!canSave) return;
     if (!type) {
-      addGoalType(name, icon);
+      const created = addGoalType(name, icon);
+      if (!created) {
+        onLimitReached();
+        return;
+      }
       onDone();
       return;
     }

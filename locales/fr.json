@@ -1372,6 +1372,36 @@
         "title": "Badge Luarly+ & 2 costumes exclusifs",
         "body": "Démarquez-vous avec un badge Luarly+, un pseudo lumineux et 2 costumes réservés aux abonnés."
       }
+    },
+    "limits": {
+      "upgradeCta": "Passer à Luarly+",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "Limite quotidienne atteinte",
+      "dailyGoalsMessage": "Passez à Luarly+ pour ajouter des objectifs illimités.",
+      "dailyGoalsInline": "Ce jour compte déjà {{max}} objectifs (limite gratuite). Passez à Luarly+ pour des objectifs illimités.",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "Limite de types personnalisés",
+      "customTypesMessage": "Passez à Luarly+ pour des types personnalisés illimités.",
+      "customTypesCounter": "{{count}}/{{max}} types personnalisés",
+      "historyTitle": "Débloquer tout l’historique",
+      "historyStatsMessage": "Passez à Luarly+ pour voir les stats au-delà de {{days}} jours.",
+      "historyScheduleMessage": "Passez à Luarly+ pour voir les objectifs au-delà de {{days}} jours.",
+      "historyCalendarTitle": "{{days}} derniers jours (Gratuit)",
+      "historyCalendarMessage": "Passez à Luarly+ pour débloquer tout votre calendrier.",
+      "challengesTitle": "1 défi actif en version gratuite",
+      "challengesMessage": "Passez à Luarly+ pour des défis simultanés illimités.",
+      "sharedStreaksTitle": "1 série partagée active (Gratuit)",
+      "sharedStreaksMessage": "Passez à Luarly+ pour des séries partagées illimitées.",
+      "restModeTitle": "Mode Repos",
+      "restModeMessage": "Passez à Luarly+ pour mettre en pause la santé et protéger votre série.",
+      "sharedStreakFreezeTitle": "Gels de série hebdomadaires",
+      "sharedStreakFreezeMessage": "Passez à Luarly+ pour 1 gel de série partagée par semaine.",
+      "customStepGoalTitle": "Objectif de pas quotidien",
+      "customStepGoalMessage": "Passez à Luarly+ pour personnaliser votre objectif de pas quotidien.",
+      "templatesTitle": "Modèles en 1 appui",
+      "templatesMessage": "Passe à Luarly+ pour enregistrer et appliquer tes routines en 1 appui.",
+      "cloudSyncTitle": "Sauvegarde et synchro cloud",
+      "cloudSyncMessage": "Passez à Luarly+ pour sauvegarder automatiquement votre emploi du temps, modèles, XP, historique et garde-robe sur tous vos appareils."
     }
   }
 }

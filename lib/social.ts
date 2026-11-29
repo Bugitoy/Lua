@@ -1,8 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
+import {
+  FREE_MAX_ACTIVE_CHALLENGES,
+  FREE_MAX_ACTIVE_SHARED_STREAKS,
+} from "@/constants/tierLimits";
 import { getAccount, subscribeAccount } from "@/lib/account";
+import { showAppNotice } from "@/lib/appAlert";
 import { parseLook, type AvatarLook } from "@/lib/avatarLook";
+import { getBillingState } from "@/lib/billing";
 import { dayKey, daysBetween } from "@/lib/dayKey";
 import i18n from "@/lib/i18n";
 import { notifyChallenge, notifySharedStreakWarning } from "@/lib/pushNotifications";
@@ -239,6 +245,53 @@ export function useSocial(): SocialState {
   return useSyncExternalStore(subscribe, () => state);
 }
 
+// ─── Free-tier active-slot helpers ───────────────────────────────────────────
+
+/** Active 1-on-1 challenges whose 7-day window has not ended yet. */
+export function countActiveChallenges(
+  challenges: readonly ChallengeItem[] = state.challenges,
+  today: string = dayKey(),
+): number {
+  let count = 0;
+  for (const c of challenges) {
+    if (c.status === "active" && c.endDay >= today) count++;
+  }
+  return count;
+}
+
+/** Active challenges plus outgoing pending invites (used when starting a new duel). */
+export function countActiveOrOutgoingChallenges(
+  challenges: readonly ChallengeItem[] = state.challenges,
+  today: string = dayKey(),
+): number {
+  let count = 0;
+  for (const c of challenges) {
+    if (c.status === "active" && c.endDay >= today) count++;
+    else if (c.status === "pending" && c.isChallenger) count++;
+  }
+  return count;
+}
+
+/** Active Shared Streaks count. */
+export function countActiveSharedStreaks(
+  streaks: readonly SharedStreakItem[] = state.streaks,
+): number {
+  let count = 0;
+  for (const s of streaks) if (s.status === "active") count++;
+  return count;
+}
+
+/** Active Shared Streaks plus outgoing pending invites (used when starting a new streak). */
+export function countActiveOrOutgoingSharedStreaks(
+  streaks: readonly SharedStreakItem[] = state.streaks,
+): number {
+  let count = 0;
+  for (const s of streaks) {
+    if (s.status === "active" || (s.status === "pending" && s.isRequester)) count++;
+  }
+  return count;
+}
+
 // ─── Challenge actions ───────────────────────────────────────────────────────
 
 function challengeMetricName(metric: ChallengeMetric): string {
@@ -249,14 +302,18 @@ export async function createChallenge(
   opponentId: string,
   metric: ChallengeMetric,
 ): Promise<
-  | { ok: true; status: "created" | "already_exists" | "not_friends" }
+  | { ok: true; status: "created" | "already_exists" | "not_friends" | "plus_required" }
   | { ok: false; error: "notSignedIn" | "network" | "unknown" }
 > {
   if (!supabase || !activeUserId) return { ok: false, error: "notSignedIn" };
+  const today = dayKey();
+  if (!getBillingState().isPlus && countActiveOrOutgoingChallenges(state.challenges, today) >= FREE_MAX_ACTIVE_CHALLENGES) {
+    return { ok: true, status: "plus_required" };
+  }
   const { data, error } = await supabase.rpc("create_challenge", {
     opponent: opponentId,
     p_metric: metric,
-    today: dayKey(),
+    today,
   });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
   const status = (data as { status?: string } | null)?.status;
@@ -268,6 +325,7 @@ export async function createChallenge(
     });
     return { ok: true, status: "created" };
   }
+  if (status === "plus_required") return { ok: true, status: "plus_required" };
   if (status === "already_exists") return { ok: true, status: "already_exists" };
   return { ok: true, status: "not_friends" };
 }
@@ -277,20 +335,25 @@ export async function respondChallenge(
   accept: boolean,
 ): Promise<{ ok: true; status: string } | { ok: false; error: "notSignedIn" | "network" | "unknown" }> {
   if (!supabase || !activeUserId) return { ok: false, error: "notSignedIn" };
+  const today = dayKey();
+  if (accept && !getBillingState().isPlus && countActiveChallenges(state.challenges, today) >= FREE_MAX_ACTIVE_CHALLENGES) {
+    return { ok: true, status: "plus_required" };
+  }
   const { data, error } = await supabase.rpc("respond_challenge", {
     p_challenge_id: challenge.id,
     accept,
-    today: dayKey(),
+    today,
   });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
-  void refreshSocial();
-  if (accept && data === "accepted") {
+  const status = String(data ?? "");
+  if (status !== "plus_required") void refreshSocial();
+  if (accept && status === "accepted") {
     void notifyChallenge(challenge.opponent.id, {
       challengeName: challengeMetricName(challenge.metric),
       challengeEvent: "accepted",
     });
   }
-  return { ok: true, status: String(data ?? "") };
+  return { ok: true, status };
 }
 
 export async function cancelChallenge(
@@ -327,31 +390,64 @@ export async function claimChallengeReward(
 export async function requestSharedStreak(
   friendId: string,
 ): Promise<
-  | { ok: true; status: "requested" | "accepted" | "already_active" | "already_requested" | "not_friends" }
+  | {
+      ok: true;
+      status:
+        | "requested"
+        | "accepted"
+        | "already_active"
+        | "already_requested"
+        | "not_friends"
+        | "plus_required";
+    }
   | { ok: false; error: "notSignedIn" | "network" | "unknown" }
 > {
   if (!supabase || !activeUserId) return { ok: false, error: "notSignedIn" };
+  if (!getBillingState().isPlus) {
+    const existingWithFriend = state.streaks.find((s) => s.friend.id === friendId);
+    const acceptingIncoming =
+      existingWithFriend?.status === "pending" && !existingWithFriend.isRequester;
+    if (acceptingIncoming) {
+      if (countActiveSharedStreaks(state.streaks) >= FREE_MAX_ACTIVE_SHARED_STREAKS) {
+        return { ok: true, status: "plus_required" };
+      }
+    } else if (!existingWithFriend) {
+      if (countActiveOrOutgoingSharedStreaks(state.streaks) >= FREE_MAX_ACTIVE_SHARED_STREAKS) {
+        return { ok: true, status: "plus_required" };
+      }
+    }
+  }
   const { data, error } = await supabase.rpc("request_shared_streak", { friend: friendId });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
-  void refreshSocial();
   const status = String(data ?? "not_friends") as
     | "requested"
     | "accepted"
     | "already_active"
     | "already_requested"
-    | "not_friends";
+    | "not_friends"
+    | "plus_required";
+  if (status !== "plus_required") void refreshSocial();
   return { ok: true, status };
 }
 
 export async function respondSharedStreak(
   friendId: string,
   accept: boolean,
-): Promise<{ ok: true } | { ok: false; error: "notSignedIn" | "network" | "unknown" }> {
+): Promise<
+  | { ok: true; status: "accepted" | "declined" | "plus_required" | "not_found" }
+  | { ok: false; error: "notSignedIn" | "network" | "unknown" }
+> {
   if (!supabase || !activeUserId) return { ok: false, error: "notSignedIn" };
-  const { error } = await supabase.rpc("respond_shared_streak", { friend: friendId, accept });
+  if (accept && !getBillingState().isPlus && countActiveSharedStreaks(state.streaks) >= FREE_MAX_ACTIVE_SHARED_STREAKS) {
+    return { ok: true, status: "plus_required" };
+  }
+  const { data, error } = await supabase.rpc("respond_shared_streak", { friend: friendId, accept });
   if (error) return { ok: false, error: isNetwork(error.message) ? "network" : "unknown" };
-  void refreshSocial();
-  return { ok: true };
+  const raw = typeof data === "boolean" ? (data ? (accept ? "accepted" : "declined") : "not_found") : String(data ?? "not_found");
+  const status: "accepted" | "declined" | "plus_required" | "not_found" =
+    raw === "accepted" || raw === "declined" || raw === "plus_required" ? raw : "not_found";
+  if (status !== "plus_required") void refreshSocial();
+  return { ok: true, status };
 }
 
 export async function removeSharedStreak(

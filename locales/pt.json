@@ -1372,6 +1372,36 @@
         "title": "Estilo Luarly+ e 2 fantasias exclusivas",
         "body": "Destaque-se com selo Luarly+, nome brilhante e 2 fantasias exclusivas para assinantes."
       }
+    },
+    "limits": {
+      "upgradeCta": "Assinar Luarly+",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "Limite diário de metas atingido",
+      "dailyGoalsMessage": "Assine o Luarly+ para adicionar metas ilimitadas.",
+      "dailyGoalsInline": "Este dia já tem {{max}} metas (limite grátis). Assine o Luarly+ para metas ilimitadas.",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "Limite de tipos personalizados",
+      "customTypesMessage": "Assine o Luarly+ para tipos personalizados ilimitados.",
+      "customTypesCounter": "{{count}}/{{max}} tipos personalizados",
+      "historyTitle": "Desbloqueie todo o histórico",
+      "historyStatsMessage": "Assine o Luarly+ para ver estatísticas com mais de {{days}} dias.",
+      "historyScheduleMessage": "Assine o Luarly+ para ver metas com mais de {{days}} dias.",
+      "historyCalendarTitle": "Últimos {{days}} dias no Grátis",
+      "historyCalendarMessage": "Assine o Luarly+ para desbloquear todo o calendário.",
+      "challengesTitle": "1 desafio ativo no plano Grátis",
+      "challengesMessage": "Assine o Luarly+ para desafios simultâneos ilimitados.",
+      "sharedStreaksTitle": "1 sequência compartilhada ativa",
+      "sharedStreaksMessage": "Assine o Luarly+ para sequências compartilhadas ilimitadas.",
+      "restModeTitle": "Modo Descanso",
+      "restModeMessage": "Faça upgrade para o Luarly+ para pausar a perda de saúde e proteger sua sequência.",
+      "sharedStreakFreezeTitle": "Proteções semanais",
+      "sharedStreakFreezeMessage": "Faça upgrade para o Luarly+ para ter 1 proteção de sequência por semana.",
+      "customStepGoalTitle": "Meta diária de passos",
+      "customStepGoalMessage": "Faça upgrade para o Luarly+ para personalizar sua meta diária de passos.",
+      "templatesTitle": "Modelos em 1 toque",
+      "templatesMessage": "Assine o Luarly+ para salvar e aplicar rotinas diárias em 1 toque.",
+      "cloudSyncTitle": "Backup na nuvem e sincronização",
+      "cloudSyncMessage": "Faça upgrade para o Luarly+ para fazer backup automático da sua agenda, modelos, XP, histórico e guarda-roupa e sincronizar entre dispositivos."
     }
   }
 }

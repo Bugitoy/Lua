@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +21,8 @@ export type ChartBar = {
   future?: boolean;
   /** Today, or the hour it is now: amber label. */
   current?: boolean;
+  /** Older than the Free 30-day history window: redacted and shows a lock icon. */
+  locked?: boolean;
 };
 
 type BarChartProps = {
@@ -39,9 +42,18 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
 
   return (
     <View>
-      <Text className="mb-2" style={{ fontFamily: Pixelify.bold, fontSize: 24, color: accent }}>
-        {selected?.text ?? " "}
-      </Text>
+      {selected?.locked ? (
+        <View className="mb-2 flex-row items-center gap-1.5" style={{ height: 32 }}>
+          <Ionicons name="lock-closed" size={16} color="#d97706" />
+          <Text style={{ fontFamily: Pixelify.bold, fontSize: 18, color: "#b45309" }}>
+            {t("luarlyPlus.limits.plusBadge")}
+          </Text>
+        </View>
+      ) : (
+        <Text className="mb-2" style={{ fontFamily: Pixelify.bold, fontSize: 24, color: accent }}>
+          {selected?.text ?? " "}
+        </Text>
+      )}
 
       {showTotals && (
         <View className="mb-2 flex-row gap-4">
@@ -69,8 +81,40 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "flex-end", height: CHART_H }}>
-          {bars.map((bar) => {
+          {bars.map((bar, idx) => {
             const isSelected = bar.key === selectedKey;
+            if (bar.locked) {
+              // Deterministic soft placeholder height so locked days don't leak actual values.
+              const placeholderH = 26 + ((idx * 17) % 36);
+              return (
+                <Pressable
+                  key={bar.key}
+                  onPress={() => onSelect(bar.key)}
+                  accessibilityLabel={bar.accessibilityLabel}
+                  accessibilityState={{ selected: isSelected }}
+                  style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", height: CHART_H }}
+                >
+                  <Ionicons
+                    name="lock-closed"
+                    size={11}
+                    color={isSelected ? "#d97706" : "#a3a3a3"}
+                    style={{ marginBottom: 4 }}
+                  />
+                  <View
+                    style={{
+                      width: "72%",
+                      maxWidth: 40,
+                      height: placeholderH,
+                      borderTopLeftRadius: 6,
+                      borderTopRightRadius: 6,
+                      backgroundColor: isSelected ? "#fde68a" : "#e5e7eb",
+                      borderWidth: isSelected ? 1 : 0,
+                      borderColor: "#d97706",
+                    }}
+                  />
+                </Pressable>
+              );
+            }
             const valueH = Math.max((bar.value / peak) * CHART_H, bar.value > 0 ? 4 : 0);
             const totalH = Math.max(((bar.total ?? 0) / peak) * CHART_H, (bar.total ?? 0) > 0 ? 4 : 0);
             return (
@@ -125,7 +169,17 @@ export function BarChart({ bars, accent, selectedKey, onSelect, showTotals }: Ba
       <View style={{ flexDirection: "row", marginTop: 8 }}>
         {bars.map((bar) => {
           const isSelected = bar.key === selectedKey;
-          const color = isSelected ? accent : bar.current ? CURRENT : bar.future ? "#d4d4d4" : "#9ca3af";
+          const color = bar.locked
+            ? isSelected
+              ? "#b45309"
+              : "#c4c4c4"
+            : isSelected
+              ? accent
+              : bar.current
+                ? CURRENT
+                : bar.future
+                  ? "#d4d4d4"
+                  : "#9ca3af";
           const bold = isSelected || bar.current;
           return (
             <View key={bar.key} style={{ flex: 1, alignItems: "center" }}>

@@ -1433,6 +1433,36 @@
         "title": "Luarly+ flair & 2 exclusive costumes",
         "body": "Stand out with a Luarly+ badge, glowing username, and your pick of 2 subscriber costumes."
       }
+    },
+    "limits": {
+      "upgradeCta": "Upgrade to Luarly+",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "Daily goal limit reached",
+      "dailyGoalsMessage": "Upgrade to Luarly+ to add unlimited goals.",
+      "dailyGoalsInline": "This day already has {{max}} goals (Free limit). Upgrade to Luarly+ for unlimited goals.",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "Custom type limit reached",
+      "customTypesMessage": "Upgrade to Luarly+ for unlimited custom types.",
+      "customTypesCounter": "{{count}}/{{max}} custom types",
+      "historyTitle": "Unlock full history",
+      "historyStatsMessage": "Upgrade to Luarly+ to view stats older than {{days}} days.",
+      "historyScheduleMessage": "Upgrade to Luarly+ to view goals older than {{days}} days.",
+      "historyCalendarTitle": "Last {{days}} days on Free",
+      "historyCalendarMessage": "Upgrade to Luarly+ to unlock your full calendar.",
+      "challengesTitle": "1 active challenge on Free",
+      "challengesMessage": "Upgrade to Luarly+ for unlimited simultaneous challenges.",
+      "sharedStreaksTitle": "1 active shared streak on Free",
+      "sharedStreaksMessage": "Upgrade to Luarly+ for unlimited shared streaks.",
+      "restModeTitle": "Rest Mode",
+      "restModeMessage": "Upgrade to Luarly+ to pause health decay and keep your streak safe.",
+      "sharedStreakFreezeTitle": "Weekly streak freezes",
+      "sharedStreakFreezeMessage": "Upgrade to Luarly+ for 1 Shared Streak freeze per week.",
+      "customStepGoalTitle": "Custom daily step goal",
+      "customStepGoalMessage": "Upgrade to Luarly+ to customize your daily step goal.",
+      "templatesTitle": "1-tap Schedule Templates",
+      "templatesMessage": "Upgrade to Luarly+ to save and reuse daily routines in 1 tap.",
+      "cloudSyncTitle": "Cloud Backup & Multi-Device Sync",
+      "cloudSyncMessage": "Upgrade to Luarly+ to automatically back up your schedule, templates, XP, history, and wardrobe — and sync seamlessly across devices."
     }
   }
 }

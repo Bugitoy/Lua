@@ -1372,6 +1372,36 @@
         "title": "Luarly+ फ्लेयर और 2 विशेष पोशाकें",
         "body": "Luarly+ बैज, चमकते यूज़रनेम और 2 सब्सक्राइबर पोशाकों के साथ अलग दिखें।"
       }
+    },
+    "limits": {
+      "upgradeCta": "Luarly+ में अपग्रेड करें",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "दैनिक लक्ष्य सीमा पूरी हुई",
+      "dailyGoalsMessage": "असीमित लक्ष्य जोड़ने के लिए Luarly+ में अपग्रेड करें।",
+      "dailyGoalsInline": "इस दिन पहले से {{max}} लक्ष्य हैं (फ़्री सीमा)। असीमित लक्ष्यों के लिए Luarly+ लें।",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "कस्टम प्रकार की सीमा पूरी हुई",
+      "customTypesMessage": "असीमित कस्टम प्रकारों के लिए Luarly+ में अपग्रेड करें।",
+      "customTypesCounter": "{{count}}/{{max}} कस्टम प्रकार",
+      "historyTitle": "पूरा इतिहास अनलॉक करें",
+      "historyStatsMessage": "{{days}} दिनों से पुराने आँकड़े देखने के लिए Luarly+ में अपग्रेड करें।",
+      "historyScheduleMessage": "{{days}} दिनों से पुराने लक्ष्य देखने के लिए Luarly+ में अपग्रेड करें।",
+      "historyCalendarTitle": "फ़्री में पिछले {{days}} दिन",
+      "historyCalendarMessage": "पूरा कैलेंडर अनलॉक करने के लिए Luarly+ में अपग्रेड करें।",
+      "challengesTitle": "फ़्री में 1 सक्रिय चुनौती",
+      "challengesMessage": "एक साथ असीमित चुनौतियों के लिए Luarly+ में अपग्रेड करें।",
+      "sharedStreaksTitle": "फ़्री में 1 सक्रिय साझा स्ट्रीक",
+      "sharedStreaksMessage": "असीमित साझा स्ट्रीक के लिए Luarly+ में अपग्रेड करें।",
+      "restModeTitle": "रेस्ट मोड",
+      "restModeMessage": "हेल्थ गिरावट रोकने और अपनी स्ट्रीक सुरक्षित रखने के लिए Luarly+ में अपग्रेड करें।",
+      "sharedStreakFreezeTitle": "साप्ताहिक स्ट्रीक फ़्रीज़",
+      "sharedStreakFreezeMessage": "हर शेयर्ड स्ट्रीक पर प्रति सप्ताह 1 फ़्रीज़ के लिए Luarly+ में अपग्रेड करें।",
+      "customStepGoalTitle": "कस्टम दैनिक स्टेप लक्ष्य",
+      "customStepGoalMessage": "अपना दैनिक स्टेप लक्ष्य बदलने के लिए Luarly+ में अपग्रेड करें।",
+      "templatesTitle": "1-टैप शेड्यूल टेम्पलेट",
+      "templatesMessage": "1 टैप में दैनिक रूटीन सहेजने और उपयोग करने के लिए Luarly+ में अपग्रेड करें।",
+      "cloudSyncTitle": "क्लाउड बैकअप और मल्टी-डिवाइस सिंक",
+      "cloudSyncMessage": "अपना शेड्यूल, टेम्पलेट्स, XP, इतिहास और वॉर्डरोब ऑटोमैटिक बैकअप करने और सभी डिवाइस पर सिंक रखने के लिए Luarly+ पर अपग्रेड करें।"
     }
   }
 }

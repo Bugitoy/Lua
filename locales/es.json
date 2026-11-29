@@ -1372,6 +1372,36 @@
         "title": "Estilo Luarly+ y 2 disfraces exclusivos",
         "body": "Destaca con insignia Luarly+, nombre brillante y 2 disfraces exclusivos para suscriptores."
       }
+    },
+    "limits": {
+      "upgradeCta": "Pasar a Luarly+",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "Límite diario de metas alcanzado",
+      "dailyGoalsMessage": "Pasa a Luarly+ para añadir metas ilimitadas.",
+      "dailyGoalsInline": "Este día ya tiene {{max}} metas (límite gratis). Pasa a Luarly+ para metas ilimitadas.",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "Límite de tipos personalizados",
+      "customTypesMessage": "Pasa a Luarly+ para crear tipos personalizados ilimitados.",
+      "customTypesCounter": "{{count}}/{{max}} tipos personalizados",
+      "historyTitle": "Desbloquea tu historial completo",
+      "historyStatsMessage": "Pasa a Luarly+ para ver estadísticas de más de {{days}} días.",
+      "historyScheduleMessage": "Pasa a Luarly+ para ver metas de más de {{days}} días.",
+      "historyCalendarTitle": "Últimos {{days}} días en el plan gratis",
+      "historyCalendarMessage": "Pasa a Luarly+ para desbloquear tu calendario completo.",
+      "challengesTitle": "1 desafío activo en el plan gratis",
+      "challengesMessage": "Pasa a Luarly+ para tener desafíos simultáneos ilimitados.",
+      "sharedStreaksTitle": "1 racha compartida activa gratis",
+      "sharedStreaksMessage": "Pasa a Luarly+ para tener rachas compartidas ilimitadas.",
+      "restModeTitle": "Modo Descanso",
+      "restModeMessage": "Actualiza a Luarly+ para pausar la pérdida de salud y proteger tu racha.",
+      "sharedStreakFreezeTitle": "Protectores semanales",
+      "sharedStreakFreezeMessage": "Actualiza a Luarly+ para obtener 1 protector de racha compartida por semana.",
+      "customStepGoalTitle": "Meta diaria de pasos",
+      "customStepGoalMessage": "Actualiza a Luarly+ para personalizar tu meta diaria de pasos.",
+      "templatesTitle": "Plantillas en 1 toque",
+      "templatesMessage": "Actualiza a Luarly+ para guardar y aplicar rutinas diarias en 1 toque.",
+      "cloudSyncTitle": "Copia en la nube y sincronización",
+      "cloudSyncMessage": "Pásate a Luarly+ para guardar automáticamente tu horario, plantillas, XP, historial y armario y sincronizarlos entre dispositivos."
     }
   }
 }

@@ -12,6 +12,7 @@ import { showAppNotice } from "@/lib/appAlert";
 import { cancelCoopInvite, respondCoopInvite, type CoopInvite } from "@/lib/coop";
 import { dayKey, startOfDay } from "@/lib/dayKey";
 import { formatAppDate, formatAppTime } from "@/lib/i18n/formatLocale";
+import { showLuarlyPlusLimitPrompt } from "@/lib/plusUpsell";
 import type { SocialPerson } from "@/lib/social";
 import { COOP_GOAL_BONUS_XP, WALK_TOGETHER_BONUS_XP } from "@/lib/walkingRules";
 
@@ -115,6 +116,10 @@ export function CoopInvitesSection({
         },
         t("common.ok"),
       );
+      return;
+    }
+    if (accept && res.status === "daily_limit") {
+      showLuarlyPlusLimitPrompt("dailyGoals");
       return;
     }
     if (accept && res.status === "accepted") {

@@ -1370,6 +1370,36 @@
         "title": "Luarly+ 专属标识与 2 套限定服装",
         "body": "拥有 Luarly+ 徽章、发光用户名，并可任选 2 套会员专属服装。"
       }
+    },
+    "limits": {
+      "upgradeCta": "升级至 Luarly+",
+      "plusBadge": "Luarly+",
+      "dailyGoalsTitle": "已达每日目标上限",
+      "dailyGoalsMessage": "升级至 Luarly+ 即可添加无限目标。",
+      "dailyGoalsInline": "这一天已有 {{max}} 个目标（免费上限）。升级 Luarly+ 解锁无限目标。",
+      "dailyGoalsChip": "{{count}}/{{max}} · Luarly+",
+      "customTypesTitle": "已达自定义类型上限",
+      "customTypesMessage": "升级至 Luarly+ 即可创建无限自定义类型。",
+      "customTypesCounter": "自定义类型 {{count}}/{{max}}",
+      "historyTitle": "解锁完整历史记录",
+      "historyStatsMessage": "升级至 Luarly+ 查看 {{days}} 天前的统计数据。",
+      "historyScheduleMessage": "升级至 Luarly+ 查看 {{days}} 天前的目标记录。",
+      "historyCalendarTitle": "免费版仅显示近 {{days}} 天",
+      "historyCalendarMessage": "升级至 Luarly+ 即可解锁完整日历。",
+      "challengesTitle": "免费版限 1 个进行中挑战",
+      "challengesMessage": "升级至 Luarly+ 即可同时开启无限挑战。",
+      "sharedStreaksTitle": "免费版限 1 个共同连胜",
+      "sharedStreaksMessage": "升级至 Luarly+ 即可开启无限共同连胜。",
+      "restModeTitle": "休息模式",
+      "restModeMessage": "升级至 Luarly+ 即可暂停生命值衰减并保护你的连胜记录。",
+      "sharedStreakFreezeTitle": "每周连胜冻结卡",
+      "sharedStreakFreezeMessage": "升级至 Luarly+ 即可每条共同连胜每周获得 1 张冻结卡。",
+      "customStepGoalTitle": "自定义每日步数目标",
+      "customStepGoalMessage": "升级至 Luarly+ 即可自定义你的每日步数目标。",
+      "templatesTitle": "一键日程模板",
+      "templatesMessage": "升级 Luarly+，一键保存并套用每日日程模板。",
+      "cloudSyncTitle": "云端备份与多设备同步",
+      "cloudSyncMessage": "升级至 Luarly+，自动备份你的日程、模板、XP、历史记录和衣橱，并在多台设备间无缝同步。"
     }
   }
 }
