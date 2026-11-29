@@ -87,7 +87,9 @@ function Divider() {
 
 export default function FriendsScreen() {
   const insets = useSafeAreaInsets();
-  const { gutter } = useScreenLayout();
+  const { gutter, isWide } = useScreenLayout();
+  // Bigger code on tablets, where the card has room and people hold it out to be scanned.
+  const qrSize = isWide ? 280 : 220;
   const { t } = useTranslation();
   const account = useAccount();
   const isPlus = useIsPlus();
@@ -469,7 +471,7 @@ export default function FriendsScreen() {
 
       <Modal visible={qrOpen} transparent animationType="fade" onRequestClose={() => setQrOpen(false)}>
         <Pressable className="flex-1 items-center justify-center bg-black/50 px-8" onPress={() => setQrOpen(false)}>
-          <Pressable className="w-full items-center rounded-3xl bg-white p-6" onPress={() => {}}>
+          <Pressable className="w-full max-w-[400px] items-center rounded-3xl bg-white p-6" onPress={() => {}}>
             <Text className="text-lg text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
               {t("friends.myQr")}
             </Text>
@@ -477,9 +479,9 @@ export default function FriendsScreen() {
               {t("friends.qrHint")}
             </Text>
             {account.friendCode ? (
-              <FriendQr value={friendQrValue(account.friendCode)} size={220} />
+              <FriendQr value={friendQrValue(account.friendCode)} size={qrSize} />
             ) : (
-              <View style={{ width: 220, height: 220 }} className="items-center justify-center">
+              <View style={{ width: qrSize, height: qrSize }} className="items-center justify-center">
                 <ActivityIndicator color={LUA_GREEN} />
               </View>
             )}
