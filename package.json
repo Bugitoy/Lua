@@ -7,7 +7,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "web:legal": "node scripts/build-web-legal.js"
   },
   "dependencies": {
     "@expo-google-fonts/pixelify-sans": "^0.4.2",
