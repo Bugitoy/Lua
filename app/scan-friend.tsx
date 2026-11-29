@@ -19,7 +19,12 @@ const FRAME = 0.7;
 /** Scans a friend's Lua QR code, then shows who it belongs to with an Add button. */
 export default function ScanFriendScreen() {
   const insets = useSafeAreaInsets();
-  const { gutter } = useScreenLayout();
+  const { gutter, windowWidth, windowHeight } = useScreenLayout();
+  // A square that fits either way up: 70% of the width on phones and portrait tablets,
+  // limited by the height in landscape so it never runs off the screen.
+  const frameSize = Math.round(Math.min(windowWidth * FRAME, windowHeight * 0.55));
+  // The found-friend card keeps a phone-width column on tablets.
+  const resultInset = gutter(20, 480);
   const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const [code, setCode] = useState<string | null>(null);
@@ -108,7 +113,7 @@ export default function ScanFriendScreen() {
         <View
           pointerEvents="none"
           className="rounded-3xl border-4"
-          style={{ width: `${FRAME * 100}%`, aspectRatio: 1, borderColor: "rgba(255,255,255,0.85)" }}
+          style={{ width: frameSize, height: frameSize, borderColor: "rgba(255,255,255,0.85)" }}
         />
         <Text
           className="mt-5 rounded-full bg-black/50 px-4 py-2 text-center text-sm text-white"
@@ -123,7 +128,7 @@ export default function ScanFriendScreen() {
       </View>
 
       {code ? (
-        <View className="absolute left-5 right-5" style={{ bottom: insets.bottom + 24 }}>
+        <View className="absolute" style={{ left: resultInset, right: resultInset, bottom: insets.bottom + 24 }}>
           <FoundPerson
             code={code}
             onDone={() => {
