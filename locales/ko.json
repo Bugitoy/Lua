@@ -1394,7 +1394,9 @@
       "annualEquivalent": "연간 결제 시 월 {{monthlyEq}}",
       "trialMonthlySubtitle": "{{days}}일 무료 체험 · 언제든 해지 가능",
       "thenMonthly": "첫 달 이후 매월 {{price}}",
-      "cancelAnytime": "매월 결제 · 언제든 해지 가능"
+      "cancelAnytime": "매월 결제 · 언제든 해지 가능",
+      "firstMonth": "첫 달",
+      "halfOffShort": "50% 할인"
     },
     "cta": {
       "startTrial": "{{days}}일 무료 체험 시작",
@@ -1483,7 +1485,14 @@
       "templatesMessage": "Luarly+로 업그레이드해 매일 루틴을 1탭으로 저장하고 불러오세요.",
       "cloudSyncTitle": "클라우드 백업 및 멀티 기기 동기화",
       "cloudSyncMessage": "Luarly+로 업그레이드하면 일정, 템플릿, XP, 기록, 옷장이 자동 백업되어 여러 기기에서 매끄럽게 동기화됩니다."
-    }
+    },
+    "costumePreview": {
+      "title": "Luarly+ 전용 코스튬",
+      "subtitle": "구독 중 언제든 2종의 전용 코스튬 중 1개를 골라 입을 수 있어요."
+    },
+    "unlockTitle": "Luarly+ 잠금 해제",
+    "unlockSubtitle": "꾸준함에 필요한 모든 것.",
+    "restoreShort": "복원"
   },
   "restMode": {
     "title": "휴식 모드",

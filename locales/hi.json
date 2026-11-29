@@ -1396,7 +1396,9 @@
       "annualEquivalent": "{{monthlyEq}}/माह, वार्षिक बिल",
       "trialMonthlySubtitle": "{{days}} दिन मुफ़्त · कभी भी रद्द करें",
       "thenMonthly": "पहला महीना, फिर {{price}}/माह",
-      "cancelAnytime": "मासिक बिल · कभी भी रद्द करें"
+      "cancelAnytime": "मासिक बिल · कभी भी रद्द करें",
+      "firstMonth": "पहला महीना",
+      "halfOffShort": "50% छूट"
     },
     "cta": {
       "startTrial": "{{days}}-दिन का मुफ़्त ट्रायल शुरू करें",
@@ -1485,7 +1487,14 @@
       "templatesMessage": "1 टैप में दैनिक रूटीन सहेजने और उपयोग करने के लिए Luarly+ में अपग्रेड करें।",
       "cloudSyncTitle": "क्लाउड बैकअप और मल्टी-डिवाइस सिंक",
       "cloudSyncMessage": "अपना शेड्यूल, टेम्पलेट्स, XP, इतिहास और वॉर्डरोब ऑटोमैटिक बैकअप करने और सभी डिवाइस पर सिंक रखने के लिए Luarly+ पर अपग्रेड करें।"
-    }
+    },
+    "costumePreview": {
+      "title": "विशेष Luarly+ पोशाकें",
+      "subtitle": "सदस्यता के दौरान कभी भी 2 में से 1 विशेष पोशाक चुनें।"
+    },
+    "unlockTitle": "Luarly+ अनलॉक करें",
+    "unlockSubtitle": "नियमित रहने के लिए सब कुछ।",
+    "restoreShort": "रीस्टोर"
   },
   "restMode": {
     "title": "रेस्ट मोड",

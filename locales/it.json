@@ -1396,7 +1396,9 @@
       "annualEquivalent": "{{monthlyEq}}/mese con fatturazione annuale",
       "trialMonthlySubtitle": "{{days}} giorni gratis · Disdici quando vuoi",
       "thenMonthly": "Primo mese, poi {{price}}/mese",
-      "cancelAnytime": "Fatturazione mensile · Disdici quando vuoi"
+      "cancelAnytime": "Fatturazione mensile · Disdici quando vuoi",
+      "firstMonth": "primo mese",
+      "halfOffShort": "-50%"
     },
     "cta": {
       "startTrial": "Inizia prova gratis di {{days}} giorni",
@@ -1485,7 +1487,14 @@
       "templatesMessage": "Passa a Luarly+ per salvare e riutilizzare le routine giornaliere in 1 tocco.",
       "cloudSyncTitle": "Backup cloud e sincronizzazione",
       "cloudSyncMessage": "Passa a Luarly+ per salvare automaticamente programma, modelli, XP, cronologia e guardaroba e sincronizzarli su tutti i dispositivi."
-    }
+    },
+    "costumePreview": {
+      "title": "Costumi esclusivi Luarly+",
+      "subtitle": "Scegli 1 dei 2 costumi esclusivi mentre sei abbonato."
+    },
+    "unlockTitle": "Sblocca Luarly+",
+    "unlockSubtitle": "Tutto ciò che ti serve per essere costante.",
+    "restoreShort": "Ripristina"
   },
   "restMode": {
     "title": "Modalità Riposo",

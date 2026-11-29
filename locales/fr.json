@@ -1396,7 +1396,9 @@
       "annualEquivalent": "{{monthlyEq}}/mois facturé annuellement",
       "trialMonthlySubtitle": "{{days}} jours gratuits · Sans engagement",
       "thenMonthly": "Premier mois, puis {{price}}/mois",
-      "cancelAnytime": "Facturation mensuelle · Sans engagement"
+      "cancelAnytime": "Facturation mensuelle · Sans engagement",
+      "firstMonth": "premier mois",
+      "halfOffShort": "-50 %"
     },
     "cta": {
       "startTrial": "Démarrer l'essai gratuit de {{days}} jours",
@@ -1485,7 +1487,14 @@
       "templatesMessage": "Passe à Luarly+ pour enregistrer et appliquer tes routines en 1 appui.",
       "cloudSyncTitle": "Sauvegarde et synchro cloud",
       "cloudSyncMessage": "Passez à Luarly+ pour sauvegarder automatiquement votre emploi du temps, modèles, XP, historique et garde-robe sur tous vos appareils."
-    }
+    },
+    "costumePreview": {
+      "title": "Costumes exclusifs Luarly+",
+      "subtitle": "Choisissez 1 des 2 costumes abonnés à tout moment."
+    },
+    "unlockTitle": "Débloque Luarly+",
+    "unlockSubtitle": "Tout ce qu'il faut pour rester régulier.",
+    "restoreShort": "Restaurer"
   },
   "restMode": {
     "title": "Mode Repos",

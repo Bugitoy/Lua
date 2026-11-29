@@ -1394,7 +1394,9 @@
       "annualEquivalent": "按年计费约 {{monthlyEq}}/月",
       "trialMonthlySubtitle": "{{days}} 天免费试用 · 随时取消",
       "thenMonthly": "首月优惠，之后 {{price}}/月",
-      "cancelAnytime": "按月计费 · 随时取消"
+      "cancelAnytime": "按月计费 · 随时取消",
+      "firstMonth": "首月",
+      "halfOffShort": "五折"
     },
     "cta": {
       "startTrial": "开始 {{days}} 天免费试用",
@@ -1483,7 +1485,14 @@
       "templatesMessage": "升级 Luarly+，一键保存并套用每日日程模板。",
       "cloudSyncTitle": "云端备份与多设备同步",
       "cloudSyncMessage": "升级至 Luarly+，自动备份你的日程、模板、XP、历史记录和衣橱，并在多台设备间无缝同步。"
-    }
+    },
+    "costumePreview": {
+      "title": "Luarly+ 专属套装",
+      "subtitle": "订阅期间可随时在 2 套专属套装中任选 1 套穿戴。"
+    },
+    "unlockTitle": "解锁 Luarly+",
+    "unlockSubtitle": "保持坚持所需的一切。",
+    "restoreShort": "恢复"
   },
   "restMode": {
     "title": "休息模式",

@@ -1394,7 +1394,9 @@
       "annualEquivalent": "年払いで月あたり{{monthlyEq}}",
       "trialMonthlySubtitle": "{{days}}日間無料 · いつでも解約可能",
       "thenMonthly": "初月のみ、以降は{{price}}/月",
-      "cancelAnytime": "毎月請求 · いつでも解約可能"
+      "cancelAnytime": "毎月請求 · いつでも解約可能",
+      "firstMonth": "初月",
+      "halfOffShort": "50%オフ"
     },
     "cta": {
       "startTrial": "{{days}}日間の無料トライアルを開始",
@@ -1483,7 +1485,14 @@
       "templatesMessage": "Luarly+にアップグレードして1タップで毎日のルーティンを適用しましょう。",
       "cloudSyncTitle": "クラウドバックアップ＆同期",
       "cloudSyncMessage": "Luarly+にアップグレードすると、スケジュール・テンプレート・XP・履歴・ワードローブを自動バックアップして複数端末で同期できます。"
-    }
+    },
+    "costumePreview": {
+      "title": "Luarly+限定コスチューム",
+      "subtitle": "登録中は2種類の限定コスチュームから1つをいつでも選べます。"
+    },
+    "unlockTitle": "Luarly+ を解放",
+    "unlockSubtitle": "続けるために必要なすべてを。",
+    "restoreShort": "復元"
   },
   "restMode": {
     "title": "休息モード",

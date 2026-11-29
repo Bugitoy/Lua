@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Canvas, Circle, RadialGradient, vec } from "@shopify/react-native-skia";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
@@ -15,17 +16,29 @@ import {
   TextInput,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AnimatedLuaSprite } from "@/components/achievements/AnimatedLuaSprite";
+import { RoundedCheckmark } from "@/components/achievements/RoundedCheckmark";
 import { ACH } from "@/components/achievements/theme";
-import { MySpriteAvatar } from "@/components/profile/SpriteAvatar";
+import { SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import {
   LUARLY_PLUS_FALLBACK_PRICING,
   type LuarlyPlusOfferMode,
   type LuarlyPlusPlanId,
 } from "@/constants/billing";
 import { Pixelify } from "@/constants/fonts";
-import { LUA_GREEN } from "@/constants/mapAssets";
+import { PLUS_COSTUMES } from "@/constants/luaSprites";
 import { useAccount } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import {
@@ -43,6 +56,13 @@ import {
 } from "@/lib/billing";
 import { formatAppDate } from "@/lib/i18n/formatLocale";
 
+const GREEN = "#16A34A";
+const GREEN_DARK = "#15803D";
+const INK = "#111827";
+const MUTED = "#6B7280";
+const FAINT = "#9CA3AF";
+const LINE = "#E5E7EB";
+
 type PerkSpec = {
   key: string;
   icon: keyof typeof Ionicons.glyphMap;
@@ -51,15 +71,221 @@ type PerkSpec = {
 };
 
 const LUARLY_PLUS_PERKS: readonly PerkSpec[] = [
-  { key: "unlimitedGoals", icon: "infinite-outline", tint: "#16a34a", bg: "#f0fdf4" },
-  { key: "restMode", icon: "shield-checkmark-outline", tint: "#0d9488", bg: "#f0fdfa" },
-  { key: "sharedStreakFreezes", icon: "snow-outline", tint: "#0284c7", bg: "#f0f9ff" },
-  { key: "cloudSync", icon: "cloud-done-outline", tint: "#2563eb", bg: "#eff6ff" },
-  { key: "templatesAndSteps", icon: "layers-outline", tint: "#7c3aed", bg: "#f5f3ff" },
-  { key: "fullHistory", icon: "calendar-outline", tint: "#ea580c", bg: "#fff7ed" },
-  { key: "unlimitedSocial", icon: "trophy-outline", tint: "#d97706", bg: "#fffbeb" },
-  { key: "flairAndCostumes", icon: "sparkles-outline", tint: "#db2777", bg: "#fdf2f8" },
+  { key: "unlimitedGoals", icon: "infinite-outline", tint: "#16A34A", bg: "#DCFCE7" },
+  { key: "restMode", icon: "shield-checkmark-outline", tint: "#0D9488", bg: "#CCFBF1" },
+  { key: "sharedStreakFreezes", icon: "snow-outline", tint: "#0284C7", bg: "#E0F2FE" },
+  { key: "cloudSync", icon: "cloud-done-outline", tint: "#2563EB", bg: "#DBEAFE" },
+  { key: "templatesAndSteps", icon: "layers-outline", tint: "#7C3AED", bg: "#EDE9FE" },
+  { key: "fullHistory", icon: "calendar-outline", tint: "#EA580C", bg: "#FFEDD5" },
+  { key: "unlimitedSocial", icon: "trophy-outline", tint: "#D97706", bg: "#FEF3C7" },
+  { key: "flairAndCostumes", icon: "sparkles-outline", tint: "#DB2777", bg: "#FCE7F3" },
 ];
+
+/** Twinkle sparkles around the hero Lua, as offsets from the hero's horizontal centre. */
+const TWINKLES = [
+  { dx: -103, top: 44, size: 14, delay: 0 },
+  { dx: 93, top: 60, size: 12, delay: 700 },
+  { dx: 87, top: 136, size: 16, delay: 1200 },
+  { dx: -91, top: 130, size: 10, delay: 400 },
+] as const;
+
+/** Renders "Luarly+" inside a translated title with the "+" in brand green. */
+function BrandText({ text }: { text: string }) {
+  const brand = "Luarly+";
+  const idx = text.indexOf(brand);
+  if (idx < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      Luarly
+      <Text style={{ color: GREEN }}>+</Text>
+      {text.slice(idx + brand.length)}
+    </>
+  );
+}
+
+/** Pure-View 4-point sparkle (two crossed rhombi), twinkling in and out. */
+function Twinkle({ size, delay, animate }: { size: number; delay: number; animate: boolean }) {
+  const p = useSharedValue(animate ? 0 : 1);
+
+  useEffect(() => {
+    if (!animate) {
+      p.value = 1;
+      return;
+    }
+    p.value = withDelay(
+      delay,
+      withRepeat(
+        withSequence(
+          withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.quad) }),
+          withTiming(0, { duration: 1000, easing: Easing.inOut(Easing.quad) }),
+        ),
+        -1,
+      ),
+    );
+  }, [animate, delay, p]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: p.value,
+    transform: [{ scale: 0.6 + 0.4 * p.value }],
+  }));
+
+  const arm = size * 0.42;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ width: size, height: size, alignItems: "center", justifyContent: "center" }, style]}
+    >
+      <View
+        style={{
+          position: "absolute",
+          width: arm,
+          height: arm,
+          backgroundColor: "#86EFAC",
+          borderRadius: 1,
+          transform: [{ scaleY: 2.4 }, { rotate: "45deg" }],
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          width: arm,
+          height: arm,
+          backgroundColor: "#86EFAC",
+          borderRadius: 1,
+          transform: [{ scaleX: 2.4 }, { rotate: "45deg" }],
+        }}
+      />
+    </Animated.View>
+  );
+}
+
+/** Floating dressed Lua over a breathing radial glow with twinkles. */
+function PaywallHero() {
+  const reducedMotion = useReducedMotion();
+  const animate = !reducedMotion;
+  const float = useSharedValue(0);
+  const glow = useSharedValue(0);
+
+  useEffect(() => {
+    if (!animate) {
+      float.value = 0;
+      glow.value = 0;
+      return;
+    }
+    float.value = withRepeat(
+      withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+    glow.value = withRepeat(
+      withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+  }, [animate, float, glow]);
+
+  const floatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -10 * float.value }],
+  }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.9 + 0.1 * glow.value,
+    transform: [{ scale: 1 + 0.06 * glow.value }],
+  }));
+
+  return (
+    <View style={{ height: 184, alignItems: "center" }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: "absolute", top: 0, width: 180, height: 180 }, glowStyle]}
+      >
+        <Canvas style={{ width: 180, height: 180 }}>
+          <Circle cx={90} cy={90} r={90}>
+            <RadialGradient
+              c={vec(90, 90)}
+              r={90}
+              colors={["#DCFCE7", "rgba(220,252,231,0.6)", "rgba(240,253,244,0)"]}
+              positions={[0, 0.45, 0.7]}
+            />
+          </Circle>
+        </Canvas>
+      </Animated.View>
+
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 162,
+          width: 70,
+          height: 8,
+          borderRadius: 35,
+          backgroundColor: "rgba(22,101,52,0.12)",
+        }}
+      />
+
+      <Animated.View
+        style={[
+          { position: "absolute", top: 18, height: 140, justifyContent: "flex-end" },
+          floatStyle,
+        ]}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel="Lua"
+      >
+        <AnimatedLuaSprite direction="down" height={124} frameMs={225} />
+      </Animated.View>
+
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: "50%", width: 0 }}>
+        {TWINKLES.map((tw) => (
+          <View key={`${tw.dx}`} style={{ position: "absolute", top: tw.top, left: tw.dx - tw.size / 2 }}>
+            <Twinkle size={tw.size} delay={tw.delay} animate={animate} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Gold "LUARLY+" pill with a solid 3D lip (layered, no mitered border seams). */
+function PlusPill({ label }: { label: string }) {
+  return (
+    <View style={{ alignSelf: "center", paddingBottom: 2 }}>
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 2,
+          bottom: 0,
+          borderRadius: 15,
+          backgroundColor: "#92400E",
+        }}
+      />
+      <LinearGradient
+        colors={["#FDE68A", "#FBBF24"]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={{
+          height: 30,
+          paddingHorizontal: 14,
+          borderRadius: 15,
+          borderWidth: 2,
+          borderColor: "#92400E",
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        <Ionicons name="sparkles" size={13} color="#78350F" />
+        <Text
+          style={{ fontFamily: Pixelify.bold, fontSize: 12, letterSpacing: 1.5, color: "#78350F" }}
+        >
+          {label.toLocaleUpperCase()}
+        </Text>
+      </LinearGradient>
+    </View>
+  );
+}
 
 function billingErrorMessageKey(error: BillingErrorCode): string {
   switch (error) {
@@ -354,194 +580,224 @@ export default function LuarlyPlusScreen() {
     return formatAppDate(date, { month: "short", day: "numeric", year: "numeric" });
   }, [billing.expiresAtIso]);
 
+  const isOffer = activeOfferMode === "promo" || activeOfferMode === "winback";
+  const halfOffPrice =
+    monthlyInfo.discountedPriceString ?? LUARLY_PLUS_FALLBACK_PRICING.halfOffFirstMonthPrice;
+
   return (
-    <View className="flex-1 bg-neutral-100">
+    <View style={{ flex: 1, backgroundColor: "#F7F7F5" }}>
       <StatusBar style="dark" />
+      <LinearGradient
+        pointerEvents="none"
+        colors={["#F0FDF4", "#FFFFFF", "#F7F7F5"]}
+        locations={[0, 0.47, 1]}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, height: 900 }}
+      />
       <ScrollView
-        className="flex-1"
+        style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingTop: insets.top + 8,
+          paddingTop: insets.top + 12,
           paddingHorizontal: 20,
-          paddingBottom: Math.max(insets.bottom, 20) + 28,
+          paddingBottom: Math.max(insets.bottom, 20) + 20,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Top bar */}
-        <View className="mb-3 flex-row items-center">
+        {/* Top bar: Back pill + Restore */}
+        <View
+          style={{
+            height: 40,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
           <Pressable
             onPress={handleClose}
             disabled={busy}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t("common.back")}
-            className="flex-row items-center gap-1 rounded-full bg-white px-3 py-1.5 active:opacity-70"
-            style={{
-              shadowColor: "#000",
+            style={({ pressed }) => ({
+              height: 40,
+              paddingLeft: 10,
+              paddingRight: 14,
+              borderRadius: 20,
+              backgroundColor: "#FFFFFF",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              opacity: pressed ? 0.7 : 1,
+              shadowColor: INK,
               shadowOffset: { width: 0, height: 1 },
-              shadowOpacity: 0.05,
+              shadowOpacity: 0.08,
               shadowRadius: 4,
-              elevation: 1,
-            }}
+              elevation: 2,
+            })}
           >
-            <Ionicons name="close" size={18} color="#525252" />
-            <Text className="text-sm text-neutral-600" style={{ fontFamily: Pixelify.medium }}>
+            <Ionicons name="close" size={17} color="#374151" />
+            <Text style={{ fontFamily: Pixelify.medium, fontSize: 14, color: "#374151" }}>
               {t("common.back")}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => void handleRestore()}
+            disabled={busy}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t("billing.restore.button")}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 5,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            {restoring ? (
+              <ActivityIndicator size="small" color={MUTED} />
+            ) : (
+              <Ionicons name="refresh" size={15} color={MUTED} />
+            )}
+            <Text style={{ fontFamily: Pixelify.medium, fontSize: 13.5, color: MUTED }}>
+              {restoring ? t("billing.restore.restoring") : t("luarlyPlus.restoreShort")}
             </Text>
           </Pressable>
         </View>
 
-        {/* Hero Card */}
-        <View
-          className="mb-4 overflow-hidden rounded-3xl bg-white"
+        {/* Badge + hero */}
+        <View style={{ marginTop: 8 }}>
+          <PlusPill label={t("luarlyPlus.badge")} />
+        </View>
+        <PaywallHero />
+
+        <Text
           style={{
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 3 },
-            shadowOpacity: 0.08,
-            shadowRadius: 12,
-            elevation: 3,
+            marginTop: 2,
+            textAlign: "center",
+            fontFamily: Pixelify.bold,
+            fontSize: 28,
+            color: INK,
+          }}
+          numberOfLines={2}
+          adjustsFontSizeToFit
+        >
+          <BrandText
+            text={billing.isPlus ? t("luarlyPlus.activeHeroTitle") : t("luarlyPlus.unlockTitle")}
+          />
+        </Text>
+        <Text
+          style={{
+            marginTop: 6,
+            marginHorizontal: 20,
+            textAlign: "center",
+            fontFamily: Pixelify.regular,
+            fontSize: 15,
+            lineHeight: 20,
+            color: MUTED,
           }}
         >
-          <LinearGradient
-            colors={["#fef3c7", "#ecfdf5", "#ffffff"]}
-            locations={[0, 0.5, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+          {billing.isPlus ? t("luarlyPlus.activeHeroSubtitle") : t("luarlyPlus.unlockSubtitle")}
+        </Text>
+
+        {/* Special offer pill (promo / win-back) */}
+        {!billing.isPlus && isOffer ? (
+          <View
             style={{
-              paddingHorizontal: 22,
-              paddingTop: 18,
-              paddingBottom: 24,
+              marginTop: 14,
+              flexDirection: "row",
               alignItems: "center",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: 8,
             }}
           >
-            <LinearGradient
-              colors={ACH.shopGold}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+            <View
               style={{
-                borderRadius: 999,
-                paddingHorizontal: 14,
-                paddingVertical: 5,
+                minHeight: 28,
+                paddingHorizontal: 12,
+                paddingVertical: 4,
+                borderRadius: 14,
+                backgroundColor: "#FEF3C7",
                 borderWidth: 1.5,
-                borderColor: ACH.outline,
+                borderColor: "#FCD34D",
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 6,
               }}
             >
-              <Ionicons name="sparkles" size={14} color={ACH.shopText} />
+              <Ionicons name="pricetag-outline" size={13} color="#92400E" />
               <Text
-                className="text-xs uppercase"
-                style={{ fontFamily: Pixelify.bold, color: ACH.shopText, letterSpacing: 1 }}
+                style={{
+                  fontFamily: Pixelify.bold,
+                  fontSize: 11.5,
+                  letterSpacing: 0.5,
+                  color: "#92400E",
+                }}
               >
-                {t("luarlyPlus.badge")}
+                {(activeOfferMode === "promo"
+                  ? t("luarlyPlus.offerBanner.promoTitle")
+                  : t("luarlyPlus.offerBanner.winbackTitle")
+                ).toLocaleUpperCase()}
               </Text>
-            </LinearGradient>
-
-            <View className="mt-2 mb-3">
-              <MySpriteAvatar size={100} backdrop="transparent" />
             </View>
-
-            <Text
-              className="text-center text-base text-neutral-900"
-              style={{ fontFamily: Pixelify.bold, letterSpacing: 0.2 }}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-            >
-              {billing.isPlus ? t("luarlyPlus.activeHeroTitle") : t("luarlyPlus.heroTitle")}
-            </Text>
-            {!billing.isPlus ? (
-              <Text
-                className="mt-2.5 max-w-[270px] text-center text-[12px] leading-[18px] text-neutral-500"
-                style={{ fontFamily: Pixelify.regular }}
+            {billing.appliedPromoCode ? (
+              <Pressable
+                onPress={() => {
+                  clearAppliedPromoCode();
+                  setPromoFeedback(null);
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={t("luarlyPlus.promo.remove")}
+                style={{
+                  height: 28,
+                  paddingHorizontal: 10,
+                  borderRadius: 14,
+                  backgroundColor: "#FFFFFF",
+                  borderWidth: 1.5,
+                  borderColor: "#FCD34D",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                }}
               >
-                {t("luarlyPlus.heroSubtitle")}
-              </Text>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: "#92400E" }}>
+                  {billing.appliedPromoCode}
+                </Text>
+                <Ionicons name="close-circle" size={14} color="#92400E" />
+              </Pressable>
             ) : null}
-          </LinearGradient>
-        </View>
-
-        {/* Special Offer Banner (Win-Back or Promo 50% Off First Month) */}
-        {!billing.isPlus && (activeOfferMode === "winback" || activeOfferMode === "promo") ? (
-          <View
-            className="mb-4 overflow-hidden rounded-2xl border-2 px-4 py-3.5"
-            style={{ borderColor: ACH.gold, backgroundColor: "#fffbeb" }}
-          >
-            <View className="flex-row items-center justify-between gap-2">
-              <View className="flex-1 flex-row items-center gap-2.5">
-                <View
-                  className="size-9 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: "#fde68a" }}
-                >
-                  <Ionicons name="pricetag" size={18} color={ACH.shopText} />
-                </View>
-                <View className="flex-1">
-                  <Text
-                    className="text-sm"
-                    style={{ fontFamily: Pixelify.bold, color: ACH.shopText }}
-                  >
-                    {activeOfferMode === "promo"
-                      ? t("luarlyPlus.offerBanner.promoTitle")
-                      : t("luarlyPlus.offerBanner.winbackTitle")}
-                  </Text>
-                  <Text
-                    className="mt-0.5 text-xs leading-4"
-                    style={{ fontFamily: Pixelify.regular, color: "#78350f" }}
-                  >
-                    {t("luarlyPlus.offerBanner.halfOffBody", {
-                      discountPrice:
-                        monthlyInfo.discountedPriceString ??
-                        LUARLY_PLUS_FALLBACK_PRICING.halfOffFirstMonthPrice,
-                      price: monthlyInfo.priceString,
-                    })}
-                  </Text>
-                </View>
-              </View>
-              {billing.appliedPromoCode ? (
-                <Pressable
-                  onPress={() => {
-                    clearAppliedPromoCode();
-                    setPromoFeedback(null);
-                  }}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("luarlyPlus.promo.remove")}
-                  className="flex-row items-center gap-1 rounded-full bg-white px-2.5 py-1"
-                >
-                  <Text
-                    className="text-[11px]"
-                    style={{ fontFamily: Pixelify.bold, color: ACH.shopText }}
-                  >
-                    {billing.appliedPromoCode}
-                  </Text>
-                  <Ionicons name="close-circle" size={14} color="#92400e" />
-                </Pressable>
-              ) : null}
-            </View>
           </View>
         ) : null}
 
-        {/* Active Membership Status Card OR Plan Picker */}
         {billing.isPlus ? (
+          /* Active membership status */
           <View
-            className="mb-4 rounded-2xl bg-white p-5"
             style={{
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.06,
-              shadowRadius: 8,
-              elevation: 2,
+              marginTop: 22,
+              borderRadius: 22,
+              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "#EEEEEE",
+              padding: 16,
             }}
           >
-            <View className="flex-row items-center gap-3">
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View
-                className="size-11 items-center justify-center rounded-2xl"
-                style={{ backgroundColor: "#ecfdf5" }}
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 14,
+                  backgroundColor: "#DCFCE7",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <Ionicons name="checkmark-circle" size={26} color={LUA_GREEN} />
+                <Ionicons name="checkmark-circle" size={26} color={GREEN} />
               </View>
-              <View className="flex-1">
-                <Text className="text-base text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 16, color: INK }}>
                   {billing.periodType === "TRIAL"
                     ? t("luarlyPlus.status.trialActive")
                     : billing.activePlan === "annual"
@@ -552,8 +808,7 @@ export default function LuarlyPlusScreen() {
                 </Text>
                 {formattedExpiry ? (
                   <Text
-                    className="mt-0.5 text-xs text-neutral-500"
-                    style={{ fontFamily: Pixelify.regular }}
+                    style={{ fontFamily: Pixelify.regular, fontSize: 12, color: MUTED, marginTop: 3 }}
                   >
                     {billing.willRenew
                       ? t("luarlyPlus.status.renewsOn", { date: formattedExpiry })
@@ -561,8 +816,12 @@ export default function LuarlyPlusScreen() {
                   </Text>
                 ) : billing.devPreviewPlus ? (
                   <Text
-                    className="mt-0.5 text-xs text-amber-600"
-                    style={{ fontFamily: Pixelify.medium }}
+                    style={{
+                      fontFamily: Pixelify.medium,
+                      fontSize: 12,
+                      color: "#D97706",
+                      marginTop: 3,
+                    }}
                   >
                     {t("luarlyPlus.status.devPreview")}
                   </Text>
@@ -572,23 +831,30 @@ export default function LuarlyPlusScreen() {
 
             <Pressable
               onPress={() => void openManageSubscription()}
-              className="mt-4 items-center rounded-xl py-3 active:opacity-80"
-              style={{ backgroundColor: LUA_GREEN }}
+              accessibilityRole="button"
+              style={({ pressed }) => ({
+                marginTop: 16,
+                height: 50,
+                borderRadius: 16,
+                backgroundColor: pressed ? GREEN_DARK : GREEN,
+                alignItems: "center",
+                justifyContent: "center",
+              })}
             >
-              <Text className="text-sm text-white" style={{ fontFamily: Pixelify.bold }}>
+              <Text style={{ fontFamily: Pixelify.bold, fontSize: 15, color: "#FFFFFF" }}>
                 {t("luarlyPlus.manageSubscription")}
               </Text>
             </Pressable>
           </View>
         ) : (
           <>
-            {/* Plan Cards */}
-            <View className="mb-3 gap-3">
-              {/* Annual Plan (Best Value) */}
+            {/* Plan cards */}
+            <View style={{ marginTop: isOffer ? 22 : 26, gap: 16 }}>
               <PlanCard
                 selected={selectedPlan === "annual"}
                 title={t("luarlyPlus.plans.annual")}
                 badge={t("luarlyPlus.plans.bestValue", { percent: savingsPercent })}
+                badgeTone="gold"
                 pricePrimary={annualInfo.priceString}
                 pricePeriod={t("luarlyPlus.plans.perYear")}
                 subtitle={
@@ -605,7 +871,6 @@ export default function LuarlyPlusScreen() {
                           LUARLY_PLUS_FALLBACK_PRICING.annualPerMonthPrice,
                       })
                 }
-                highlightGold
                 disabled={busy}
                 onPress={() => {
                   void Haptics.selectionAsync();
@@ -613,30 +878,22 @@ export default function LuarlyPlusScreen() {
                 }}
               />
 
-              {/* Monthly Plan (supports 7-day trial OR $2.50 promo/win-back offer) */}
               <PlanCard
                 selected={selectedPlan === "monthly"}
                 title={t("luarlyPlus.plans.monthly")}
-                badge={
-                  activeOfferMode === "promo" || activeOfferMode === "winback"
-                    ? t("luarlyPlus.plans.halfOffBadge")
-                    : undefined
+                badge={isOffer ? t("luarlyPlus.plans.halfOffShort") : undefined}
+                badgeTone="green"
+                pricePrimary={isOffer ? halfOffPrice : monthlyInfo.priceString}
+                strikePrice={isOffer ? monthlyInfo.priceString : undefined}
+                pricePeriod={
+                  isOffer ? t("luarlyPlus.plans.firstMonth") : t("luarlyPlus.plans.perMonth")
                 }
-                pricePrimary={
-                  activeOfferMode === "promo" || activeOfferMode === "winback"
-                    ? (monthlyInfo.discountedPriceString ??
-                      LUARLY_PLUS_FALLBACK_PRICING.halfOffFirstMonthPrice)
-                    : monthlyInfo.priceString
-                }
-                strikePrice={
-                  activeOfferMode === "promo" || activeOfferMode === "winback"
-                    ? monthlyInfo.priceString
-                    : undefined
-                }
-                pricePeriod={t("luarlyPlus.plans.perMonth")}
                 subtitle={
-                  activeOfferMode === "promo" || activeOfferMode === "winback"
-                    ? t("luarlyPlus.plans.thenMonthly", { price: monthlyInfo.priceString })
+                  isOffer
+                    ? t("luarlyPlus.plans.thenMonthly", {
+                        discountPrice: halfOffPrice,
+                        price: monthlyInfo.priceString,
+                      })
                     : monthlyInfo.hasFreeTrial
                       ? t("luarlyPlus.plans.trialMonthlySubtitle", {
                           days: monthlyInfo.trialDays ?? LUARLY_PLUS_FALLBACK_PRICING.trialDays,
@@ -651,72 +908,101 @@ export default function LuarlyPlusScreen() {
               />
             </View>
 
-            {/* Primary Checkout CTA */}
+            {/* Primary CTA */}
             <Pressable
               onPress={() => void handleSubscribe()}
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={ctaLabel}
-              className="mb-3 items-center justify-center rounded-2xl py-4 active:opacity-90"
-              style={{
-                backgroundColor: LUA_GREEN,
-                shadowColor: LUA_GREEN,
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.25,
-                shadowRadius: 8,
-                elevation: 4,
-              }}
+              style={({ pressed }) => ({
+                marginTop: 22,
+                height: 56,
+                borderRadius: 18,
+                backgroundColor: pressed ? GREEN_DARK : GREEN,
+                alignItems: "center",
+                justifyContent: "center",
+                shadowColor: GREEN,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.28,
+                shadowRadius: 14,
+                elevation: 6,
+              })}
             >
               {purchasing ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text className="text-base text-white" style={{ fontFamily: Pixelify.bold }}>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 17, color: "#FFFFFF" }}>
                   {ctaLabel}
                 </Text>
               )}
             </Pressable>
 
-            {/* Signed-out soft hint so users know linking an account enables cloud sync & social flair */}
+            {/* Store-required disclosure, right under the CTA */}
+            <Text
+              style={{
+                marginTop: 10,
+                marginHorizontal: 8,
+                textAlign: "center",
+                fontFamily: Pixelify.regular,
+                fontSize: 11,
+                lineHeight: 16.5,
+                color: MUTED,
+              }}
+            >
+              {disclosureText}
+            </Text>
+
             {account.status === "signedOut" ? (
               <Pressable
                 onPress={() => router.push("/sign-in")}
-                className="mb-3 flex-row items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 active:opacity-75"
+                style={({ pressed }) => ({
+                  marginTop: 12,
+                  alignSelf: "center",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  borderRadius: 12,
+                  backgroundColor: "#FFFFFF",
+                  opacity: pressed ? 0.75 : 1,
+                })}
               >
-                <Ionicons name="person-circle-outline" size={16} color={LUA_GREEN} />
-                <Text
-                  className="text-xs text-neutral-600"
-                  style={{ fontFamily: Pixelify.medium }}
-                >
+                <Ionicons name="person-circle-outline" size={16} color={GREEN} />
+                <Text style={{ fontFamily: Pixelify.medium, fontSize: 12, color: "#4B5563" }}>
                   {t("luarlyPlus.signInHint")}
                 </Text>
               </Pressable>
             ) : null}
 
-            {/* Promo Code Drawer */}
-            <View className="mb-4 rounded-2xl bg-white px-4 py-3">
+            {/* Promo code drawer */}
+            <View
+              style={{
+                marginTop: 22,
+                borderRadius: 16,
+                backgroundColor: "#FFFFFF",
+                borderWidth: 1,
+                borderColor: "#EEEEEE",
+                paddingHorizontal: 16,
+              }}
+            >
               <Pressable
                 onPress={() => setPromoOpen((v) => !v)}
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: promoOpen }}
-                className="flex-row items-center justify-between"
+                style={{ height: 52, flexDirection: "row", alignItems: "center", gap: 10 }}
               >
-                <View className="flex-row items-center gap-2">
-                  <Ionicons name="ticket-outline" size={17} color={LUA_GREEN} />
-                  <Text className="text-sm text-neutral-800" style={{ fontFamily: Pixelify.semibold }}>
-                    {t("luarlyPlus.promo.toggle")}
-                  </Text>
-                </View>
-                <Ionicons
-                  name={promoOpen ? "chevron-up" : "chevron-down"}
-                  size={17}
-                  color="#737373"
-                />
+                <Ionicons name="ticket-outline" size={18} color={GREEN} />
+                <Text style={{ flex: 1, fontFamily: Pixelify.semibold, fontSize: 14, color: INK }}>
+                  {t("luarlyPlus.promo.toggle")}
+                </Text>
+                <Ionicons name={promoOpen ? "chevron-up" : "chevron-down"} size={16} color={MUTED} />
               </Pressable>
 
               {promoOpen ? (
-                <View className="mt-3">
-                  <View className="flex-row items-center gap-2">
+                <View style={{ paddingBottom: 14 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <TextInput
                       value={promoInput}
                       onChangeText={(text) => {
@@ -724,25 +1010,41 @@ export default function LuarlyPlusScreen() {
                         if (promoFeedback) setPromoFeedback(null);
                       }}
                       placeholder={t("luarlyPlus.promo.placeholder")}
-                      placeholderTextColor="#a3a3a3"
+                      placeholderTextColor={FAINT}
                       autoCapitalize="characters"
                       autoCorrect={false}
                       editable={!promoBusy && !busy}
                       returnKeyType="done"
                       onSubmitEditing={() => void handleApplyPromo()}
-                      className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-neutral-900"
-                      style={{ fontFamily: Pixelify.semibold }}
+                      style={{
+                        flex: 1,
+                        height: 44,
+                        borderRadius: 12,
+                        borderWidth: 1.5,
+                        borderColor: LINE,
+                        backgroundColor: "#F9FAFB",
+                        paddingHorizontal: 14,
+                        fontSize: 14,
+                        color: INK,
+                        fontFamily: Pixelify.semibold,
+                      }}
                     />
                     <Pressable
                       onPress={() => void handleApplyPromo()}
                       disabled={promoBusy || busy}
-                      className="items-center justify-center rounded-xl px-4 py-2.5 active:opacity-80"
-                      style={{ backgroundColor: LUA_GREEN }}
+                      style={({ pressed }) => ({
+                        height: 44,
+                        paddingHorizontal: 16,
+                        borderRadius: 12,
+                        backgroundColor: pressed ? GREEN_DARK : GREEN,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      })}
                     >
                       {promoBusy ? (
-                        <ActivityIndicator size="small" color="#ffffff" />
+                        <ActivityIndicator size="small" color="#FFFFFF" />
                       ) : (
-                        <Text className="text-sm text-white" style={{ fontFamily: Pixelify.bold }}>
+                        <Text style={{ fontFamily: Pixelify.bold, fontSize: 14, color: "#FFFFFF" }}>
                           {t("luarlyPlus.promo.apply")}
                         </Text>
                       )}
@@ -751,10 +1053,11 @@ export default function LuarlyPlusScreen() {
 
                   {promoFeedback ? (
                     <Text
-                      className="mt-2 text-xs"
                       style={{
+                        marginTop: 8,
                         fontFamily: Pixelify.medium,
-                        color: promoFeedback.kind === "ok" ? LUA_GREEN : "#dc2626",
+                        fontSize: 12,
+                        color: promoFeedback.kind === "ok" ? GREEN : "#DC2626",
                       }}
                     >
                       {promoFeedback.text}
@@ -764,12 +1067,23 @@ export default function LuarlyPlusScreen() {
                   <Pressable
                     onPress={handleOpenStoreRedeem}
                     disabled={busy}
-                    className="mt-2.5 flex-row items-center gap-1.5 self-start py-1 active:opacity-70"
+                    style={({ pressed }) => ({
+                      marginTop: 10,
+                      alignSelf: "flex-start",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                      opacity: pressed ? 0.7 : 1,
+                    })}
                   >
-                    <Ionicons name="open-outline" size={14} color="#737373" />
+                    <Ionicons name="open-outline" size={14} color={MUTED} />
                     <Text
-                      className="text-xs text-neutral-500 underline"
-                      style={{ fontFamily: Pixelify.medium }}
+                      style={{
+                        fontFamily: Pixelify.medium,
+                        fontSize: 12,
+                        color: MUTED,
+                        textDecorationLine: "underline",
+                      }}
                     >
                       {Platform.OS === "ios"
                         ? t("luarlyPlus.promo.redeemApple")
@@ -782,100 +1096,163 @@ export default function LuarlyPlusScreen() {
           </>
         )}
 
-        {/* Included Features List */}
+        {/* Exclusive costumes */}
         <View
-          className="mb-4 rounded-2xl bg-white p-4"
           style={{
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.05,
-            shadowRadius: 8,
-            elevation: 2,
+            marginTop: 24,
+            borderRadius: 22,
+            backgroundColor: "#FFFFFF",
+            borderWidth: 1.5,
+            borderColor: "#FDE68A",
+            padding: 16,
           }}
         >
-          <Text
-            className="mb-3 text-xs uppercase tracking-widest text-neutral-400"
-            style={{ fontFamily: Pixelify.semibold }}
-          >
-            {t("luarlyPlus.includedHeader")}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }}>
+            <Ionicons name="sparkles" size={14} color="#B45309" />
+            <Text
+              style={{
+                fontFamily: Pixelify.bold,
+                fontSize: 11.5,
+                letterSpacing: 1.5,
+                color: "#B45309",
+              }}
+            >
+              {t("luarlyPlus.costumePreview.title").toLocaleUpperCase()}
+            </Text>
+          </View>
+          <Text style={{ marginTop: 6, fontFamily: Pixelify.regular, fontSize: 13, color: MUTED }}>
+            {t("luarlyPlus.costumePreview.subtitle")}
           </Text>
-          <View className="gap-3">
-            {LUARLY_PLUS_PERKS.map((perk) => (
-              <View key={perk.key} className="flex-row items-start gap-3">
-                <View
-                  className="mt-0.5 size-9 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: perk.bg }}
-                >
-                  <Ionicons name={perk.icon} size={18} color={perk.tint} />
-                </View>
-                <View className="min-w-0 flex-1">
-                  <Text
-                    className="text-sm text-neutral-900"
-                    style={{ fontFamily: Pixelify.semibold }}
-                  >
-                    {t(`luarlyPlus.perks.${perk.key}.title`)}
-                  </Text>
-                  <Text
-                    className="mt-0.5 text-xs leading-4 text-neutral-500"
-                    style={{ fontFamily: Pixelify.regular }}
-                  >
-                    {t(`luarlyPlus.perks.${perk.key}.body`)}
-                  </Text>
-                </View>
+          <View style={{ marginTop: 14, flexDirection: "row", gap: 12 }}>
+            {PLUS_COSTUMES.map((cid) => (
+              <View
+                key={cid}
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  borderRadius: 18,
+                  backgroundColor: "#FFFBEB",
+                  borderWidth: 1.5,
+                  borderColor: "#FDE68A",
+                  paddingTop: 14,
+                  paddingBottom: 12,
+                }}
+              >
+                <SpriteAvatar
+                  look={{ skin: "classic", costume: cid, equipped: {} }}
+                  size={92}
+                  backdrop="#FEF3C7"
+                  ringWidth={3}
+                  ringColor={ACH.gold}
+                />
+                <Text style={{ marginTop: 8, fontFamily: Pixelify.bold, fontSize: 14, color: INK }}>
+                  {t(`achievements.costumes.${cid}`)}
+                </Text>
               </View>
             ))}
           </View>
         </View>
 
-        {/* Store-Required Disclosures, Restore Purchases & Legal Links */}
-        <View className="items-center px-2 pt-1">
-          <Pressable
-            onPress={() => void handleRestore()}
-            disabled={busy}
-            accessibilityRole="button"
-            accessibilityLabel={t("billing.restore.button")}
-            className="mb-3 flex-row items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 active:opacity-75"
+        {/* Everything in Luarly+ */}
+        <View
+          style={{
+            marginTop: 18,
+            borderRadius: 22,
+            backgroundColor: "#FFFFFF",
+            borderWidth: 1,
+            borderColor: "#EEEEEE",
+            paddingTop: 16,
+            paddingHorizontal: 16,
+            paddingBottom: 8,
+          }}
+        >
+          <Text
+            style={{
+              marginBottom: 4,
+              fontFamily: Pixelify.bold,
+              fontSize: 11.5,
+              letterSpacing: 1.5,
+              color: MUTED,
+            }}
           >
-            {restoring ? (
-              <ActivityIndicator size="small" color={LUA_GREEN} />
-            ) : (
-              <Ionicons name="refresh-outline" size={15} color="#525252" />
-            )}
-            <Text className="text-xs text-neutral-700" style={{ fontFamily: Pixelify.semibold }}>
-              {restoring ? t("billing.restore.restoring") : t("billing.restore.button")}
+            {t("luarlyPlus.includedHeader").toLocaleUpperCase()}
+          </Text>
+          {LUARLY_PLUS_PERKS.map((perk) => (
+            <View
+              key={perk.key}
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9 }}
+            >
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  backgroundColor: perk.bg,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name={perk.icon} size={18} color={perk.tint} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontFamily: Pixelify.bold, fontSize: 14, color: INK }}>
+                  {t(`luarlyPlus.perks.${perk.key}.title`)}
+                </Text>
+                <Text
+                  style={{
+                    marginTop: 3,
+                    fontFamily: Pixelify.regular,
+                    fontSize: 11.5,
+                    lineHeight: 15,
+                    color: MUTED,
+                  }}
+                >
+                  {t(`luarlyPlus.perks.${perk.key}.body`)}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Legal links */}
+        <View
+          style={{
+            marginTop: 22,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+          }}
+        >
+          <Pressable onPress={() => router.push("/terms")} hitSlop={8} accessibilityRole="link">
+            <Text
+              style={{
+                fontFamily: Pixelify.regular,
+                fontSize: 12,
+                color: MUTED,
+                textDecorationLine: "underline",
+              }}
+            >
+              {t("profile.rows.termsConditions")}
             </Text>
           </Pressable>
-
-          <Text
-            className="text-center text-[11px] leading-4 text-neutral-500"
-            style={{ fontFamily: Pixelify.regular }}
+          <Text style={{ fontSize: 12, color: FAINT }}>·</Text>
+          <Pressable
+            onPress={() => router.push("/privacy-policy")}
+            hitSlop={8}
+            accessibilityRole="link"
           >
-            {disclosureText}
-          </Text>
-
-          <View className="mt-3 flex-row items-center justify-center gap-4">
-            <Pressable onPress={() => router.push("/terms")} hitSlop={8} accessibilityRole="link">
-              <Text
-                className="text-xs text-neutral-600 underline"
-                style={{ fontFamily: Pixelify.medium }}
-              >
-                {t("profile.rows.termsConditions")}
-              </Text>
-            </Pressable>
-            <Text className="text-xs text-neutral-300">·</Text>
-            <Pressable
-              onPress={() => router.push("/privacy-policy")}
-              hitSlop={8}
-              accessibilityRole="link"
+            <Text
+              style={{
+                fontFamily: Pixelify.regular,
+                fontSize: 12,
+                color: MUTED,
+                textDecorationLine: "underline",
+              }}
             >
-              <Text
-                className="text-xs text-neutral-600 underline"
-                style={{ fontFamily: Pixelify.medium }}
-              >
-                {t("profile.rows.privacyPolicy")}
-              </Text>
-            </Pressable>
-          </View>
+              {t("profile.rows.privacyPolicy")}
+            </Text>
+          </Pressable>
         </View>
       </ScrollView>
     </View>
@@ -886,22 +1263,22 @@ function PlanCard({
   selected,
   title,
   badge,
+  badgeTone,
   pricePrimary,
   strikePrice,
   pricePeriod,
   subtitle,
-  highlightGold = false,
   disabled,
   onPress,
 }: {
   selected: boolean;
   title: string;
   badge?: string;
+  badgeTone: "gold" | "green";
   pricePrimary: string;
   strikePrice?: string;
   pricePeriod: string;
   subtitle: string;
-  highlightGold?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -911,81 +1288,90 @@ function PlanCard({
       disabled={disabled}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      className="rounded-2xl bg-white p-4 active:opacity-90"
       style={{
+        minHeight: 70,
+        borderRadius: 18,
         borderWidth: 2,
-        borderColor: selected ? LUA_GREEN : "#e5e5e5",
-        backgroundColor: selected ? "#f0fdf4" : "#ffffff",
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: selected ? 0.08 : 0.04,
-        shadowRadius: 6,
-        elevation: selected ? 3 : 1,
+        borderColor: selected ? GREEN : LINE,
+        backgroundColor: selected ? "#F0FDF4" : "#FFFFFF",
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
       }}
     >
-      <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-1 flex-row items-center gap-2.5">
-          <View
-            className="size-5 items-center justify-center rounded-full"
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          borderWidth: 2,
+          borderColor: selected ? GREEN : "#D1D5DB",
+          backgroundColor: selected ? GREEN : "transparent",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {selected ? <RoundedCheckmark size={11} color="#FFFFFF" /> : null}
+      </View>
+
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ fontFamily: Pixelify.bold, fontSize: 16, color: INK }}>{title}</Text>
+        <Text style={{ marginTop: 3, fontFamily: Pixelify.regular, fontSize: 12, color: MUTED }}>
+          {subtitle}
+        </Text>
+      </View>
+
+      <View style={{ alignItems: "flex-end" }}>
+        <View style={{ flexDirection: "row", alignItems: "baseline" }}>
+          {strikePrice ? (
+            <Text
+              style={{
+                marginRight: 5,
+                fontFamily: Pixelify.regular,
+                fontSize: 12,
+                color: FAINT,
+                textDecorationLine: "line-through",
+              }}
+            >
+              {strikePrice}
+            </Text>
+          ) : null}
+          <Text style={{ fontFamily: Pixelify.bold, fontSize: 16, color: INK }}>{pricePrimary}</Text>
+        </View>
+        <Text style={{ marginTop: 3, fontFamily: Pixelify.regular, fontSize: 11, color: MUTED }}>
+          {pricePeriod}
+        </Text>
+      </View>
+
+      {badge ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            right: 16,
+            top: -11,
+            height: 20,
+            paddingHorizontal: 9,
+            borderRadius: 10,
+            backgroundColor: badgeTone === "gold" ? "#FDE68A" : GREEN,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Text
             style={{
-              borderWidth: 2,
-              borderColor: selected ? LUA_GREEN : "#d4d4d4",
-              backgroundColor: selected ? LUA_GREEN : "transparent",
+              fontFamily: Pixelify.bold,
+              fontSize: 10.5,
+              letterSpacing: 0.5,
+              color: badgeTone === "gold" ? "#78350F" : "#FFFFFF",
             }}
           >
-            {selected ? <Ionicons name="checkmark" size={12} color="#ffffff" /> : null}
-          </View>
-          <View className="min-w-0 flex-1">
-            <View className="flex-row flex-wrap items-center gap-1.5">
-              <Text className="text-base text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
-                {title}
-              </Text>
-              {badge ? (
-                <View
-                  className="rounded-full px-2 py-0.5"
-                  style={{ backgroundColor: highlightGold ? "#fef08a" : "#dcfce7" }}
-                >
-                  <Text
-                    className="text-[10px] uppercase"
-                    style={{
-                      fontFamily: Pixelify.bold,
-                      color: highlightGold ? ACH.shopText : "#15803d",
-                      letterSpacing: 0.5,
-                    }}
-                  >
-                    {badge}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <Text
-              className="mt-0.5 text-xs text-neutral-500"
-              style={{ fontFamily: Pixelify.regular }}
-            >
-              {subtitle}
-            </Text>
-          </View>
-        </View>
-
-        <View className="items-end">
-          <View className="flex-row items-baseline gap-1">
-            {strikePrice ? (
-              <Text
-                className="text-xs text-neutral-400 line-through"
-                style={{ fontFamily: Pixelify.medium }}
-              >
-                {strikePrice}
-              </Text>
-            ) : null}
-            <Text className="text-lg text-neutral-900" style={{ fontFamily: Pixelify.bold }}>
-              {pricePrimary}
-            </Text>
-          </View>
-          <Text className="text-[11px] text-neutral-500" style={{ fontFamily: Pixelify.medium }}>
-            {pricePeriod}
+            {badge.toLocaleUpperCase()}
           </Text>
         </View>
-      </View>
+      ) : null}
     </Pressable>
   );
 }

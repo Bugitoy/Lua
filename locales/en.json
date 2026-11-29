@@ -1447,17 +1447,19 @@
       "devPreview": "Local dev preview enabled"
     },
     "plans": {
-      "annual": "Annual",
+      "annual": "Yearly",
       "monthly": "Monthly",
       "bestValue": "Best value · Save {{percent}}%",
       "halfOffBadge": "50% off 1st mo",
       "perYear": "per year",
       "perMonth": "per month",
       "trialSubtitle": "{{days}}-day free trial · {{monthlyEq}}/mo billed yearly",
-      "annualEquivalent": "{{monthlyEq}}/mo billed yearly",
+      "annualEquivalent": "{{monthlyEq}}/month, billed yearly",
       "trialMonthlySubtitle": "{{days}}-day free trial · Cancel anytime",
-      "thenMonthly": "First month, then {{price}}/mo",
-      "cancelAnytime": "Billed monthly · Cancel anytime"
+      "thenMonthly": "{{discountPrice}} for 1 month, then {{price}}",
+      "cancelAnytime": "Billed monthly · Cancel anytime",
+      "firstMonth": "first month",
+      "halfOffShort": "50% off"
     },
     "cta": {
       "startTrial": "Start {{days}}-day free trial",
@@ -1485,36 +1487,36 @@
     },
     "perks": {
       "unlimitedGoals": {
-        "title": "Unlimited daily goals & custom types",
-        "body": "Schedule as many goals per day and custom goal categories as you want."
+        "title": "Unlimited goals & custom types",
+        "body": "Schedule as many goals a day as you like"
       },
       "restMode": {
-        "title": "Rest / Sick Day Mode",
-        "body": "Pause health decay and keep your personal streak safe whenever you need a break."
+        "title": "Rest Mode",
+        "body": "Pause health decay and keep your streak safe"
       },
       "sharedStreakFreezes": {
-        "title": "Weekly Shared Streak freezes",
-        "body": "1 freeze per Shared Streak every week — protects both you and your friend."
+        "title": "Weekly shared streak freezes",
+        "body": "1 freeze per shared streak, every week"
       },
       "cloudSync": {
-        "title": "Cloud Backup & Multi-Device Sync",
-        "body": "Keep your schedule, history, XP, health, and wardrobe backed up across phones."
+        "title": "Cloud backup & sync",
+        "body": "Your schedule, XP, health and wardrobe, synced across all your phones"
       },
       "templatesAndSteps": {
-        "title": "Schedule Templates & custom step goal",
-        "body": "Apply whole day routines in 1 tap and set a daily step goal from 4,000 to 20,000."
+        "title": "Templates & custom step goal",
+        "body": "Reuse your daily routines in 1 tap and pick any step goal from 4,000 to 20,000"
       },
       "fullHistory": {
-        "title": "Full Stats & Calendar history",
-        "body": "Browse every past day in your Calendar and Stats beyond the 30-day Free window."
+        "title": "Full stats & calendar history",
+        "body": "Go back further than the 30-day free window"
       },
       "unlimitedSocial": {
-        "title": "Unlimited Challenges & Shared Streaks",
-        "body": "Run multiple 1-on-1 duels and Shared Streaks with friends simultaneously."
+        "title": "Unlimited challenges & shared streaks",
+        "body": "Run several duels with friends at once"
       },
       "flairAndCostumes": {
-        "title": "Luarly+ flair & 2 exclusive costumes",
-        "body": "Stand out with a Luarly+ badge, glowing username, and your pick of 2 subscriber costumes."
+        "title": "Luarly+ flair",
+        "body": "A Luarly+ badge and a glowing username"
       }
     },
     "limits": {
@@ -1546,7 +1548,14 @@
       "templatesMessage": "Upgrade to Luarly+ to save and reuse daily routines in 1 tap.",
       "cloudSyncTitle": "Cloud Backup & Multi-Device Sync",
       "cloudSyncMessage": "Upgrade to Luarly+ to automatically back up your schedule, templates, XP, history, and wardrobe — and sync seamlessly across devices."
-    }
+    },
+    "costumePreview": {
+      "title": "Exclusive costumes",
+      "subtitle": "Pick 1 of 2. Swap anytime while you're subscribed."
+    },
+    "unlockTitle": "Unlock Luarly+",
+    "unlockSubtitle": "Everything you need to stay consistent.",
+    "restoreShort": "Restore"
   },
   "restMode": {
     "title": "Rest Mode",
