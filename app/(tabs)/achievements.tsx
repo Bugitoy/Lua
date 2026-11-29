@@ -62,6 +62,7 @@ import {
 import { useIsPlus } from "@/lib/billing";
 import { getAppLocale } from "@/lib/i18n/formatLocale";
 import { useStatsXp, useXpLoaded } from "@/lib/xp";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const MAX_COLUMN_WIDTH = 430;
 const SIDE_MARGIN = 16;
@@ -84,8 +85,9 @@ function ownedOnly(equipped: Equipped, unlockedCount: number): Equipped {
 export default function AchievementsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const columnWidth = Math.min(windowWidth - 2 * SIDE_MARGIN, MAX_COLUMN_WIDTH);
+  const { height: windowHeight } = useWindowDimensions();
+  const { contentAreaWidth } = useScreenLayout();
+  const columnWidth = Math.min(contentAreaWidth - 2 * SIDE_MARGIN, MAX_COLUMN_WIDTH);
   const scrollY = useSharedValue(0);
   const unlockPathTop = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({

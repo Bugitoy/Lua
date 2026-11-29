@@ -33,6 +33,7 @@ import {
 } from "@/lib/leaderboard";
 import { openLuarlyPlusScreen } from "@/lib/plusUpsell";
 import { useTodayRecord } from "@/lib/todayRecord";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /** Players shown on the Stats page before "See full leaderboard". */
 const LEADER_PREVIEW = 3;
@@ -52,6 +53,7 @@ const MILES_PER_METER = 0.000621371;
 export default function StatsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const history = useDayHistory();
   const todayRecord = useTodayRecord();
   const isPlus = useIsPlus();
@@ -139,7 +141,7 @@ export default function StatsScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter(24),
           paddingBottom: insets.bottom + 100,
         }}
         showsVerticalScrollIndicator={false}

@@ -50,6 +50,7 @@ import {
   type XpDailyBreakdown,
   type XpSource,
 } from "@/lib/xpLedger";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const HEALTH_CARD_SHADOW = {
   shadowColor: "#111827",
@@ -277,6 +278,7 @@ const AnimatedBreakdownRow = memo(function AnimatedBreakdownRow({
 export default function XpBreakdownScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { width: windowWidth } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const locale = getAppLocale();
@@ -683,7 +685,7 @@ export default function XpBreakdownScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 8,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20),
           paddingBottom: insets.bottom + 28,
           alignItems: "center",
         }}

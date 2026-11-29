@@ -9,9 +9,11 @@ import { AccountCard } from "@/components/profile/AccountCard";
 import { ManageProfileForm } from "@/components/profile/ManageProfileForm";
 import { Pixelify } from "@/constants/fonts";
 import { useAccount } from "@/lib/account";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 export default function ManageProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const signedIn = useAccount().status === "signedIn";
 
@@ -22,7 +24,7 @@ export default function ManageProfileScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20),
           paddingBottom: insets.bottom + 28,
         }}
         showsVerticalScrollIndicator={false}

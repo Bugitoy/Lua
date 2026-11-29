@@ -56,6 +56,7 @@ import {
   type BillingErrorCode,
 } from "@/lib/billing";
 import { formatAppDate } from "@/lib/i18n/formatLocale";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const GREEN = "#16A34A";
 const GREEN_DARK = "#15803D";
@@ -314,6 +315,7 @@ export default function LuarlyPlusRoute() {
 
 function LuarlyPlusScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ offer?: string }>();
   const billing = useBilling();
@@ -604,7 +606,7 @@ function LuarlyPlusScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20, 640),
           paddingBottom: Math.max(insets.bottom, 20) + 20,
         }}
         showsVerticalScrollIndicator={false}

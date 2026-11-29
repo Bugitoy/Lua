@@ -32,6 +32,7 @@ import { useProfile } from "@/lib/profileStore";
 import { useRestMode } from "@/lib/restMode";
 import { useDailyStepGoal } from "@/lib/stepGoal";
 import { useStatsXp } from "@/lib/xp";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 
 type SettingRowProps = {
@@ -107,6 +108,7 @@ function SectionCard({ children }: { children: React.ReactNode }) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const { languageLabel } = useLanguagePreference();
   const { stats } = useGameStats();
@@ -204,7 +206,7 @@ export default function ProfileScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20),
           paddingBottom: insets.bottom + 100,
         }}
         showsVerticalScrollIndicator={false}

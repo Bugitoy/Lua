@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { APP_VERSION } from "@/constants/appVersion";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN, LUA_LOGO } from "@/constants/mapAssets";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const PAGE_BG = "#ffffff";
 const SLATE = "#64748b";
@@ -212,6 +213,7 @@ function TagPill({ label, delay }: { label: string; delay: number }) {
 export function AboutUsScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
 
   return (
     <View className="flex-1" style={{ backgroundColor: PAGE_BG }}>
@@ -220,6 +222,7 @@ export function AboutUsScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 8,
+          paddingHorizontal: gutter(0),
           paddingBottom: insets.bottom + 36,
         }}
         showsVerticalScrollIndicator={false}

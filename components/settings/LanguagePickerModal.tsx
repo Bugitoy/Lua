@@ -4,6 +4,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   View,
 } from "react-native";
@@ -11,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LanguagePickerList } from "@/components/settings/LanguagePickerList";
 import { Pixelify } from "@/constants/fonts";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 type LanguagePickerModalProps = {
   visible: boolean;
@@ -22,6 +24,7 @@ export function LanguagePickerModal({
   onClose,
 }: LanguagePickerModalProps) {
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const { t } = useTranslation();
 
   return (
@@ -31,11 +34,15 @@ export function LanguagePickerModal({
       transparent
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable className="flex-1" onPress={onClose} />
+      <View className="flex-1 justify-end bg-black/45" style={sheetFrame.container}>
+        <Pressable
+          className="flex-1"
+          style={sheetFrame.container ? StyleSheet.absoluteFill : undefined}
+          onPress={onClose}
+        />
         <View
           className="max-h-[75%] rounded-t-3xl bg-white px-5 pt-4"
-          style={{ paddingBottom: Math.max(insets.bottom, 16) + 12 }}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 12 }, sheetFrame.sheet]}
         >
           <View className="mb-4 flex-row items-center justify-between">
             <Text

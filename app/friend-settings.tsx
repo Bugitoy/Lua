@@ -24,6 +24,7 @@ import {
   type PublicProfile,
   type RequestsFrom,
 } from "@/lib/friends";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const CARD_SHADOW = {
   shadowColor: "#000",
@@ -36,6 +37,7 @@ const CARD_SHADOW = {
 /** Friends privacy: who can send requests from search, and the people the user has blocked. */
 export default function FriendSettingsScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const [requestsFrom, setChoice] = useState<RequestsFrom | null>(null);
   const [saving, setSaving] = useState<RequestsFrom | null>(null);
@@ -115,7 +117,7 @@ export default function FriendSettingsScreen() {
       <StatusBar style="dark" />
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: gutter(20), paddingBottom: insets.bottom + 28 }}
         showsVerticalScrollIndicator={false}
       >
         <Pressable

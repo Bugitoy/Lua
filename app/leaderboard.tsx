@@ -20,6 +20,7 @@ import {
   type LeaderboardPeriod,
   type LeaderboardSortKey,
 } from "@/lib/leaderboard";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 type Row = { kind: "me" } | { kind: "player"; index: number };
 
@@ -27,6 +28,7 @@ type Row = { kind: "me" } | { kind: "player"; index: number };
 export default function LeaderboardScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const params = useLocalSearchParams<{ period?: string; sort?: string }>();
   const [period, setPeriod] = useState<LeaderboardPeriod>(
     isLeaderboardPeriod(params.period) ? params.period : "today",
@@ -133,7 +135,7 @@ export default function LeaderboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={LUA_GREEN} />}
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter(24),
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}

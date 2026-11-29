@@ -49,6 +49,7 @@ import {
   type ScheduleTemplate,
   type TemplateGoalBlueprint,
 } from "@/lib/scheduleTemplates";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 const GREEN = LUA_GREEN;
 const GREEN_DARK = "#15803D";
@@ -418,6 +419,7 @@ function ScheduleTemplatesContent({
   onExited,
 }: ScheduleTemplatesSheetProps & { onExited: () => void }) {
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const appAlert = useAppAlert();
@@ -1145,7 +1147,7 @@ function ScheduleTemplatesContent({
           /* ─── Bottom Sheet Container (Screen 2: List & Screen 4: Save Day) ─── */
           <View
             ref={modalRootRef}
-            style={{ flex: 1, justifyContent: "flex-end" }}
+            style={[{ flex: 1, justifyContent: "flex-end" }, sheetFrame.container]}
             pointerEvents={visible ? "auto" : "none"}
             onLayout={onRootLayout}
           >
@@ -1183,6 +1185,7 @@ function ScheduleTemplatesContent({
                   shadowRadius: 24,
                   elevation: 18,
                 },
+                sheetFrame.sheet,
                 sheetStyle,
               ]}
             >

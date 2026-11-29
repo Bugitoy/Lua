@@ -19,6 +19,7 @@ import {
 } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import { supabase } from "@/lib/supabase";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const MIN_PASSWORD = 8;
 
@@ -26,6 +27,7 @@ type Stage = "verifying" | "ready" | "invalid";
 
 export default function ResetPasswordScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const liveUrl = Linking.useURL();
   const params = useLocalSearchParams<{
@@ -148,7 +150,7 @@ export default function ResetPasswordScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20, 480),
           paddingBottom: insets.bottom + 28 + keyboardHeight,
         }}
         showsVerticalScrollIndicator={false}

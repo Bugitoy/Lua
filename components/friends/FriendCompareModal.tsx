@@ -9,6 +9,7 @@ import {
   PixelRatio,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   useWindowDimensions,
   View,
@@ -77,6 +78,7 @@ import {
 } from "@/lib/social";
 import { useTodayRecord } from "@/lib/todayRecord";
 import { useStatsXp } from "@/lib/xp";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 const MAX_FRAME_STEP_S = 0.05;
 /** Soft muted coral-rose that fits Lua's pastel palette without feeling harsh. */
@@ -222,6 +224,7 @@ type FriendCompareModalProps = {
 export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemoved }: FriendCompareModalProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const { width: windowWidth } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const locale = getAppLocale();
@@ -610,11 +613,16 @@ export function FriendCompareModal({ friend, onClose, onOpenMenu, onFriendRemove
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 justify-end bg-black/45">
-        <Pressable className="flex-1" onPress={onClose} accessibilityLabel={t("common.done")} />
+      <View className="flex-1 justify-end bg-black/45" style={sheetFrame.container}>
+        <Pressable
+          className="flex-1"
+          style={sheetFrame.container ? StyleSheet.absoluteFill : undefined}
+          onPress={onClose}
+          accessibilityLabel={t("common.done")}
+        />
         <View
           className="max-h-[93%] rounded-t-3xl bg-white px-5 pt-3"
-          style={{ paddingBottom: Math.max(insets.bottom, 16) + 10 }}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 10 }, sheetFrame.sheet]}
         >
           {/* Sheet handle & header */}
           <View className="mb-3 items-center">

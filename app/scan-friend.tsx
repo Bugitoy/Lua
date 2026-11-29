@@ -11,6 +11,7 @@ import { FoundPerson } from "@/components/friends/FoundPerson";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import { friendCodeIn } from "@/lib/friends";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /** Side of the square the code should be lined up in, as a share of the screen width. */
 const FRAME = 0.7;
@@ -18,6 +19,7 @@ const FRAME = 0.7;
 /** Scans a friend's Lua QR code, then shows who it belongs to with an Add button. */
 export default function ScanFriendScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const [permission, requestPermission] = useCameraPermissions();
   const [code, setCode] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export default function ScanFriendScreen() {
 
   if (!permission.granted) {
     return (
-      <View className="flex-1 bg-neutral-100 px-5" style={{ paddingTop: insets.top + 12 }}>
+      <View className="flex-1 bg-neutral-100" style={{ paddingTop: insets.top + 12, paddingHorizontal: gutter(20) }}>
         <StatusBar style="dark" />
         <Pressable
           onPress={() => router.back()}

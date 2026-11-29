@@ -62,6 +62,7 @@ import { presetOf, type RepeatRule } from "@/lib/repeatRule";
 import type { GoalDraft, RepeatScope } from "@/lib/scheduleActions";
 import { useScheduledItems } from "@/lib/scheduleStore";
 import { TOO_CLOSE_GOAL_METERS } from "@/lib/walkingRules";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 import { themePreset, type ScheduleIconName, type ScheduleThemeKey } from "./scheduleTypes";
 
@@ -257,6 +258,7 @@ function AddScheduleSheet({
 }: AddScheduleModalProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const reduceMotion = useReducedMotion();
   const appAlert = useAppAlert();
 
@@ -665,6 +667,7 @@ function AddScheduleSheet({
       ) : (
         <View
           className="flex-1 justify-end"
+          style={sheetFrame.container}
           pointerEvents={visible ? "auto" : "none"}
           onLayout={onRootLayout}
         >
@@ -687,6 +690,7 @@ function AddScheduleSheet({
                     ? keyboardOverlap + 12
                     : Math.max(insets.bottom, 16) + 12,
               },
+              sheetFrame.sheet,
               sheetStyle,
             ]}
           >

@@ -58,6 +58,7 @@ import {
 } from "@/lib/scheduleActions";
 import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
 import { undoTemplateApply } from "@/lib/scheduleTemplates";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /** Past days are read-only, today is live, later days hold planned goals. */
 type DayKind = "past" | "today" | "future";
@@ -130,6 +131,7 @@ function draftFor(target: GoalTarget, today: string): GoalDraft {
 export default function ScheduleScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const scheduledItems = useScheduledItems();
   const plans = useGoalPlans();
   const history = useDayHistory();
@@ -653,7 +655,7 @@ export default function ScheduleScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter(24),
           paddingBottom: insets.bottom + 160,
         }}
         showsVerticalScrollIndicator={false}

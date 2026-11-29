@@ -37,6 +37,7 @@ import {
   useBilling,
   type BillingErrorCode,
 } from "@/lib/billing";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 const COLUMNS = 3;
 const GAP = 10;
@@ -114,6 +115,7 @@ function CostumeShopContent({
 }: CostumeShopSheetProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const reduceMotion = useReducedMotion();
   const billing = useBilling();
   const [confirm, setConfirm] = useState<ShopCostumeId | null>(null);
@@ -304,7 +306,7 @@ function CostumeShopContent({
 
   return (
     <Modal visible animationType="none" transparent statusBarTranslucent onRequestClose={close}>
-      <View className="flex-1 justify-end" pointerEvents={visible ? "auto" : "none"}>
+      <View className="flex-1 justify-end" style={sheetFrame.container} pointerEvents={visible ? "auto" : "none"}>
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
@@ -321,7 +323,7 @@ function CostumeShopContent({
         <Animated.View
           onLayout={onSheetLayout}
           className="max-h-[86%] rounded-t-3xl bg-white px-5 pt-3"
-          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 8 }, sheetStyle]}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 8 }, sheetFrame.sheet, sheetStyle]}
         >
           <View className="mb-3 items-center">
             <View className="mb-3 h-1 w-10 rounded-full" style={{ backgroundColor: ACH.border }} />

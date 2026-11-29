@@ -34,6 +34,7 @@ import {
   MIN_DAILY_STEP_GOAL,
   STEP_GOAL_INCREMENT,
 } from "@/lib/walkingRules";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 const QUICK_PICKS = [6000, 8000, 10000, 12000, 15000] as const;
 const SLIDER_TICKS = [4000, 8000, 12000, 16000, 20000] as const;
@@ -107,6 +108,7 @@ function StepGoalSheetContent({
   onExited,
 }: StepGoalModalProps & { onExited: () => void }) {
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const { t } = useTranslation();
   const locale = getAppLocale();
   const currentGoal = useDailyStepGoal();
@@ -314,7 +316,7 @@ function StepGoalSheetContent({
 
   return (
     <Modal visible animationType="none" transparent statusBarTranslucent onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+      <View style={[{ flex: 1, justifyContent: "flex-end" }, sheetFrame.container]}>
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
@@ -341,6 +343,7 @@ function StepGoalSheetContent({
               shadowRadius: 24,
               elevation: 18,
             },
+            sheetFrame.sheet,
             sheetStyle,
           ]}
         >

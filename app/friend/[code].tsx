@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FoundPerson } from "@/components/friends/FoundPerson";
 import { Pixelify } from "@/constants/fonts";
 import { friendCodeIn } from "@/lib/friends";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /**
  * Opened by a lua://friend/LUA-7KX2QD link, e.g. when a phone's own camera
@@ -15,6 +16,7 @@ import { friendCodeIn } from "@/lib/friends";
  */
 export default function FriendLinkScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const { code } = useLocalSearchParams<{ code: string }>();
   const friendCode = friendCodeIn(String(code ?? ""));
@@ -22,7 +24,7 @@ export default function FriendLinkScreen() {
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/friends"));
 
   return (
-    <View className="flex-1 bg-neutral-100 px-5" style={{ paddingTop: insets.top + 12 }}>
+    <View className="flex-1 bg-neutral-100" style={{ paddingTop: insets.top + 12, paddingHorizontal: gutter(20) }}>
       <StatusBar style="dark" />
       <Pressable onPress={leave} className="mb-6 flex-row items-center gap-1 self-start active:opacity-70" hitSlop={8}>
         <Ionicons name="chevron-back" size={22} color="#525252" />

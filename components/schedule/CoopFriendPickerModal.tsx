@@ -31,6 +31,7 @@ import { showAppNotice } from "@/lib/appAlert";
 import { sendCoopInvites, type CoopInvitePayload } from "@/lib/coop";
 import { useFriends, type Connection } from "@/lib/friends";
 import { COOP_GOAL_BONUS_XP, WALK_TOGETHER_BONUS_XP } from "@/lib/walkingRules";
+import { useSheetFrame } from "@/lib/screenLayout";
 
 /** Apple iOS `UISheetPresentationController` curve: swift lift with a long, fluid settle. */
 const IOS_SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
@@ -117,6 +118,7 @@ function CoopFriendPickerSheet({
 }: CoopFriendPickerModalProps & { onExited: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const sheetFrame = useSheetFrame();
   const reduceMotion = useReducedMotion();
   const account = useAccount();
   const { status, connections } = useFriends();
@@ -276,7 +278,7 @@ function CoopFriendPickerSheet({
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
-      <View className="flex-1 justify-end" pointerEvents={visible ? "auto" : "none"}>
+      <View className="flex-1 justify-end" style={sheetFrame.container} pointerEvents={visible ? "auto" : "none"}>
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
@@ -289,7 +291,7 @@ function CoopFriendPickerSheet({
         <Animated.View
           onLayout={onSheetLayout}
           className="max-h-[82%] rounded-t-3xl bg-white px-5 pt-4"
-          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 12 }, sheetStyle]}
+          style={[{ paddingBottom: Math.max(insets.bottom, 16) + 12 }, sheetFrame.sheet, sheetStyle]}
         >
           <View className="mb-3 flex-row items-center justify-between gap-2">
             <View className="min-w-0 flex-1">

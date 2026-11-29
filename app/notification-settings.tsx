@@ -20,6 +20,7 @@ import {
   type NotificationPrefs,
 } from "@/lib/notificationPrefs";
 import { applyPushNotificationSettings } from "@/lib/pushNotifications";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const CARD_SHADOW = {
   shadowColor: "#000",
@@ -102,6 +103,7 @@ function Divider() {
  */
 export default function NotificationSettingsScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const prefs = useNotificationPrefs();
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -204,7 +206,7 @@ export default function NotificationSettingsScreen() {
       <StatusBar style="dark" />
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 20, paddingBottom: insets.bottom + 28 }}
+        contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: gutter(20), paddingBottom: insets.bottom + 28 }}
         showsVerticalScrollIndicator={false}
       >
         <Pressable

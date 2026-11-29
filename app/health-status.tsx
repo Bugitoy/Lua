@@ -17,6 +17,7 @@ import { formatHours } from "@/lib/formatters";
 import { useGameStats } from "@/lib/gameStats";
 import { promptToggleRestMode } from "@/lib/plusUpsell";
 import { useRestMode } from "@/lib/restMode";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 function StatRow({
   icon,
@@ -51,6 +52,7 @@ function StatRow({
 export default function HealthStatusScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { stats } = useGameStats();
   const isPlus = useIsPlus();
   const restMode = useRestMode();
@@ -98,7 +100,7 @@ export default function HealthStatusScreen() {
         contentContainerStyle={{
           paddingTop: insets.top + 12,
           paddingBottom: insets.bottom + 28,
-          paddingHorizontal: 24,
+          paddingHorizontal: gutter(24),
         }}
         showsVerticalScrollIndicator={false}
       >

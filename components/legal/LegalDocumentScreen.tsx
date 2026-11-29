@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 const SUPPORT_EMAIL = "support@luarly.com";
 
@@ -48,6 +49,7 @@ export function LegalDocumentScreen({
 }: LegalDocumentScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
 
   return (
     <View className="flex-1 bg-white">
@@ -56,7 +58,7 @@ export function LegalDocumentScreen({
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20),
           paddingBottom: insets.bottom + 32,
         }}
         showsVerticalScrollIndicator={false}

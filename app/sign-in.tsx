@@ -30,6 +30,7 @@ import {
 } from "@/lib/account";
 import { showAppNotice } from "@/lib/appAlert";
 import { DEFAULT_PROFILE, getProfile, updateProfile } from "@/lib/profileStore";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 type Mode = "create" | "signIn" | "forgot" | "completeProfile";
 /** What the form can complain about: the server's errors plus a few it checks itself. */
@@ -96,6 +97,7 @@ function Field({
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ mode?: string }>();
   const initialMode: Mode =
@@ -272,7 +274,7 @@ export default function SignInScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20, 480),
           // Room to scroll the lower fields up above the keyboard.
           paddingBottom: insets.bottom + 28 + keyboardHeight,
         }}

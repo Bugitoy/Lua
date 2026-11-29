@@ -43,6 +43,7 @@ import {
   type FriendsError,
 } from "@/lib/friends";
 import { refreshSocial, useSocial } from "@/lib/social";
+import { useScreenLayout } from "@/lib/screenLayout";
 
 /** Wait this long after typing stops before searching. */
 const SEARCH_DELAY_MS = 350;
@@ -86,6 +87,7 @@ function Divider() {
 
 export default function FriendsScreen() {
   const insets = useSafeAreaInsets();
+  const { gutter } = useScreenLayout();
   const { t } = useTranslation();
   const account = useAccount();
   const isPlus = useIsPlus();
@@ -242,7 +244,7 @@ export default function FriendsScreen() {
 
   if (!signedIn) {
     return (
-      <View className="flex-1 bg-neutral-100 px-5" style={{ paddingTop: insets.top + 12 }}>
+      <View className="flex-1 bg-neutral-100" style={{ paddingTop: insets.top + 12, paddingHorizontal: gutter(20) }}>
         <StatusBar style="dark" />
         {header}
         <View className="items-center rounded-2xl bg-white p-6" style={CARD_SHADOW}>
@@ -273,7 +275,7 @@ export default function FriendsScreen() {
         className="flex-1"
         contentContainerStyle={{
           paddingTop: insets.top + 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: gutter(20),
           paddingBottom: insets.bottom + 28,
         }}
         showsVerticalScrollIndicator={false}
