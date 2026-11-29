@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delete your account · Luarly</title>
+    <meta name="description" content="How to delete your Luarly account and its data, in the app or on the web, and what is deleted or kept." />
+    <link rel="canonical" href="https://luarly.com/delete-account" />
+    <meta name="theme-color" content="#16a34a" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luarly" />
+    <meta property="og:url" content="https://luarly.com/delete-account" />
+    <meta property="og:title" content="Delete your Luarly account" />
+    <meta property="og:description" content="Delete your Luarly account and its data, in the app or on the web." />
+    <meta property="og:image" content="https://luarly.com/og-image.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      .del-grid { display: grid; gap: 24px; padding-top: 8px; padding-bottom: 72px; align-items: start; }
+      @media (min-width: 980px) { .del-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; } }
+      .options { display: grid; gap: 18px; }
+      .option h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+      .option h2 .tag { font-size: 14px; font-weight: 600; color: var(--green-dark); background: var(--green-mint); border-radius: 999px; padding: 3px 10px; }
+      .option > p, .option .body { margin-top: 10px; font-family: var(--text); color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+      .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding: 0; list-style: none; }
+      .path li { padding: 6px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); font-size: 16px; }
+      .path li + li::before { content: "→"; color: var(--faint); margin-right: 8px; margin-left: -2px; }
+      .path li:last-child { background: var(--red-soft); border-color: #fecaca; color: #991b1b; }
+      .divider { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 15px; margin: 16px 0; }
+      .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+      .google-btn { width: 100%; }
+      .google-btn svg { width: 20px; height: 20px; }
+      .form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .form-actions .btn { flex: 1 1 auto; }
+      .who { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); font-family: var(--text); font-size: 15.5px; margin-top: 14px; overflow-wrap: anywhere; }
+      .who b { color: var(--ink); }
+      .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
+      .confirm { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-family: var(--text); font-size: 15.5px; color: var(--ink-2); cursor: pointer; }
+      .confirm input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--red); flex: none; }
+      #status { margin-top: 14px; }
+      .info h2 { font-size: 21px; }
+      .info + .info { margin-top: 18px; }
+      .info ul { margin: 12px 0 0; padding-left: 20px; font-family: var(--text); font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+      .info li { margin-bottom: 6px; }
+      .info li::marker { color: var(--green); }
+      .info.kept li::marker { color: var(--faint); }
+      .info p { margin-top: 10px; font-family: var(--text); font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+      .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5); border-top-color: #fff; animation: spin 0.8s linear infinite; }
+      .btn-white .spinner { border-color: rgba(17, 24, 39, 0.2); border-top-color: var(--ink); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .done { text-align: center; padding: 8px 0; }
+      .done .sprite { --s: 128px; margin: 0 auto; }
+      .done h3 { font-size: 24px; margin-top: 4px; }
+      .done p { margin-top: 8px; font-family: var(--text); color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="Luarly home"><img src="/logo.svg" alt="" width="32" height="28" /><span>Luarly</span></a>
+        <nav class="site-nav" aria-label="Main">
+          <a href="/#how">How it works</a>
+          <a href="/#features">Features</a>
+          <a href="/#plus">Luarly+</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-primary btn-sm header-cta" href="https://play.google.com/store/apps/details?id=com.luarly.app">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .8.9 1.3 1.6.9l13.2-8.2c.6-.4.6-1.4 0-1.8L7.6 2.9C6.9 2.5 6 3 6 3.8z" fill="currentColor" /></svg>
+          Download
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="doc-hero">
+        <div class="wrap">
+          <h1>Delete your Luarly account</h1>
+          <p class="meta">Deleting your account removes it and the data stored with it on our servers. This can't be undone.</p>
+        </div>
+      </div>
+
+      <div class="wrap del-grid">
+        <div class="options">
+          <section class="card option" aria-labelledby="opt-app">
+            <h2 id="opt-app">In the app <span class="tag">Fastest</span></h2>
+            <p>Open Luarly on your phone and go to:</p>
+            <ol class="path">
+              <li>Profile</li>
+              <li>Manage Profile</li>
+              <li>Delete account</li>
+            </ol>
+          </section>
+
+          <section class="card option" aria-labelledby="opt-web">
+            <h2 id="opt-web">Here on the web</h2>
+
+            <div id="signed-out">
+              <p class="body">Sign in to the account you want to delete. Use the same method you use in the app.</p>
+              <div style="margin-top: 16px">
+                <button class="btn btn-white google-btn" type="button" id="google">
+                  <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
+                  Continue with Google
+                </button>
+              </div>
+              <div class="divider">or with email</div>
+              <form id="email-form" novalidate>
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required />
+                </div>
+                <div class="field">
+                  <label for="password">Password</label>
+                  <input id="password" name="password" type="password" autocomplete="current-password" required />
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="sign-in">Sign in</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="signed-in" class="hidden">
+              <div class="who">
+                <span>Signed in as <b id="who-email"></b></span>
+                <button class="linkish" type="button" id="sign-out" style="margin-left: auto">Not you?</button>
+              </div>
+              <label class="confirm">
+                <input type="checkbox" id="confirm" />
+                <span>I understand that my account, username, friend code, friends, synced stats and any Luarly+ cloud backup will be deleted for good.</span>
+              </label>
+              <button class="btn btn-danger" type="button" id="delete" disabled style="width: 100%">Delete my account</button>
+            </div>
+
+            <div id="deleted" class="hidden done" tabindex="-1">
+              <span class="sprite" style="--img: url(/sprites/lua.png); --row: 1" aria-hidden="true"></span>
+              <h3>Your account is deleted</h3>
+              <p>Your account and its data are gone from our servers. Luarly keeps working on any phone where it's installed, without an account. If you subscribed to Luarly+, remember to cancel it in Google Play.</p>
+            </div>
+
+            <div id="status" role="alert" aria-live="assertive"></div>
+          </section>
+
+          <section class="card option" aria-labelledby="opt-email">
+            <h2 id="opt-email">Can't sign in? Email us</h2>
+            <p>Send an email to <a href="mailto:support@luarly.com?subject=Delete%20my%20Luarly%20account&amp;body=Please%20delete%20my%20Luarly%20account.%0A%0AUsername%3A%20%0A" id="mailto">support@luarly.com</a> from the email address on your account, with the subject "Delete my Luarly account" and your username. We'll delete the account within 30 days and reply to confirm.</p>
+          </section>
+        </div>
+
+        <aside>
+          <div class="card info">
+            <h2>What gets deleted</h2>
+            <ul>
+              <li>Your account and sign-in (email or Google)</li>
+              <li>Username, display name, friend code and Lua's look</li>
+              <li>Friends, friend requests, blocks and privacy settings</li>
+              <li>Cheers, challenges, shared streaks and Co-op goals</li>
+              <li>Map Arrival pins, reactions and study sessions</li>
+              <li>Synced XP, streaks and daily stats on the leaderboard</li>
+              <li>Push notification tokens and settings</li>
+              <li>Your Luarly+ cloud backup and the purchase status mirrored to your account</li>
+            </ul>
+          </div>
+          <div class="card info kept">
+            <h2>What isn't deleted</h2>
+            <ul>
+              <li><b>Data on your phone.</b> Your schedule, history and Lua stay on the device until you uninstall Luarly or clear its data.</li>
+              <li><b>Safety reports</b> you sent or that name you are kept so we can act on abuse, with your account removed from them.</li>
+              <li><b>Purchase records</b> held by Google Play and our billing partner RevenueCat, which they keep under their own policies.</li>
+              <li><b>Crash reports</b>, which never include your email or username, expire on their own.</li>
+            </ul>
+            <p><b>Luarly+ subscribers:</b> deleting your account doesn't cancel your subscription. Cancel it in <a href="https://play.google.com/store/account/subscriptions">Google Play subscriptions</a>.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand"><img src="/logo.svg" alt="" width="32" height="28" /><span class="name">Luarly</span><span class="copy"><span>©</span> 2026 Luarly</span></div>
+        <ul class="footer-links">
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/terms">Terms</a></li>
+          <li><a href="/delete-account" aria-current="page">Delete account</a></li>
+          <li><a href="mailto:support@luarly.com">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        // Public client settings, the same ones the app ships with. Row Level
+        // Security and the delete-account function's own token check protect the data.
+        var SUPABASE_URL = "https://zocaimdxxodyshapnoov.supabase.co";
+        var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvY2FpbWR4eG9keXNoYXBub292Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5NjIzNTcsImV4cCI6MjA5MDUzODM1N30.zQLLoxtES6COUCITPDhmeeYDTpsqsY8wJkxlcZCIy6k";
+        var REDIRECT = location.origin + "/delete-account";
+
+        var $ = function (id) { return document.getElementById(id); };
+        var token = null; // kept in memory only, never stored
+
+        var header = document.querySelector(".site-header");
+        var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 8); };
+        addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        function status(text, kind) {
+          var el = $("status");
+          el.innerHTML = "";
+          if (!text) return;
+          var div = document.createElement("div");
+          div.className = "notice " + (kind === "ok" ? "notice-ok" : "notice-error");
+          div.textContent = text;
+          el.appendChild(div);
+        }
+
+        function busy(btn, on, label) {
+          btn.disabled = on;
+          if (on) {
+            btn.dataset.label = btn.textContent;
+            btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> ' + label;
+          } else if (btn.dataset.label) {
+            btn.textContent = btn.dataset.label;
+          }
+        }
+
+        function show(view) {
+          ["signed-out", "signed-in", "deleted"].forEach(function (id) { $(id).classList.toggle("hidden", id !== view); });
+        }
+
+        function headers(extra) {
+          var h = { apikey: ANON_KEY, "Content-Type": "application/json" };
+          for (var k in extra) h[k] = extra[k];
+          return h;
+        }
+
+        function signedIn(accessToken, email) {
+          token = accessToken;
+          $("who-email").textContent = email || "your account";
+          $("confirm").checked = false;
+          $("delete").disabled = true;
+          status("");
+          show("signed-in");
+        }
+
+        function authMessage(body, httpStatus) {
+          var code = (body && (body.error_code || body.error)) || "";
+          var msg = (body && (body.msg || body.error_description || body.message)) || "";
+          if (code === "invalid_credentials" || code === "invalid_grant" || /invalid login/i.test(msg)) {
+            return "That email and password don't match. If you signed up with Google, use Continue with Google.";
+          }
+          if (code === "email_not_confirmed" || /not confirmed/i.test(msg)) return "This email isn't confirmed yet. Confirm it from the email we sent, or email support@luarly.com.";
+          if (httpStatus === 429 || code === "over_request_rate_limit") return "Too many attempts. Wait a minute, then try again.";
+          return "Couldn't sign in. Check your connection and try again.";
+        }
+
+        // ── Google: Supabase sends people back here with the session in the URL fragment.
+        $("google").addEventListener("click", function () {
+          location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(REDIRECT);
+        });
+
+        (function readRedirect() {
+          var hash = location.hash.slice(1);
+          if (!/(^|&)(access_token|error)=/.test(hash)) return;
+          var p = new URLSearchParams(hash);
+          history.replaceState(null, "", location.pathname); // drop the tokens from the address bar
+          if (p.get("error")) {
+            status(p.get("error") === "access_denied" ? "Google sign-in was cancelled." : "Couldn't sign in with Google. Try again, or email support@luarly.com.");
+            return;
+          }
+          var accessToken = p.get("access_token");
+          fetch(SUPABASE_URL + "/auth/v1/user", { headers: headers({ Authorization: "Bearer " + accessToken }) })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (user) { signedIn(accessToken, user.email); })
+            .catch(function () { status("Couldn't sign in with Google. Try again, or email support@luarly.com."); });
+        })();
+
+        // ── Email and password.
+        $("email-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var email = $("email").value.trim();
+          var password = $("password").value;
+          if (!email || !password) { status("Enter the email and password for your Luarly account."); return; }
+          var btn = $("sign-in");
+          busy(btn, true, "Signing in…");
+          status("");
+          fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({ email: email, password: password }),
+          })
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (body) {
+                if (!r.ok || !body.access_token) throw { body: body, status: r.status };
+                $("password").value = "";
+                signedIn(body.access_token, (body.user && body.user.email) || email);
+              });
+            })
+            .catch(function (err) { status(authMessage(err && err.body, err && err.status)); })
+            .then(function () { busy(btn, false); });
+        });
+
+        $("sign-out").addEventListener("click", function () {
+          if (token) {
+            fetch(SUPABASE_URL + "/auth/v1/logout", { method: "POST", headers: headers({ Authorization: "Bearer " + token }) }).catch(function () {});
+          }
+          token = null;
+          status("");
+          show("signed-out");
+        });
+
+        $("confirm").addEventListener("change", function () { $("delete").disabled = !this.checked; });
+
+        $("delete").addEventListener("click", function () {
+          if (!token || !$("confirm").checked) return;
+          var btn = this;
+          busy(btn, true, "Deleting…");
+          status("");
+          fetch(SUPABASE_URL + "/functions/v1/delete-account", {
+            method: "POST",
+            headers: headers({ Authorization: "Bearer " + token }),
+          })
+            .then(function (r) {
+              return r.json().catch(function () { return {}; }).then(function (body) {
+                if (r.status === 401) throw "expired";
+                if (!r.ok || !body.deleted) throw "failed";
+                token = null;
+                show("deleted");
+                $("deleted").focus();
+              });
+            })
+            .catch(function (why) {
+              busy(btn, false);
+              if (why === "expired") { token = null; show("signed-out"); status("Your sign-in expired. Sign in again to delete your account."); return; }
+              status("Couldn't delete your account. Try again, or email support@luarly.com and we'll do it for you.");
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
