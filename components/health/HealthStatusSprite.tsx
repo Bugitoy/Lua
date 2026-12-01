@@ -21,29 +21,34 @@ const SIZE_PER_VMIN = 0.7;
 /** LuaDamage fits Lua's whole reach (stars above, lying down sideways) into this box. */
 const HEIGHT_RATIO = 0.75;
 
-function frameWidthDp(pixelBase: number): number {
+function frameWidthDp(pixelBase: number, floor = false): number {
   const dpr = PixelRatio.get();
-  const m = Math.max(4, Math.round(pixelBase * dpr));
+  const scaled = pixelBase * dpr;
+  const m = Math.max(4, floor ? Math.floor(scaled) : Math.round(scaled));
   return PixelRatio.roundToNearestPixel((LAYOUT_REF_TILE_PX * m) / dpr);
 }
 
 type HealthStatusSpriteProps = {
   healthRatio: number;
+  /** Optional width cap (e.g. for a two-pane tablet column) while keeping pixel-aligned scaling. */
+  maxWidth?: number;
 };
 
 /**
  * Lua drawn live with every damage effect blended by health (see luaDamage/LuaDamage.tsx):
  * flashes and shakes on a drop, hops on a rise, tips over at 0 and gets back up after.
  */
-export function HealthStatusSprite({ healthRatio }: HealthStatusSpriteProps) {
+export function HealthStatusSprite({ healthRatio, maxWidth }: HealthStatusSpriteProps) {
   const { width: vw, height: vh } = useWindowDimensions();
   const { skin, costume, equipped } = useMyLook();
   const onScreen = useIsOnScreen();
 
   const width = useMemo(() => {
     const vmin = Math.min(vw, vh) / 100;
-    return frameWidthDp(Math.min(6, SIZE_PER_VMIN * vmin));
-  }, [vw, vh]);
+    const desired = frameWidthDp(Math.min(6, SIZE_PER_VMIN * vmin));
+    if (maxWidth == null || desired <= maxWidth) return desired;
+    return Math.min(maxWidth, frameWidthDp(maxWidth / LAYOUT_REF_TILE_PX, true));
+  }, [vw, vh, maxWidth]);
   const height = Math.round(width * HEIGHT_RATIO);
 
   const look = useMemo<LuaLook>(
