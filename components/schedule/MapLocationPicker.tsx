@@ -47,7 +47,7 @@ export function MapLocationPicker({
 }: MapLocationPickerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isWide, gutter } = useScreenLayout();
+  const { isWide } = useScreenLayout();
   const pickerPin = useMapPinBitmap("destination", false);
   const mapRef = useRef<MapView | null>(null);
 
@@ -204,7 +204,7 @@ export function MapLocationPicker({
 
       <View
         className={`absolute left-3 flex-row items-center rounded-2xl bg-white px-4 py-3 ${isWide ? "" : "right-3"}`}
-        style={[styles.shadow, { top: insets.top + 8 }, isWide ? { width: 440 } : null]}
+        style={[styles.shadow, { top: insets.top + 8 }, isWide ? { width: TABLET_CARD_WIDTH } : null]}
       >
         <Pressable
           onPress={onCancel}
@@ -241,7 +241,7 @@ export function MapLocationPicker({
         </Pressable>
       ) : null}
 
-      {/* Phones: a bottom sheet. Tablets: a floating card at the bottom centre. */}
+      {/* Phones: a bottom sheet. Tablets: a floating card, left-aligned under the title card. */}
       <View
         className={
           isWide
@@ -253,8 +253,8 @@ export function MapLocationPicker({
           isWide
             ? {
                 bottom: Math.max(insets.bottom, 16) + 16,
-                left: gutter(16, 480),
-                right: gutter(16, 480),
+                left: TABLET_CARD_LEFT,
+                width: TABLET_CARD_WIDTH,
               }
             : { paddingBottom: Math.max(insets.bottom, 16) + 12 },
         ]}
@@ -287,6 +287,10 @@ export function MapLocationPicker({
     </View>
   );
 }
+
+/** On tablets both cards float at the left edge (left-3 = 12 dp) with the same width. */
+const TABLET_CARD_LEFT = 12;
+const TABLET_CARD_WIDTH = 440;
 
 const styles = StyleSheet.create({
   pinWrap: {
