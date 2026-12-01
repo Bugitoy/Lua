@@ -36,6 +36,8 @@ type StudyProgressRingSkiaProps = {
   studyStartedAtMs: number | null;
   active?: boolean;
   ringCycleMs?: number;
+  /** Outer card border radius; defaults to `HEALTH_BAR_BORDER_RADIUS` (rounded-2xl). */
+  borderRadius?: number;
 };
 
 type HeadState = {
@@ -108,7 +110,7 @@ function trimPathWrap(
   return combined;
 }
 
-function makeTrackPath(width: number, height: number) {
+function makeTrackPath(width: number, height: number, ringRadius: number) {
   const inset = RING_STROKE / 2;
   const rect = Skia.XYWHRect(
     inset,
@@ -116,7 +118,7 @@ function makeTrackPath(width: number, height: number) {
     width - RING_STROKE,
     height - RING_STROKE,
   );
-  const rrect = Skia.RRectXY(rect, RING_RADIUS, RING_RADIUS);
+  const rrect = Skia.RRectXY(rect, ringRadius, ringRadius);
   const path = Skia.Path.Make();
   path.addRRect(rrect);
   return path;
@@ -129,7 +131,9 @@ export function StudyProgressRingSkia({
   studyStartedAtMs,
   active = true,
   ringCycleMs = RING_CYCLE_MS,
+  borderRadius = HEALTH_BAR_BORDER_RADIUS,
 }: StudyProgressRingSkiaProps) {
+  const ringRadius = Math.max(0, borderRadius - RING_STROKE / 2);
   const elapsedMs = useSharedValue(0);
   const startedAtSV = useSharedValue(0);
   const isStudyingSV = useSharedValue(0);
@@ -147,10 +151,10 @@ export function StudyProgressRingSkia({
       hasLayoutSV.value = 0;
       return;
     }
-    trackPathSV.value = makeTrackPath(width, height);
-    perimeterSV.value = getRingPerimeter(width, height, RING_RADIUS);
+    trackPathSV.value = makeTrackPath(width, height, ringRadius);
+    perimeterSV.value = getRingPerimeter(width, height, ringRadius);
     hasLayoutSV.value = 1;
-  }, [width, height, trackPathSV, perimeterSV, hasLayoutSV]);
+  }, [width, height, ringRadius, trackPathSV, perimeterSV, hasLayoutSV]);
 
   useEffect(() => {
     isStudyingSV.value = isStudying ? 1 : 0;

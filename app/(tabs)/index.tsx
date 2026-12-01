@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FriendCompareModal, type FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import { GeoMapView, type MapSelection } from "@/components/map/GeoMapView";
-import { MapHealthBarCard } from "@/components/map/MapHealthBarCard";
+import { MapHealthBarCard, type MapHealthBarData } from "@/components/map/MapHealthBarCard";
 import { MapSelectionCard } from "@/components/map/MapSelectionCard";
 import { MapTopBar } from "@/components/map/MapTopBar";
 import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerModal";
@@ -40,7 +40,6 @@ import { useWalkingRoute } from "@/lib/walkingRoute";
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
-  // Tablets dock the health bar and the selected pin's card as one bottom-left panel.
   const { isWide } = useScreenLayout();
   const healthRatio = useGameStatsSelector((s) => s.healthRatio);
   const activeStudyGoalId = useStudySessionSelector((s) =>
@@ -58,6 +57,7 @@ export default function MapScreen() {
   const [compareFriend, setCompareFriend] = useState<FriendCompareTarget | null>(null);
   const [inviteGoal, setInviteGoal] = useState<CoopInvitePayload | null>(null);
   const closeSelection = useCallback(() => setSelection(null), []);
+  const openYouSelection = useCallback(() => setSelection({ kind: "you" }), []);
   const handleSelect = useCallback((next: MapSelection | null) => {
     setSelection((prev) => {
       if (prev === next) return prev;
@@ -238,26 +238,31 @@ export default function MapScreen() {
     });
   }, []);
 
-  const selectionCard = selection ? (
-    <MapSelectionCard
-      selection={selection}
-      scheduledItems={scheduledItems}
-      nearbyPlaces={nearbyPlaces}
-      friendPins={friendPins}
-      myPins={myArrivalPins}
-      location={gpsLocation}
-      destination={destination}
-      hasArrived={hasArrived}
-      bottomInset={insets.bottom}
-      onClose={closeSelection}
-      onWalkTo={handleSetDestination}
-      onClearDestination={clearDestination}
-      onReactToPin={handleReactToPin}
-      onCompareFriend={setCompareFriend}
-      onInviteGoal={handleInviteGoalFromMap}
-      docked={isWide}
-    />
-  ) : null;
+  const healthBarData = useMemo<MapHealthBarData>(
+    () => ({
+      healthRatio,
+      studyEligible: !!studyCalloutGoal,
+      isStudying: isStudyingAtCalloutGoal,
+      studyGoalLabel: studyCalloutGoal?.label,
+      timerTypeLabel,
+      isWorkMode: timerMode === "work",
+      coopPartners,
+      screenFocused: isFocused,
+      onBeginStudy: studyCalloutGoal ? handleBeginStudy : undefined,
+      onStopStudy: handleStopStudy,
+    }),
+    [
+      healthRatio,
+      studyCalloutGoal,
+      isStudyingAtCalloutGoal,
+      timerTypeLabel,
+      timerMode,
+      coopPartners,
+      isFocused,
+      handleBeginStudy,
+      handleStopStudy,
+    ],
+  );
 
   return (
     <View className="flex-1 bg-neutral-100">
@@ -275,23 +280,28 @@ export default function MapScreen() {
 
       <View className="absolute inset-0 z-10" pointerEvents="box-none">
         <MapTopBar topInset={insets.top} />
-        <MapHealthBarCard
-          healthRatio={healthRatio}
-          studyEligible={!!studyCalloutGoal}
-          isStudying={isStudyingAtCalloutGoal}
-          studyGoalLabel={studyCalloutGoal?.label}
-          timerTypeLabel={timerTypeLabel}
-          isWorkMode={timerMode === "work"}
-          coopPartners={coopPartners}
-          screenFocused={isFocused}
-          onBeginStudy={studyCalloutGoal ? handleBeginStudy : undefined}
-          onStopStudy={handleStopStudy}
-          bottomInset={insets.bottom}
-          docked={isWide}
-        >
-          {isWide ? selectionCard : null}
-        </MapHealthBarCard>
-        {isWide ? null : selectionCard}
+        <View className="flex-1" pointerEvents="box-none">
+          {isWide ? null : <MapHealthBarCard {...healthBarData} />}
+          <MapSelectionCard
+            selection={selection}
+            scheduledItems={scheduledItems}
+            nearbyPlaces={nearbyPlaces}
+            friendPins={friendPins}
+            myPins={myArrivalPins}
+            location={gpsLocation}
+            destination={destination}
+            hasArrived={hasArrived}
+            bottomInset={insets.bottom}
+            onClose={closeSelection}
+            onOpenYou={openYouSelection}
+            healthBar={isWide ? healthBarData : undefined}
+            onWalkTo={handleSetDestination}
+            onClearDestination={clearDestination}
+            onReactToPin={handleReactToPin}
+            onCompareFriend={setCompareFriend}
+            onInviteGoal={handleInviteGoalFromMap}
+          />
+        </View>
       </View>
 
       <FriendCompareModal

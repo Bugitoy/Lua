@@ -1,21 +1,32 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, BackHandler, Pressable, Text, View } from "react-native";
+import { BackHandler, Pressable, Text, View, type LayoutChangeEvent } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 
 import { formatXp } from "@/components/achievements/theme";
 import type { FriendCompareTarget } from "@/components/friends/FriendCompareModal";
 import type { MapSelection } from "@/components/map/GeoMapView";
+import { HealthBarSection, type MapHealthBarData } from "@/components/map/MapHealthBarCard";
 import { PinReactorsModal, type PinReactorsModalTarget } from "@/components/map/PinReactorsModal";
 import { PixelReactionIcon } from "@/components/map/PixelReactionIcon";
+import { StudyProgressRingSkia } from "@/components/map/StudyProgressRingSkia";
 import { GlowingUsername } from "@/components/plus/PlusFlair";
 import { MySpriteAvatar, SpriteAvatar } from "@/components/profile/SpriteAvatar";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { LocationCoords } from "@/hooks/useLocation";
-import { useIsPlus } from "@/lib/billing";
 import {
   findMyPinForGoal,
   HOME_PRIVACY_RADIUS_METERS,
@@ -23,6 +34,7 @@ import {
   type MyArrivalPin,
   type PinReaction,
 } from "@/lib/arrivalPins";
+import { useIsPlus } from "@/lib/billing";
 import { formatHours } from "@/lib/formatters";
 import { useGameStatsSelector } from "@/lib/gameStats";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
@@ -34,12 +46,18 @@ import { distanceFromSpriteMeters, formatWalkingEta, walkingEtaMinutes } from "@
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
 import { useProfile } from "@/lib/profileStore";
 import type { ScheduledItem } from "@/lib/scheduleStore";
+import { useScreenLayout } from "@/lib/screenLayout";
+import { useStudySessionSelector } from "@/lib/studySession";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 
 const INK = "#171717";
 const MUTED = "#737373";
 const TICK_GREEN = "#15803d";
 const METERS_PER_MILE = 1609.344;
+const TABLET_CARD_WIDTH = 396;
+const TABLET_CARD_INSET = 16;
+const TABLET_BOTTOM_OFFSET = 28;
+const TABLET_CARD_RADIUS = 24;
 const CARD_SHADOW = {
   shadowColor: "#000",
   shadowOffset: { width: 0, height: 6 },
@@ -48,12 +66,22 @@ const CARD_SHADOW = {
   elevation: 10,
 } as const;
 
+const PHONE_SLIDE_Y = 40;
+const PHONE_SPRING = { damping: 18, stiffness: 220, mass: 0.9 } as const;
+
+function selectionKey(selection: MapSelection | null): string | null {
+  if (!selection) return null;
+  return selection.kind === "goal" || selection.kind === "place" || selection.kind === "friendPin"
+    ? `${selection.kind}:${selection.id}`
+    : selection.kind;
+}
+
 function isSamePoint(a: LatLngPoint | null | undefined, b: LatLngPoint | null | undefined): boolean {
   return a != null && b != null && haversineMeters(a, b) <= 2;
 }
 
 type MapSelectionCardProps = {
-  selection: MapSelection;
+  selection: MapSelection | null;
   scheduledItems: ScheduledItem[];
   nearbyPlaces: NearbyPlace[];
   friendPins?: FriendArrivalPin[];
@@ -63,107 +91,291 @@ type MapSelectionCardProps = {
   hasArrived?: boolean;
   bottomInset: number;
   onClose: () => void;
+  /** Large screens: reopens the unified "You" card from the collapsed Health Bar. */
+  onOpenYou?: () => void;
+  /** Large screens: health bar + timer data integrated into the unified "You" card. */
+  healthBar?: MapHealthBarData;
   /** Sets the walking route to a point. */
   onWalkTo: (point: LatLngPoint) => void;
   onClearDestination: () => void;
   onReactToPin?: (pinId: string, reaction: PinReaction) => void;
   onCompareFriend?: (friend: FriendCompareTarget) => void;
   onInviteGoal?: (goal: ScheduledItem) => void;
-  /** Tablets: shown inside the docked map panel, under the health bar, instead of floating. */
-  docked?: boolean;
 };
 
 /**
- * The card that slides up over the bottom of the map when a pin or the
- * sprite is tapped, in place of the map's own pop-up. Closes with ✕, a tap
- * on empty map, or Android's back button.
+ * The card that appears over the map when a pin or the sprite is tapped (and
+ * defaults to the player's own summary card).
+ * - Phones: slides up along the bottom (separate from the top Health Bar).
+ * - Tablets: one unified floating card anchored at the bottom-left that
+ *   integrates the Health Bar & timer inside the "You" card and collapses
+ *   cleanly in place to the compact Health Bar when closed.
  */
 export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelectionCardProps) {
-  const { selection, scheduledItems, nearbyPlaces, friendPins = [], destination, bottomInset, onClose, docked = false } = props;
+  const {
+    selection,
+    scheduledItems,
+    nearbyPlaces,
+    friendPins = [],
+    destination,
+    bottomInset,
+    onClose,
+    onOpenYou,
+    healthBar,
+  } = props;
   const { t } = useTranslation();
-  const slide = useRef(new Animated.Value(0)).current;
+  const { isWide, windowWidth, windowHeight } = useScreenLayout();
+  const isLandscapeTablet = isWide && windowWidth > windowHeight;
+  const tabletCardWidth = Math.min(TABLET_CARD_WIDTH, windowWidth - TABLET_CARD_INSET * 2);
+  const hasUnifiedTabletCard = isWide && healthBar != null;
+  const reducedMotion = useReducedMotion();
+  const [renderedSelection, setRenderedSelection] = useState<MapSelection | null>(selection);
   const [reactorsTarget, setReactorsTarget] = useState<PinReactorsModalTarget | null>(null);
-  const key =
-    selection.kind === "goal" || selection.kind === "place" || selection.kind === "friendPin"
-      ? `${selection.kind}:${selection.id}`
-      : selection.kind;
+  const [cardSize, setCardSize] = useState({ width: 0, height: 0 });
+  const studyStartedAtMs = useStudySessionSelector((s) =>
+    hasUnifiedTabletCard && healthBar.isStudying ? s.startedAtMs : null,
+  );
 
-  // Slide in afresh for each new selection.
-  useEffect(() => {
-    slide.setValue(0);
-    Animated.spring(slide, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 5 }).start();
-  }, [key, slide]);
+  const isOpen = selection != null;
+  const nextKey = selectionKey(selection);
+  const prevKeyRef = useRef<string | null>(null);
+  const prevWideRef = useRef(isWide);
+  const hasMountedRef = useRef(false);
+  const isClosingRef = useRef(false);
+
+  const translateY = useSharedValue(!hasUnifiedTabletCard && selection && !reducedMotion ? PHONE_SLIDE_Y : 0);
+  const opacity = useSharedValue(hasUnifiedTabletCard ? 1 : 0);
+
+  const onCardLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setCardSize((prev) =>
+      prev.width === width && prev.height === height ? prev : { width, height },
+    );
+  }, []);
+
+  const clearIfStillClosed = useCallback(() => {
+    if (isClosingRef.current) {
+      isClosingRef.current = false;
+      setRenderedSelection(null);
+    }
+  }, []);
 
   useEffect(() => {
+    const isInitialMount = !hasMountedRef.current;
+    hasMountedRef.current = true;
+    const layoutChanged = prevWideRef.current !== isWide;
+    prevWideRef.current = isWide;
+
+    if (hasUnifiedTabletCard) {
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
+      isClosingRef.current = false;
+      setRenderedSelection(selection);
+      prevKeyRef.current = nextKey;
+      translateY.value = 0;
+      opacity.value = 1;
+      return;
+    }
+
+    // Phone behavior: slide up along the bottom when selected, slide down & unmount when closed.
+    if (selection) {
+      const sameOpenCard = !isInitialMount && !layoutChanged && prevKeyRef.current === nextKey && !isClosingRef.current;
+      if (sameOpenCard) return;
+
+      cancelAnimation(translateY);
+      cancelAnimation(opacity);
+
+      isClosingRef.current = false;
+      setRenderedSelection(selection);
+      prevKeyRef.current = nextKey;
+
+      if (reducedMotion) {
+        translateY.value = 0;
+        opacity.value = withTiming(1, { duration: 150 });
+        return;
+      }
+
+      translateY.value = PHONE_SLIDE_Y;
+      opacity.value = 0;
+      translateY.value = withSpring(0, PHONE_SPRING);
+      opacity.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
+      return;
+    }
+
+    if (prevKeyRef.current == null) {
+      isClosingRef.current = false;
+      setRenderedSelection(null);
+      return;
+    }
+
+    cancelAnimation(translateY);
+    cancelAnimation(opacity);
+
+    prevKeyRef.current = null;
+    isClosingRef.current = true;
+
+    if (reducedMotion) {
+      opacity.value = withTiming(0, { duration: 140 }, (finished) => {
+        if (finished) runOnJS(clearIfStillClosed)();
+      });
+      return;
+    }
+
+    translateY.value = withTiming(
+      PHONE_SLIDE_Y,
+      { duration: 180, easing: Easing.in(Easing.cubic) },
+      (finished) => {
+        if (finished) runOnJS(clearIfStillClosed)();
+      },
+    );
+    opacity.value = withTiming(0, { duration: 160, easing: Easing.in(Easing.quad) });
+  }, [
+    selection,
+    nextKey,
+    isWide,
+    hasUnifiedTabletCard,
+    reducedMotion,
+    translateY,
+    opacity,
+    clearIfStillClosed,
+  ]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       onClose();
       return true;
     });
     return () => sub.remove();
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
-  const goal = selection.kind === "goal" ? scheduledItems.find((item) => item.id === selection.id) : undefined;
-  const place = selection.kind === "place" ? nearbyPlaces.find((p) => p.id === selection.id) : undefined;
-  const friendPin = selection.kind === "friendPin" ? friendPins.find((p) => p.id === selection.id) : undefined;
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  const active = renderedSelection;
+  const goal = active?.kind === "goal" ? scheduledItems.find((item) => item.id === active.id) : undefined;
+  const place = active?.kind === "place" ? nearbyPlaces.find((p) => p.id === active.id) : undefined;
+  const friendPin = active?.kind === "friendPin" ? friendPins.find((p) => p.id === active.id) : undefined;
   const gone =
-    (selection.kind === "goal" && !goal) ||
-    (selection.kind === "place" && !place) ||
-    (selection.kind === "friendPin" && !friendPin) ||
-    (selection.kind === "destination" && !destination);
+    active != null &&
+    ((active.kind === "goal" && !goal) ||
+      (active.kind === "place" && !place) ||
+      (active.kind === "friendPin" && !friendPin) ||
+      (active.kind === "destination" && !destination));
 
   // The pin went away (goal removed, route cleared): nothing left to show.
   useEffect(() => {
-    if (gone) onClose();
-  }, [gone, onClose]);
-  if (gone) return null;
+    if (gone && selection) onClose();
+  }, [gone, selection, onClose]);
+
+  const showCollapsedHealthOnly = hasUnifiedTabletCard && (!active || gone);
+
+  if (!showCollapsedHealthOnly && (!active || gone)) {
+    return reactorsTarget ? (
+      <PinReactorsModal target={reactorsTarget} onClose={() => setReactorsTarget(null)} />
+    ) : null;
+  }
+
+  const showTabletStudyRing =
+    hasUnifiedTabletCard && (showCollapsedHealthOnly || active?.kind === "you");
+
+  const positionStyle = hasUnifiedTabletCard
+    ? {
+        position: "absolute" as const,
+        left: TABLET_CARD_INSET,
+        ...(isLandscapeTablet ? { width: tabletCardWidth } : { right: TABLET_CARD_INSET }),
+        bottom: bottomInset + TABLET_BOTTOM_OFFSET,
+      }
+    : {
+        position: "absolute" as const,
+        left: 12,
+        right: 12,
+        bottom: bottomInset + 12,
+      };
 
   return (
     <>
       <Animated.View
-        pointerEvents="box-none"
-        style={[
-          { opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) },
-          docked
-            ? null
-            : {
-                position: "absolute",
-                left: 12,
-                right: 12,
-                bottom: bottomInset + 12,
-                transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-              },
-        ]}
+        pointerEvents={hasUnifiedTabletCard || selection ? "auto" : "none"}
+        style={[animatedStyle, positionStyle]}
       >
-        <View
-          className={docked ? "mt-3 border-t border-neutral-100 pt-3" : "rounded-3xl bg-white px-4 pb-4 pt-4"}
-          style={docked ? undefined : CARD_SHADOW}
-        >
-          <Pressable
-            onPress={onClose}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={t("map.card.close")}
-            className={
-              docked
-                ? "absolute right-0 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
-                : "absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
-            }
-          >
-            <Ionicons name="close" size={16} color="#404040" />
-          </Pressable>
-
-          {goal ? <GoalBody goal={goal} {...props} onShowReactors={setReactorsTarget} /> : null}
-          {selection.kind === "you" ? (
-            <YouBody
-              location={props.location}
-              destination={destination}
-              hasArrived={props.hasArrived}
-              onClearDestination={props.onClearDestination}
+        <View className="relative" style={{ overflow: "visible" }} onLayout={onCardLayout}>
+          {showTabletStudyRing && healthBar ? (
+            <StudyProgressRingSkia
+              width={cardSize.width}
+              height={cardSize.height}
+              isStudying={healthBar.isStudying}
+              studyStartedAtMs={studyStartedAtMs}
+              active={healthBar.screenFocused}
+              borderRadius={TABLET_CARD_RADIUS}
             />
           ) : null}
-          {selection.kind === "destination" && destination ? <DestinationBody {...props} destination={destination} /> : null}
-          {place ? <PlaceBody place={place} {...props} /> : null}
-          {friendPin ? <FriendPinBody pin={friendPin} {...props} onShowReactors={setReactorsTarget} /> : null}
+
+          <View className="rounded-3xl bg-white px-4 pb-4 pt-4" style={CARD_SHADOW}>
+            {showCollapsedHealthOnly && healthBar ? (
+              <HealthBarSection
+                {...healthBar}
+                headerRight={
+                  onOpenYou ? (
+                    <Pressable
+                      onPress={() => {
+                        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        onOpenYou();
+                      }}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("map.markers.you")}
+                      className="flex-row items-center gap-1 rounded-full bg-neutral-100 px-2.5 py-1 active:opacity-75"
+                    >
+                      <Text style={{ fontFamily: Pixelify.bold, fontSize: 11, color: INK }}>
+                        {t("map.markers.you")}
+                      </Text>
+                      <Ionicons name="chevron-up" size={13} color="#525252" />
+                    </Pressable>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <>
+                <Pressable
+                  onPress={onClose}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("map.card.close")}
+                  className="absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+                >
+                  <Ionicons name="close" size={16} color="#404040" />
+                </Pressable>
+
+                {goal ? <GoalBody goal={goal} {...props} onShowReactors={setReactorsTarget} /> : null}
+                {active?.kind === "you" ? (
+                  <YouBody
+                    location={props.location}
+                    destination={destination}
+                    hasArrived={props.hasArrived}
+                    onClearDestination={props.onClearDestination}
+                    wideCheckHealth={hasUnifiedTabletCard && !isLandscapeTablet}
+                    healthSection={
+                      hasUnifiedTabletCard && healthBar ? (
+                        <View className="mt-3">
+                          <HealthBarSection {...healthBar} />
+                        </View>
+                      ) : null
+                    }
+                  />
+                ) : null}
+                {active?.kind === "destination" && destination ? (
+                  <DestinationBody {...props} destination={destination} />
+                ) : null}
+                {place ? <PlaceBody place={place} {...props} /> : null}
+                {friendPin ? (
+                  <FriendPinBody pin={friendPin} {...props} onShowReactors={setReactorsTarget} />
+                ) : null}
+              </>
+            )}
+          </View>
         </View>
       </Animated.View>
 
@@ -465,11 +677,15 @@ function YouBody({
   destination,
   hasArrived = false,
   onClearDestination,
+  healthSection,
+  wideCheckHealth = false,
 }: {
   location: LocationCoords | null;
   destination: LatLngPoint | null;
   hasArrived?: boolean;
   onClearDestination: () => void;
+  healthSection?: ReactNode;
+  wideCheckHealth?: boolean;
 }) {
   const { t } = useTranslation();
   const { profile } = useProfile();
@@ -498,6 +714,7 @@ function YouBody({
         titlePlus={isPlus}
         subtitle={t(moving ? "map.card.walking" : "map.card.standingStill")}
       />
+      {healthSection}
       <SpriteStatsRow
         steps={steps}
         milesText={milesText}
@@ -543,10 +760,19 @@ function YouBody({
                 onPress={openHealthStatus}
                 accessibilityRole="button"
                 accessibilityLabel={t("map.statsCard.checkHealth")}
-                className="items-center justify-center rounded-xl px-3 py-2.5 active:opacity-85"
+                className={
+                  wideCheckHealth
+                    ? "min-w-[168px] flex-row items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 active:opacity-85"
+                    : "items-center justify-center rounded-xl px-3 py-2.5 active:opacity-85"
+                }
                 style={{ backgroundColor: "#ecfdf5", borderWidth: 1.5, borderColor: "#bbf7d0" }}
               >
                 <Ionicons name="heart-outline" size={16} color={TICK_GREEN} />
+                {wideCheckHealth ? (
+                  <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: TICK_GREEN }}>
+                    {t("map.statsCard.checkHealth")}
+                  </Text>
+                ) : null}
               </Pressable>
             </View>
           </>
@@ -565,7 +791,11 @@ function YouBody({
             <Pressable
               onPress={openHealthStatus}
               accessibilityRole="button"
-              className="rounded-xl px-4 py-2.5 active:opacity-85"
+              className={
+                wideCheckHealth
+                  ? "min-w-[200px] items-center justify-center rounded-xl px-8 py-2.5 active:opacity-85"
+                  : "rounded-xl px-4 py-2.5 active:opacity-85"
+              }
               style={{ backgroundColor: "#ecfdf5", borderWidth: 1.5, borderColor: "#bbf7d0" }}
             >
               <Text style={{ fontFamily: Pixelify.bold, fontSize: 13, color: TICK_GREEN }}>
