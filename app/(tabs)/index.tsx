@@ -1,5 +1,5 @@
 import { useIsFocused } from "@react-navigation/native";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,9 +12,23 @@ import { CoopFriendPickerModal } from "@/components/schedule/CoopFriendPickerMod
 import { useDestinationTracking } from "@/hooks/useDestinationTracking";
 import { useDistanceOdometer } from "@/hooks/useDistanceOdometer";
 import { useFusedLocation } from "@/hooks/useFusedLocation";
-import { useFriendArrivalPins, useMyArrivalPins, type PinReaction } from "@/lib/arrivalPins";
+import { useAccount } from "@/lib/account";
+import {
+  useFriendArrivalPins,
+  useMyArrivalPins,
+  type FriendArrivalPin,
+  type PinReaction,
+} from "@/lib/arrivalPins";
+import { useMyLook } from "@/lib/avatarLook";
+import { useIsPlus } from "@/lib/billing";
 import { useNearbyCoopFriends, type CoopInvitePayload } from "@/lib/coop";
 import { dayKey } from "@/lib/dayKey";
+import {
+  buildDevFriendPins,
+  isDevFriendPinId,
+  toggleDevPinReaction,
+  useDevMapUsersEnabled,
+} from "@/lib/devMapUsers";
 import { getGameStats, useGameStatsSelector } from "@/lib/gameStats";
 import { haversineMeters, type LatLngPoint } from "@/lib/geo";
 import {
@@ -27,6 +41,7 @@ import {
   noopNearbyPlacesProvider,
   type NearbyPlace,
 } from "@/lib/nearbyPlacesProvider";
+import { useProfile } from "@/lib/profileStore";
 import { useScheduledItems, type ScheduledItem } from "@/lib/scheduleStore";
 import {
   setStudyCoopPartner,
@@ -78,6 +93,38 @@ export default function MapScreen() {
   });
   const { pins: friendPins, react: reactToPin, refresh: refreshFriendPins } = useFriendArrivalPins(isFocused);
   const { pins: myArrivalPins } = useMyArrivalPins(isFocused);
+  const devMapUsersEnabled = useDevMapUsersEnabled();
+  const account = useAccount();
+  const { profile } = useProfile();
+  const myLook = useMyLook();
+  const isPlus = useIsPlus();
+  const [devFriendPins, setDevFriendPins] = useState<FriendArrivalPin[]>([]);
+  const devAnchorRef = useRef<LatLngPoint | null>(null);
+
+  const devFallbackAnchor = useMemo<LatLngPoint | null>(() => {
+    if (gpsLocation) return { latitude: gpsLocation.latitude, longitude: gpsLocation.longitude };
+    if (profile.home) return { latitude: profile.home.latitude, longitude: profile.home.longitude };
+    if (scheduledItems[0]) {
+      return { latitude: scheduledItems[0].latitude, longitude: scheduledItems[0].longitude };
+    }
+    return null;
+  }, [gpsLocation, profile.home, scheduledItems]);
+
+  useEffect(() => {
+    if (!devMapUsersEnabled) {
+      devAnchorRef.current = null;
+      setDevFriendPins([]);
+      return;
+    }
+    if (devAnchorRef.current || !devFallbackAnchor) return;
+    devAnchorRef.current = devFallbackAnchor;
+    setDevFriendPins(buildDevFriendPins(devFallbackAnchor));
+  }, [devMapUsersEnabled, devFallbackAnchor]);
+
+  const allFriendPins = useMemo(
+    () => (devFriendPins.length > 0 ? [...friendPins, ...devFriendPins] : friendPins),
+    [friendPins, devFriendPins],
+  );
 
   const {
     destination,
@@ -213,9 +260,21 @@ export default function MapScreen() {
 
   const handleReactToPin = useCallback(
     (pinId: string, reaction: PinReaction) => {
+      if (isDevFriendPinId(pinId)) {
+        setDevFriendPins((prev) =>
+          toggleDevPinReaction(prev, pinId, reaction, {
+            userId: account.userId ?? "dev-me",
+            username: account.username ?? "me",
+            displayName: profile.displayName || account.username || "You",
+            look: myLook,
+            isPlus,
+          }),
+        );
+        return;
+      }
       void reactToPin(pinId, reaction);
     },
-    [reactToPin],
+    [reactToPin, account.userId, account.username, profile.displayName, myLook, isPlus],
   );
 
   const handleCloseCompare = useCallback(() => setCompareFriend(null), []);
@@ -273,7 +332,7 @@ export default function MapScreen() {
         showStraightLine={routeLine === "straight"}
         nearbyPlaces={nearbyPlaces}
         scheduledItems={scheduledItems}
-        friendPins={friendPins}
+        friendPins={allFriendPins}
         onSetDestination={handleSetDestination}
         onSelect={handleSelect}
       />
@@ -286,7 +345,7 @@ export default function MapScreen() {
             selection={selection}
             scheduledItems={scheduledItems}
             nearbyPlaces={nearbyPlaces}
-            friendPins={friendPins}
+            friendPins={allFriendPins}
             myPins={myArrivalPins}
             location={gpsLocation}
             destination={destination}

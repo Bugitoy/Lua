@@ -10,6 +10,7 @@ import { resetLook, setDevXpBonus } from "@/lib/achievementsStore";
 import { showAppNotice } from "@/lib/appAlert";
 import { setDevPreviewPlus, useBilling } from "@/lib/billing";
 import { dayKey } from "@/lib/dayKey";
+import { setDevMapUsersEnabled, useDevMapUsersEnabled } from "@/lib/devMapUsers";
 import i18n from "@/lib/i18n";
 import { devUnlockRestModeDay, useRestMode } from "@/lib/restMode";
 
@@ -23,6 +24,7 @@ type DevXpControlsProps = {
 export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
   const billing = useBilling();
   const restMode = useRestMode();
+  const devMapUsers = useDevMapUsersEnabled();
   const today = dayKey();
   const restLockedToday =
     (restMode.active && restMode.activatedDay === today) ||
@@ -129,6 +131,29 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
           </Pressable>
         </>
       ) : null}
+      <Pressable
+        onPress={() => {
+          const next = !devMapUsers;
+          setDevMapUsersEnabled(next);
+          if (next) router.navigate("/(tabs)");
+        }}
+        className="items-center justify-center rounded-xl border active:opacity-70"
+        style={{
+          height: 36,
+          backgroundColor: devMapUsers ? ACH.greenTile : ACH.card,
+          borderColor: devMapUsers ? ACH.green : ACH.border,
+        }}
+      >
+        <Text
+          className="text-xs"
+          style={{
+            fontFamily: Pixelify.semibold,
+            color: devMapUsers ? ACH.green : ACH.text,
+          }}
+        >
+          {devMapUsers ? "Hide demo users on map (dev)" : "Show demo users on map (dev)"}
+        </Text>
+      </Pressable>
       <Pressable
         onPress={() => {
           // Fires in 5 s so there's time to leave the app and see the status-bar icon.
