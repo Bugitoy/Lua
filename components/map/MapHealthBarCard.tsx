@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { memo, useState } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, Pressable, Text, View } from "react-native";
 
@@ -12,7 +12,7 @@ import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { NearbyCoopFriend } from "@/lib/coop";
 import { useRestMode } from "@/lib/restMode";
-import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH, useScreenLayout } from "@/lib/screenLayout";
+import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH } from "@/lib/screenLayout";
 import { useStudySessionSelector } from "@/lib/studySession";
 
 type MapHealthBarCardProps = {
@@ -30,8 +30,14 @@ type MapHealthBarCardProps = {
   screenFocused?: boolean;
   onBeginStudy?: () => void;
   onStopStudy?: () => void;
-  /** Bottom safe-area inset; on landscape tablets the card sits at the bottom. */
+  /**
+   * Tablets: dock the card in the map's bottom-left corner as one panel, with
+   * `children` (the selected pin's details) below the health bar.
+   */
+  docked?: boolean;
+  /** Bottom safe-area inset, for the docked panel. */
   bottomInset?: number;
+  children?: ReactNode;
 };
 
 function formatStudyElapsed(ms: number): string {
@@ -74,10 +80,11 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
   screenFocused = true,
   onBeginStudy,
   onStopStudy,
+  docked = false,
   bottomInset = 0,
+  children,
 }: MapHealthBarCardProps) {
   const { t } = useTranslation();
-  const { isWide, isExpanded } = useScreenLayout();
   const restMode = useRestMode();
   const resting = restMode.active;
   const studyStartedAtMs = useStudySessionSelector((s) => (isStudying ? s.startedAtMs : null));
@@ -93,23 +100,20 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
     );
   };
 
-  // Phones: centred under the top bar. Portrait tablets: the top of the left-hand
-  // map panel. Landscape tablets: bottom right, in a row with the selection card.
-  const frame = isExpanded
-    ? { position: "absolute" as const, right: MAP_PANEL_LEFT, bottom: bottomInset + 12 }
-    : isWide
-      ? { paddingLeft: MAP_PANEL_LEFT }
-      : undefined;
-
+  // Phones: centred under the top bar. Tablets (docked): one panel in the bottom-left corner.
   return (
     <View
-      className={isExpanded ? undefined : isWide ? "mt-2 items-start" : "mt-2 items-center px-4"}
-      style={frame}
+      className={docked ? undefined : "mt-2 items-center px-4"}
+      style={
+        docked
+          ? { position: "absolute", left: MAP_PANEL_LEFT, bottom: bottomInset + 12, width: MAP_PANEL_WIDTH }
+          : undefined
+      }
       pointerEvents="auto"
     >
       <View
-        className={isWide ? "relative" : "relative w-full max-w-[340px]"}
-        style={[{ overflow: "visible" }, isWide ? { width: MAP_PANEL_WIDTH } : null]}
+        className={docked ? "relative" : "relative w-full max-w-[340px]"}
+        style={{ overflow: "visible" }}
         onLayout={onCardLayout}
       >
         <StudyProgressRingSkia
@@ -121,7 +125,7 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
         />
 
         <View
-          className="rounded-2xl bg-white p-3"
+          className={docked ? "rounded-2xl bg-white p-4" : "rounded-2xl bg-white p-3"}
           style={{
             shadowColor: "#000",
             shadowOffset: { width: 0, height: 4 },
@@ -241,6 +245,8 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
               ) : null}
             </View>
           ) : null}
+
+          {children}
         </View>
       </View>
     </View>

@@ -35,10 +35,13 @@ import {
   useStudySessionSelector,
   type TimerMode,
 } from "@/lib/studySession";
+import { useScreenLayout } from "@/lib/screenLayout";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
+  // Tablets dock the health bar and the selected pin's card as one bottom-left panel.
+  const { isWide } = useScreenLayout();
   const healthRatio = useGameStatsSelector((s) => s.healthRatio);
   const activeStudyGoalId = useStudySessionSelector((s) =>
     s.startedAtMs != null ? s.activeGoalId : null,
@@ -235,6 +238,27 @@ export default function MapScreen() {
     });
   }, []);
 
+  const selectionCard = selection ? (
+    <MapSelectionCard
+      selection={selection}
+      scheduledItems={scheduledItems}
+      nearbyPlaces={nearbyPlaces}
+      friendPins={friendPins}
+      myPins={myArrivalPins}
+      location={gpsLocation}
+      destination={destination}
+      hasArrived={hasArrived}
+      bottomInset={insets.bottom}
+      onClose={closeSelection}
+      onWalkTo={handleSetDestination}
+      onClearDestination={clearDestination}
+      onReactToPin={handleReactToPin}
+      onCompareFriend={setCompareFriend}
+      onInviteGoal={handleInviteGoalFromMap}
+      docked={isWide}
+    />
+  ) : null;
+
   return (
     <View className="flex-1 bg-neutral-100">
       <GeoMapView
@@ -263,26 +287,11 @@ export default function MapScreen() {
           onBeginStudy={studyCalloutGoal ? handleBeginStudy : undefined}
           onStopStudy={handleStopStudy}
           bottomInset={insets.bottom}
-        />
-        {selection ? (
-          <MapSelectionCard
-            selection={selection}
-            scheduledItems={scheduledItems}
-            nearbyPlaces={nearbyPlaces}
-            friendPins={friendPins}
-            myPins={myArrivalPins}
-            location={gpsLocation}
-            destination={destination}
-            hasArrived={hasArrived}
-            bottomInset={insets.bottom}
-            onClose={closeSelection}
-            onWalkTo={handleSetDestination}
-            onClearDestination={clearDestination}
-            onReactToPin={handleReactToPin}
-            onCompareFriend={setCompareFriend}
-            onInviteGoal={handleInviteGoalFromMap}
-          />
-        ) : null}
+          docked={isWide}
+        >
+          {isWide ? selectionCard : null}
+        </MapHealthBarCard>
+        {isWide ? null : selectionCard}
       </View>
 
       <FriendCompareModal

@@ -34,13 +34,19 @@ import { distanceFromSpriteMeters, formatWalkingEta, walkingEtaMinutes } from "@
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
 import { useProfile } from "@/lib/profileStore";
 import type { ScheduledItem } from "@/lib/scheduleStore";
-import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH, useScreenLayout } from "@/lib/screenLayout";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 
 const INK = "#171717";
 const MUTED = "#737373";
 const TICK_GREEN = "#15803d";
 const METERS_PER_MILE = 1609.344;
+const CARD_SHADOW = {
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 6 },
+  shadowOpacity: 0.16,
+  shadowRadius: 16,
+  elevation: 10,
+} as const;
 
 function isSamePoint(a: LatLngPoint | null | undefined, b: LatLngPoint | null | undefined): boolean {
   return a != null && b != null && haversineMeters(a, b) <= 2;
@@ -63,6 +69,8 @@ type MapSelectionCardProps = {
   onReactToPin?: (pinId: string, reaction: PinReaction) => void;
   onCompareFriend?: (friend: FriendCompareTarget) => void;
   onInviteGoal?: (goal: ScheduledItem) => void;
+  /** Tablets: shown inside the docked map panel, under the health bar, instead of floating. */
+  docked?: boolean;
 };
 
 /**
@@ -71,9 +79,8 @@ type MapSelectionCardProps = {
  * on empty map, or Android's back button.
  */
 export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelectionCardProps) {
-  const { selection, scheduledItems, nearbyPlaces, friendPins = [], destination, bottomInset, onClose } = props;
+  const { selection, scheduledItems, nearbyPlaces, friendPins = [], destination, bottomInset, onClose, docked = false } = props;
   const { t } = useTranslation();
-  const { isWide } = useScreenLayout();
   const slide = useRef(new Animated.Value(0)).current;
   const [reactorsTarget, setReactorsTarget] = useState<PinReactorsModalTarget | null>(null);
   const key =
@@ -114,32 +121,33 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
     <>
       <Animated.View
         pointerEvents="box-none"
-        style={{
-          position: "absolute",
-          // Phones: across the bottom. Tablets: the bottom of the left-hand map panel.
-          left: isWide ? MAP_PANEL_LEFT : 12,
-          ...(isWide ? { width: MAP_PANEL_WIDTH } : { right: 12 }),
-          bottom: bottomInset + 12,
-          opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }),
-          transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-        }}
+        style={[
+          { opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) },
+          docked
+            ? null
+            : {
+                position: "absolute",
+                left: 12,
+                right: 12,
+                bottom: bottomInset + 12,
+                transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
+              },
+        ]}
       >
         <View
-          className="rounded-3xl bg-white px-4 pb-4 pt-4"
-          style={{
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 6 },
-            shadowOpacity: 0.16,
-            shadowRadius: 16,
-            elevation: 10,
-          }}
+          className={docked ? "mt-3 border-t border-neutral-100 pt-3" : "rounded-3xl bg-white px-4 pb-4 pt-4"}
+          style={docked ? undefined : CARD_SHADOW}
         >
           <Pressable
             onPress={onClose}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={t("map.card.close")}
-            className="absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+            className={
+              docked
+                ? "absolute right-0 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+                : "absolute right-3 top-3 z-10 size-8 items-center justify-center rounded-full bg-neutral-100 active:opacity-70"
+            }
           >
             <Ionicons name="close" size={16} color="#404040" />
           </Pressable>
