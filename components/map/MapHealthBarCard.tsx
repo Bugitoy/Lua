@@ -12,6 +12,7 @@ import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN } from "@/constants/mapAssets";
 import type { NearbyCoopFriend } from "@/lib/coop";
 import { useRestMode } from "@/lib/restMode";
+import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH, useScreenLayout } from "@/lib/screenLayout";
 import { useStudySessionSelector } from "@/lib/studySession";
 
 type MapHealthBarCardProps = {
@@ -73,6 +74,7 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
   onStopStudy,
 }: MapHealthBarCardProps) {
   const { t } = useTranslation();
+  const { isWide } = useScreenLayout();
   const restMode = useRestMode();
   const resting = restMode.active;
   const studyStartedAtMs = useStudySessionSelector((s) => (isStudying ? s.startedAtMs : null));
@@ -89,10 +91,15 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
   };
 
   return (
-    <View className="mt-2 items-center px-4" pointerEvents="auto">
+    // Phones: centred under the top bar. Tablets: the top of the left-hand map panel.
+    <View
+      className={isWide ? "mt-2 items-start" : "mt-2 items-center px-4"}
+      style={isWide ? { paddingLeft: MAP_PANEL_LEFT } : undefined}
+      pointerEvents="auto"
+    >
       <View
-        className="relative w-full max-w-[340px]"
-        style={{ overflow: "visible" }}
+        className={isWide ? "relative" : "relative w-full max-w-[340px]"}
+        style={[{ overflow: "visible" }, isWide ? { width: MAP_PANEL_WIDTH } : null]}
         onLayout={onCardLayout}
       >
         <StudyProgressRingSkia

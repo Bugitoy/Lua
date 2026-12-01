@@ -34,6 +34,7 @@ import { distanceFromSpriteMeters, formatWalkingEta, walkingEtaMinutes } from "@
 import type { NearbyPlace } from "@/lib/nearbyPlacesProvider";
 import { useProfile } from "@/lib/profileStore";
 import type { ScheduledItem } from "@/lib/scheduleStore";
+import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH, useScreenLayout } from "@/lib/screenLayout";
 import { useWalkingRoute } from "@/lib/walkingRoute";
 
 const INK = "#171717";
@@ -72,6 +73,7 @@ type MapSelectionCardProps = {
 export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelectionCardProps) {
   const { selection, scheduledItems, nearbyPlaces, friendPins = [], destination, bottomInset, onClose } = props;
   const { t } = useTranslation();
+  const { isWide } = useScreenLayout();
   const slide = useRef(new Animated.Value(0)).current;
   const [reactorsTarget, setReactorsTarget] = useState<PinReactorsModalTarget | null>(null);
   const key =
@@ -114,8 +116,9 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
         pointerEvents="box-none"
         style={{
           position: "absolute",
-          left: 12,
-          right: 12,
+          // Phones: across the bottom. Tablets: the bottom of the left-hand map panel.
+          left: isWide ? MAP_PANEL_LEFT : 12,
+          ...(isWide ? { width: MAP_PANEL_WIDTH } : { right: 12 }),
           bottom: bottomInset + 12,
           opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }),
           transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],

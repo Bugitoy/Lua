@@ -16,7 +16,7 @@ import { useMapPinBitmap } from "@/components/map/mapPinMarker";
 import { Pixelify } from "@/constants/fonts";
 import { LUA_GREEN, MAP_REGION_DELTA } from "@/constants/mapAssets";
 import { reverseGeocode, type NearbyPlace } from "@/lib/nearbyPlacesProvider";
-import { useScreenLayout } from "@/lib/screenLayout";
+import { MAP_PANEL_LEFT, MAP_PANEL_WIDTH, useScreenLayout } from "@/lib/screenLayout";
 
 /** Zoomed-out fallback when we have neither GPS nor a previous pick. */
 const WORLD_REGION_DELTA = 60;
@@ -204,7 +204,7 @@ export function MapLocationPicker({
 
       <View
         className={`absolute left-3 flex-row items-center rounded-2xl bg-white px-4 py-3 ${isWide ? "" : "right-3"}`}
-        style={[styles.shadow, { top: insets.top + 8 }, isWide ? { width: TABLET_CARD_WIDTH } : null]}
+        style={[styles.shadow, { top: insets.top + 8 }, isWide ? { width: MAP_PANEL_WIDTH } : null]}
       >
         <Pressable
           onPress={onCancel}
@@ -253,8 +253,8 @@ export function MapLocationPicker({
           isWide
             ? {
                 bottom: Math.max(insets.bottom, 16) + 16,
-                left: TABLET_CARD_LEFT,
-                width: TABLET_CARD_WIDTH,
+                left: MAP_PANEL_LEFT,
+                width: MAP_PANEL_WIDTH,
               }
             : { paddingBottom: Math.max(insets.bottom, 16) + 12 },
         ]}
@@ -287,10 +287,6 @@ export function MapLocationPicker({
     </View>
   );
 }
-
-/** On tablets both cards float at the left edge (left-3 = 12 dp) with the same width. */
-const TABLET_CARD_LEFT = 12;
-const TABLET_CARD_WIDTH = 440;
 
 const styles = StyleSheet.create({
   pinWrap: {

@@ -21,6 +21,12 @@ export const WIDE_MAX_WIDTH = 1120;
 export const DIALOG_MAX_WIDTH = 560;
 /** Space kept between a tablet dialog and the screen edges. */
 export const DIALOG_SCREEN_MARGIN = 24;
+/**
+ * Cards floating over a full-screen map on tablets (the Map tab, the place picker):
+ * stacked as a left-hand panel this wide, this far from the left edge.
+ */
+export const MAP_PANEL_WIDTH = 440;
+export const MAP_PANEL_LEFT = 12;
 
 /**
  * Width of a sheet on screen: the full window on phones, the centred dialog on tablets.
