@@ -1,5 +1,6 @@
+import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { ACH } from "@/components/achievements/theme";
 import { XP_STOPS } from "@/components/achievements/unlockRoute";
@@ -128,6 +129,29 @@ export function DevXpControls({ statsXp, devXpBonus }: DevXpControlsProps) {
           </Pressable>
         </>
       ) : null}
+      <Pressable
+        onPress={() => {
+          // Fires in 5 s so there's time to leave the app and see the status-bar icon.
+          void Notifications.scheduleNotificationAsync({
+            content: {
+              title: "Luarly test notification",
+              body: "Checking how the notification icon looks.",
+              data: { kind: "test" },
+            },
+            trigger: {
+              type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+              seconds: 5,
+              ...(Platform.OS === "android" ? { channelId: "goal-check-ins" } : {}),
+            },
+          });
+        }}
+        className="items-center justify-center rounded-xl border active:opacity-70"
+        style={{ height: 36, backgroundColor: ACH.card, borderColor: ACH.border }}
+      >
+        <Text className="text-xs" style={{ fontFamily: Pixelify.semibold, color: ACH.text }}>
+          Send test notification in 5 s (dev)
+        </Text>
+      </Pressable>
       {restLockedToday ? (
         <Pressable
           onPress={devUnlockRestModeDay}
