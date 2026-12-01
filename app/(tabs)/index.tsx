@@ -262,6 +262,7 @@ export default function MapScreen() {
           screenFocused={isFocused}
           onBeginStudy={studyCalloutGoal ? handleBeginStudy : undefined}
           onStopStudy={handleStopStudy}
+          bottomInset={insets.bottom}
         />
         {selection ? (
           <MapSelectionCard

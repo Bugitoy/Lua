@@ -30,6 +30,8 @@ type MapHealthBarCardProps = {
   screenFocused?: boolean;
   onBeginStudy?: () => void;
   onStopStudy?: () => void;
+  /** Bottom safe-area inset; on landscape tablets the card sits at the bottom. */
+  bottomInset?: number;
 };
 
 function formatStudyElapsed(ms: number): string {
@@ -72,9 +74,10 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
   screenFocused = true,
   onBeginStudy,
   onStopStudy,
+  bottomInset = 0,
 }: MapHealthBarCardProps) {
   const { t } = useTranslation();
-  const { isWide } = useScreenLayout();
+  const { isWide, isExpanded } = useScreenLayout();
   const restMode = useRestMode();
   const resting = restMode.active;
   const studyStartedAtMs = useStudySessionSelector((s) => (isStudying ? s.startedAtMs : null));
@@ -90,11 +93,18 @@ export const MapHealthBarCard = memo(function MapHealthBarCard({
     );
   };
 
+  // Phones: centred under the top bar. Portrait tablets: the top of the left-hand
+  // map panel. Landscape tablets: bottom right, in a row with the selection card.
+  const frame = isExpanded
+    ? { position: "absolute" as const, right: MAP_PANEL_LEFT, bottom: bottomInset + 12 }
+    : isWide
+      ? { paddingLeft: MAP_PANEL_LEFT }
+      : undefined;
+
   return (
-    // Phones: centred under the top bar. Tablets: the top of the left-hand map panel.
     <View
-      className={isWide ? "mt-2 items-start" : "mt-2 items-center px-4"}
-      style={isWide ? { paddingLeft: MAP_PANEL_LEFT } : undefined}
+      className={isExpanded ? undefined : isWide ? "mt-2 items-start" : "mt-2 items-center px-4"}
+      style={frame}
       pointerEvents="auto"
     >
       <View
