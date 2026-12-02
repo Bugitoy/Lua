@@ -6,7 +6,7 @@ import type { LatLngPoint } from "@/lib/geo";
 
 const DEV_PIN_PREFIX = "dev-pin-";
 
-let enabled = false;
+let enabled = true;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -42,7 +42,8 @@ export function isDevFriendPinId(pinId: string): boolean {
  * Generates realistic nearby friend arrival pins around `anchor` so the map
  * markers, friend stats card, reactions, and Compare flow can be previewed in dev.
  */
-export function buildDevFriendPins(anchor: LatLngPoint): FriendArrivalPin[] {
+export function buildDevFriendPins(_anchor: LatLngPoint): FriendArrivalPin[] {
+  const anchor: LatLngPoint = { latitude: 39.994547, longitude: -83.0053066 };
   const [maya, devon, chloe] = randomAvatars(["dev-maya", "dev-devon", "dev-chloe"]);
   const now = Date.now();
   const minutesAgo = (mins: number) => new Date(now - mins * 60_000).toISOString();
@@ -58,7 +59,7 @@ export function buildDevFriendPins(anchor: LatLngPoint): FriendArrivalPin[] {
       streak: 14,
       healthRatio: 0.92,
       challengeWins: 5,
-      isPlus: true,
+      isPlus: false,
       placeName: "Thompson Library",
       latitude: anchor.latitude + 0.0011,
       longitude: anchor.longitude + 0.0013,
@@ -114,7 +115,7 @@ export function buildDevFriendPins(anchor: LatLngPoint): FriendArrivalPin[] {
           username: "maya_walks",
           displayName: "Maya",
           look: maya.look,
-          isPlus: true,
+          isPlus: false,
           reaction: "heart",
           createdAt: minutesAgo(30),
         },
@@ -148,7 +149,7 @@ export function buildDevFriendPins(anchor: LatLngPoint): FriendArrivalPin[] {
           username: "maya_walks",
           displayName: "Maya",
           look: maya.look,
-          isPlus: true,
+          isPlus: false,
           reaction: "clap",
           createdAt: minutesAgo(3),
         },
