@@ -92,11 +92,12 @@ function choiceFromRule(rule: RepeatRule | null): RepeatChoice {
   return { ...DEFAULT_REPEAT_CHOICE, preset };
 }
 
-/** Apple iOS `UISheetPresentationController` curve: swift lift with a long, fluid settle. */
-const IOS_SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
-const ENTER_BACKDROP_MS = 360;
-const ENTER_SHEET_MS = 440;
-const EXIT_MS = 300;
+/** Smooth ease-out-quintic curve: visibly glides from the bottom edge without teleporting. */
+const SHEET_ENTER_EASING = Easing.bezier(0.22, 1, 0.36, 1);
+const SHEET_EXIT_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const ENTER_BACKDROP_MS = 320;
+const ENTER_SHEET_MS = 400;
+const EXIT_MS = 280;
 
 type FieldKey = "when" | "title" | "note" | "location";
 
@@ -325,48 +326,77 @@ function AddScheduleSheet({
   const fieldY = useRef<Partial<Record<FieldKey, number>>>({});
   const focusedField = useRef<FieldKey | null>(null);
 
-  // Smooth Apple-style UI-thread backdrop fade + fluid bottom-sheet glide.
-  // Waits for the sheet's exact measured height & initial native Dialog mount
-  // so every frame from bottom edge to resting position runs smoothly with no dropped frames.
-  const fallbackTravel = Math.round(Dimensions.get("window").height * 0.85);
+  // Smooth UI-thread backdrop fade + fluid bottom-sheet glide.
+  // Waits for BOTH native Modal `onShow` (Android Dialog surface attached & visible)
+  // and `onSheetLayout` (exact measured height), plus a 2-frame settle so frame 1 of
+  // the slide starts cleanly at the bottom edge instead of dropping the first ~100ms.
+  const fallbackTravel = Math.round(Dimensions.get("window").height * 0.92);
   const sheetHeightRef = useRef(0);
+  const modalShownRef = useRef(Platform.OS !== "android");
+  const layoutReadyRef = useRef(false);
   const enteredRef = useRef(false);
   const visibleRef = useRef(visible);
   visibleRef.current = visible;
   const backdropProgress = useSharedValue(0);
-  const sheetOffset = useSharedValue(0);
-  const sheetOpacity = useSharedValue(0);
+  const sheetOffset = useSharedValue(reduceMotion ? 0 : fallbackTravel);
+  const sheetOpacity = useSharedValue(reduceMotion ? 0 : 1);
+
+  const startEnterAnimation = useCallback(() => {
+    if (enteredRef.current || !visibleRef.current) return;
+    if (!layoutReadyRef.current || !modalShownRef.current) return;
+    enteredRef.current = true;
+
+    if (reduceMotion) {
+      sheetOffset.value = 0;
+      sheetOpacity.value = withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) });
+      backdropProgress.value = withTiming(1, { duration: 140, easing: Easing.out(Easing.quad) });
+      return;
+    }
+
+    const travel = sheetHeightRef.current > 0 ? sheetHeightRef.current : fallbackTravel;
+    sheetOffset.value = travel;
+    sheetOpacity.value = 1;
+    // Double-rAF lets the native Dialog + GPU texture settle before starting the slide.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!visibleRef.current) return;
+        backdropProgress.value = withTiming(1, {
+          duration: ENTER_BACKDROP_MS,
+          easing: Easing.out(Easing.cubic),
+        });
+        sheetOffset.value = withTiming(0, {
+          duration: ENTER_SHEET_MS,
+          easing: SHEET_ENTER_EASING,
+        });
+      });
+    });
+  }, [backdropProgress, fallbackTravel, reduceMotion, sheetOffset, sheetOpacity]);
+
+  const onModalShow = useCallback(() => {
+    modalShownRef.current = true;
+    startEnterAnimation();
+  }, [startEnterAnimation]);
 
   const onSheetLayout = useCallback(
     (e: LayoutChangeEvent) => {
       const h = Math.ceil(e.nativeEvent.layout.height);
       if (h > 0) sheetHeightRef.current = h;
-      if (enteredRef.current || !visibleRef.current) return;
-      enteredRef.current = true;
-
-      if (reduceMotion) {
-        sheetOffset.value = 0;
-        sheetOpacity.value = 1;
-        backdropProgress.value = withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) });
-        return;
-      }
-
-      sheetOffset.value = h > 0 ? h : fallbackTravel;
-      sheetOpacity.value = 1;
-      requestAnimationFrame(() => {
-        if (!visibleRef.current) return;
-        backdropProgress.value = withTiming(1, {
-          duration: ENTER_BACKDROP_MS,
-          easing: IOS_SHEET_EASING,
-        });
-        sheetOffset.value = withTiming(0, {
-          duration: ENTER_SHEET_MS,
-          easing: IOS_SHEET_EASING,
-        });
-      });
+      layoutReadyRef.current = true;
+      startEnterAnimation();
     },
-    [backdropProgress, fallbackTravel, reduceMotion, sheetOffset, sheetOpacity],
+    [startEnterAnimation],
   );
+
+  // Safety fallback in case a platform skips `onShow` after layout completes.
+  useEffect(() => {
+    if (!visible || enteredRef.current) return;
+    const fallbackTimer = setTimeout(() => {
+      modalShownRef.current = true;
+      layoutReadyRef.current = true;
+      startEnterAnimation();
+    }, 120);
+    return () => clearTimeout(fallbackTimer);
+  }, [visible, startEnterAnimation]);
 
   useEffect(() => {
     if (visible) return;
@@ -383,7 +413,7 @@ function AddScheduleSheet({
     } else {
       sheetOffset.value = withTiming(exitTravel, {
         duration: exitMs,
-        easing: IOS_SHEET_EASING,
+        easing: SHEET_EXIT_EASING,
       });
     }
     const timer = setTimeout(onExited, exitMs + 24);
@@ -637,6 +667,7 @@ function AddScheduleSheet({
       animationType="none"
       transparent
       statusBarTranslucent
+      onShow={onModalShow}
       onRequestClose={
         appAlert
           ? closeAppAlert
@@ -682,6 +713,7 @@ function AddScheduleSheet({
           </Animated.View>
           <Animated.View
             onLayout={onSheetLayout}
+            renderToHardwareTextureAndroid
             className="max-h-[92%] rounded-t-3xl bg-white px-5 pt-4"
             style={[
               {
