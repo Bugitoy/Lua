@@ -36,6 +36,13 @@ let trackingDay: string | null = null;
 let lastFix: BackgroundFix | null = null;
 let pendingChange: Promise<void> = Promise.resolve();
 let askedForNotifications = false;
+/**
+ * `expo-task-manager` persists task registration in SharedPreferences across app
+ * kills even when `killServiceOnDestroy: true` stopped the Android foreground
+ * service. Track whether this app launch has actively started the service so a
+ * fresh launch always re-binds `LocationTaskService` cleanly.
+ */
+let startedInThisSession = false;
 
 function todayKey(): string {
   return new Date().toDateString();
@@ -85,7 +92,10 @@ async function askForNotificationsOnce(): Promise<void> {
 
 async function startTracking(): Promise<void> {
   trackingDay = todayKey();
-  if (await Location.hasStartedLocationUpdatesAsync(BACKGROUND_TRACKING_TASK)) {
+  const alreadyRegistered = await Location.hasStartedLocationUpdatesAsync(
+    BACKGROUND_TRACKING_TASK,
+  );
+  if (startedInThisSession && alreadyRegistered) {
     return;
   }
 
@@ -97,6 +107,12 @@ async function startTracking(): Promise<void> {
     if (!background.granted) return;
   } else {
     await askForNotificationsOnce();
+  }
+
+  // Clear stale task registration left behind by a killed previous session so
+  // Android cleanly starts a fresh foreground service with its notification.
+  if (alreadyRegistered) {
+    await Location.stopLocationUpdatesAsync(BACKGROUND_TRACKING_TASK);
   }
 
   lastFix = null;
@@ -114,21 +130,27 @@ async function startTracking(): Promise<void> {
       killServiceOnDestroy: true,
     },
   });
+  startedInThisSession = true;
 }
 
 async function stopTracking(): Promise<void> {
   trackingDay = null;
+  startedInThisSession = false;
   if (await Location.hasStartedLocationUpdatesAsync(BACKGROUND_TRACKING_TASK)) {
     await Location.stopLocationUpdatesAsync(BACKGROUND_TRACKING_TASK);
   }
 }
 
 /** Applies start/stop requests one at a time so they can't interleave. */
-function enqueue(change: () => Promise<void>): Promise<void> {
-  pendingChange = pendingChange.then(change).catch(() => {
-    // Leave tracking as-is; the next app-state or goal change retries.
-  });
-  return pendingChange;
+function enqueue(change: () => Promise<void>): Promise<boolean> {
+  let ok = true;
+  pendingChange = pendingChange
+    .then(change)
+    .catch(() => {
+      ok = false;
+      // Leave tracking as-is; caller or next app-state/goal change retries.
+    });
+  return pendingChange.then(() => ok);
 }
 
 TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
@@ -180,6 +202,27 @@ export function useBackgroundTracking(): void {
 
   useEffect(() => {
     if (!onScreen || !prefsLoaded) return;
-    void enqueue(goalsPending && screenOffTracking ? startTracking : stopTracking);
+    if (!goalsPending || !screenOffTracking) {
+      void enqueue(stopTracking);
+      return;
+    }
+
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    const attemptStart = (retriesLeft: number) => {
+      if (cancelled) return;
+      void enqueue(startTracking).then((ok) => {
+        if (ok || cancelled || retriesLeft <= 0) return;
+        // Android can briefly reject foreground-service start while an OS permission
+        // dialog finishes dismissing; retry once the activity is top-resumed.
+        retryTimer = setTimeout(() => attemptStart(retriesLeft - 1), 1000);
+      });
+    };
+
+    attemptStart(3);
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [onScreen, goalsPending, screenOffTracking, prefsLoaded]);
 }
