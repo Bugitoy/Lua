@@ -202,6 +202,7 @@ const UserSpriteMarker = memo(function UserSpriteMarker({
             anchor={{ x: 0.5, y: customSprites.anchorY }}
             image={poseImage}
             opacity={active ? 1 : 0}
+            style={{ opacity: active ? 1 : 0 }}
             tracksViewChanges={false}
             zIndex={active ? 999 : 998}
             onPress={onPress}
@@ -418,26 +419,30 @@ function GeoMapViewImpl({
           />
         ) : null}
 
-        {scheduledItems.map((item) => (
-          <Circle
-            key={`glow-${item.id}`}
-            center={{ latitude: item.latitude, longitude: item.longitude }}
-            radius={GOAL_GLOW_RADIUS_METERS}
-            fillColor={
-              item.completed ? GOAL_COMPLETED_FILL : GOAL_PENDING_FILL
-            }
-            strokeColor={
-              item.completed ? GOAL_COMPLETED_STROKE : GOAL_PENDING_STROKE
-            }
-            strokeWidth={1.5}
-          />
-        ))}
+        {scheduledItems.map((item) => {
+          const isReachedOrDone = item.completed || item.reachedAtMs != null;
+          return (
+            <Circle
+              key={`glow-${item.id}`}
+              center={{ latitude: item.latitude, longitude: item.longitude }}
+              radius={GOAL_GLOW_RADIUS_METERS}
+              fillColor={
+                isReachedOrDone ? GOAL_COMPLETED_FILL : GOAL_PENDING_FILL
+              }
+              strokeColor={
+                isReachedOrDone ? GOAL_COMPLETED_STROKE : GOAL_PENDING_STROKE
+              }
+              strokeWidth={1.5}
+            />
+          );
+        })}
 
         {scheduledItems.map((item) => {
-          const pin = item.completed ? mapPins.goalCompleted : mapPins.goalPending;
+          const isReachedOrDone = item.completed || item.reachedAtMs != null;
+          const pin = isReachedOrDone ? mapPins.goalCompleted : mapPins.goalPending;
           return (
             <Marker
-              key={`pin-${item.id}`}
+              key={`pin-${item.id}-${isReachedOrDone ? "green" : "amber"}`}
               coordinate={{
                 latitude: item.latitude,
                 longitude: item.longitude,
@@ -445,7 +450,7 @@ function GeoMapViewImpl({
               onPress={select ? () => select({ kind: "goal", id: item.id }) : undefined}
               image={pin?.image}
               anchor={pin ? { x: 0.5, y: pin.anchorY } : undefined}
-              pinColor={pin ? undefined : item.completed ? LUA_GREEN : GOAL_PENDING_PIN}
+              pinColor={pin ? undefined : isReachedOrDone ? LUA_GREEN : GOAL_PENDING_PIN}
               tracksViewChanges={false}
               zIndex={100}
             />
