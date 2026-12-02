@@ -288,9 +288,9 @@ export function NearbyLocationSearchField({
                 </View>
               </Pressable>
             ) : null}
-            {results.map((place) => (
+            {results.map((place, idx) => (
               <Pressable
-                key={place.id}
+                key={`${place.id}-${idx}`}
                 onPress={() => pick(place)}
                 className="border-b border-neutral-100 px-4 py-3 active:bg-neutral-50"
               >

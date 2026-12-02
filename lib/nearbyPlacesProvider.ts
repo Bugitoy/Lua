@@ -357,6 +357,7 @@ async function queryPhoton({
     : Math.max(radiusMeters * 1.35, radiusMeters + 500);
 
   const mapped: NearbyPlace[] = [];
+  const seenIds = new Set<string>();
   let hasTargetedHouseMatch = false;
 
   for (const f of features) {
@@ -365,6 +366,9 @@ async function queryPhoton({
     if (!pt) continue;
     const distance = haversineMeters(origin, pt);
     if (!worldwide && distance > maxDist) continue;
+    const id = photonStableId(props, pt.latitude, pt.longitude);
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
     const title = photonTitle(props);
     const region = photonRegion(props);
     const hn =
@@ -375,7 +379,7 @@ async function queryPhoton({
       hasTargetedHouseMatch = true;
     }
     mapped.push({
-      id: photonStableId(props, pt.latitude, pt.longitude),
+      id,
       title,
       latitude: pt.latitude,
       longitude: pt.longitude,
