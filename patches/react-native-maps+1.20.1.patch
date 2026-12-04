@@ -1,0 +1,51 @@
+diff --git a/node_modules/react-native-maps/android/build.gradle b/node_modules/react-native-maps/android/build.gradle
+index 067a913..1220b4c 100644
+--- a/node_modules/react-native-maps/android/build.gradle
++++ b/node_modules/react-native-maps/android/build.gradle
+@@ -63,7 +63,7 @@ repositories {
+ dependencies {
+   implementation 'com.facebook.react:react-native:+'
+   implementation "com.google.android.gms:play-services-base:${safeExtGet('playServicesVersion', '18.2.0')}"
+-  implementation "com.google.android.gms:play-services-maps:${safeExtGet('playServicesVersion', '18.2.0')}"
++  implementation "com.google.android.gms:play-services-maps:19.0.0"
+   implementation "com.google.android.gms:play-services-location:21.0.1"
+   implementation 'com.google.maps.android:android-maps-utils:3.8.2'
+   implementation "androidx.work:work-runtime:2.7.1"
+diff --git a/node_modules/react-native-maps/android/src/main/java/com/rnmaps/maps/MapView.java b/node_modules/react-native-maps/android/src/main/java/com/rnmaps/maps/MapView.java
+index a193a47..b1d1d74 100644
+--- a/node_modules/react-native-maps/android/src/main/java/com/rnmaps/maps/MapView.java
++++ b/node_modules/react-native-maps/android/src/main/java/com/rnmaps/maps/MapView.java
+@@ -45,6 +45,7 @@ import com.google.android.gms.maps.OnMapReadyCallback;
+ import com.google.android.gms.maps.Projection;
+ import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+ import com.google.android.gms.maps.model.CameraPosition;
++import com.google.android.gms.maps.model.MapColorScheme;
+ import com.google.android.gms.maps.model.GroundOverlay;
+ import com.google.android.gms.maps.model.IndoorBuilding;
+ import com.google.android.gms.maps.model.IndoorLevel;
+@@ -169,10 +170,15 @@ public class MapView extends com.google.android.gms.maps.MapView implements Goog
+     return superContext;
+   }
+ 
++  private static GoogleMapOptions withLightColorScheme(GoogleMapOptions options) {
++    GoogleMapOptions result = options != null ? options : new GoogleMapOptions();
++    return result.mapColorScheme(MapColorScheme.LIGHT);
++  }
++
+   public MapView(ThemedReactContext reactContext, ReactApplicationContext appContext,
+                  MapManager manager,
+                  GoogleMapOptions googleMapOptions) {
+-    super(getNonBuggyContext(reactContext, appContext), googleMapOptions);
++    super(getNonBuggyContext(reactContext, appContext), withLightColorScheme(googleMapOptions));
+ 
+     this.manager = manager;
+     this.context = reactContext;
+@@ -240,6 +246,8 @@ public class MapView extends com.google.android.gms.maps.MapView implements Goog
+       return;
+     }
+     this.map = map;
++    // Luarly is light-only: keep the map light even when the device is in dark mode.
++    map.setMapColorScheme(MapColorScheme.LIGHT);
+ 
+     markerManager = new MarkerManager(map);
+     markerCollection = markerManager.newCollection();

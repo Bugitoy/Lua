@@ -8,7 +8,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "web:legal": "node scripts/build-web-legal.js"
+    "web:legal": "node scripts/build-web-legal.js",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo-google-fonts/pixelify-sans": "^0.4.2",
@@ -65,6 +66,7 @@
     "@types/react": "~19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
+    "patch-package": "^8.0.1",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.2",
     "typescript": "~5.9.2"
