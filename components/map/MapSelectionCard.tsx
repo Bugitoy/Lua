@@ -13,6 +13,7 @@ import Animated, {
   useSharedValue,
   withSpring,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 
 import { formatXp } from "@/components/achievements/theme";
@@ -68,6 +69,8 @@ const CARD_SHADOW = {
 
 const PHONE_SLIDE_Y = 40;
 const PHONE_SPRING = { damping: 18, stiffness: 220, mass: 0.9 } as const;
+/** Same feel as the card's spring, but clamped: the button travels much further, so an overshoot would read as a bounce. */
+const RECENTER_LIFT_SPRING = { ...PHONE_SPRING, overshootClamping: true } as const;
 
 function selectionKey(selection: MapSelection | null): string | null {
   if (!selection) return null;
@@ -102,10 +105,11 @@ type MapSelectionCardProps = {
   onCompareFriend?: (friend: FriendCompareTarget) => void;
   onInviteGoal?: (goal: ScheduledItem) => void;
   /**
-   * Reports how far up from the screen bottom the card reaches along the right
-   * edge (0 when it isn't there), so the map's recenter button can sit above it.
+   * Animated by the card: how far the map's recenter button (bottom-right) must
+   * rise to clear the card, 0 when the card isn't covering the right edge.
+   * A shared value so the button moves on the UI thread without re-rendering the map.
    */
-  onRightEdgeCoverChange?: (px: number) => void;
+  recenterLift?: SharedValue<number>;
 };
 
 /**
@@ -127,7 +131,7 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
     onClose,
     onOpenYou,
     healthBar,
-    onRightEdgeCoverChange,
+    recenterLift,
   } = props;
   const { t } = useTranslation();
   const { isWide, windowWidth, windowHeight } = useScreenLayout();
@@ -281,13 +285,23 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
   // Phones: only while a card is open (drop to 0 as soon as it starts closing).
   // Tablets: the unified card is always there, but in landscape it stops short of the right edge.
   const coversRightEdge = hasUnifiedTabletCard ? !isLandscapeTablet : selection != null && !gone;
-  const cardBottom = bottomInset + (hasUnifiedTabletCard ? TABLET_BOTTOM_OFFSET : 12);
-  const rightEdgeCover =
-    coversRightEdge && cardSize.height > 0 ? Math.round(cardBottom + cardSize.height) : 0;
+  // The button rests 12px above the bottom; to keep that 12px gap above the card it rises by the
+  // card's offset from the bottom plus its height.
+  const cardOffset = hasUnifiedTabletCard ? TABLET_BOTTOM_OFFSET : 12;
+  const liftTarget =
+    coversRightEdge && cardSize.height > 0 ? Math.round(cardOffset + cardSize.height) : 0;
 
   useEffect(() => {
-    onRightEdgeCoverChange?.(rightEdgeCover);
-  }, [rightEdgeCover, onRightEdgeCoverChange]);
+    if (!recenterLift) return;
+    if (reducedMotion) {
+      recenterLift.value = liftTarget;
+      return;
+    }
+    recenterLift.value =
+      liftTarget > 0
+        ? withSpring(liftTarget, RECENTER_LIFT_SPRING)
+        : withTiming(0, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }, [liftTarget, recenterLift, reducedMotion]);
 
   if (!showCollapsedHealthOnly && (!active || gone)) {
     return reactorsTarget ? (

@@ -1,6 +1,7 @@
 import { useIsFocused } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
+import { useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FriendCompareModal, type FriendCompareTarget } from "@/components/friends/FriendCompareModal";
@@ -264,10 +265,9 @@ export default function MapScreen() {
     ],
   );
 
-  // The recenter button sits bottom-right, lifted above the selection card while it's open.
-  const [selectionCardCover, setSelectionCardCover] = useState(0);
-  const recenterButtonBottom =
-    selectionCardCover > 0 ? selectionCardCover + 12 : insets.bottom + 12;
+  // The recenter button rests bottom-right; the selection card animates this lift so the button
+  // rises above it on the UI thread, without re-rendering this screen or the map.
+  const recenterLift = useSharedValue(0);
 
   return (
     <View className="flex-1 bg-neutral-100">
@@ -281,7 +281,8 @@ export default function MapScreen() {
         friendPins={friendPins}
         onSetDestination={handleSetDestination}
         onSelect={handleSelect}
-        recenterButtonBottom={recenterButtonBottom}
+        recenterButtonBottom={insets.bottom + 12}
+        recenterButtonLift={recenterLift}
       />
 
       <View className="absolute inset-0 z-10" pointerEvents="box-none">
@@ -306,7 +307,7 @@ export default function MapScreen() {
             onReactToPin={handleReactToPin}
             onCompareFriend={setCompareFriend}
             onInviteGoal={handleInviteGoalFromMap}
-            onRightEdgeCoverChange={setSelectionCardCover}
+            recenterLift={recenterLift}
           />
         </View>
       </View>

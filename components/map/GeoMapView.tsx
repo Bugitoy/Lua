@@ -3,13 +3,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Reanimated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Reanimated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import MapView, {
   AnimatedRegion,
   Circle,
@@ -90,8 +84,10 @@ type GeoMapViewProps = {
   onSelect?: (selection: MapSelection | null) => void;
   /** When false the map ignores taps, hides the recenter button, and disables long-press destination drops. */
   interactive?: boolean;
-  /** Distance from the map's bottom edge to the recenter button (bottom-right corner); it glides to new values. */
+  /** Resting distance from the map's bottom edge to the recenter button (bottom-right corner). */
   recenterButtonBottom?: number;
+  /** Animated amount the recenter button rises from its resting spot, e.g. to clear a bottom card. */
+  recenterButtonLift?: SharedValue<number>;
 };
 
 function regionFor(latitude: number, longitude: number): Region {
@@ -234,6 +230,7 @@ function GeoMapViewImpl({
   onSelect,
   interactive = true,
   recenterButtonBottom = RECENTER_BUTTON_DEFAULT_BOTTOM,
+  recenterButtonLift,
 }: GeoMapViewProps) {
   const { t } = useTranslation();
   const mapPins = useMapPinBitmaps();
@@ -525,6 +522,7 @@ function GeoMapViewImpl({
       {interactive ? (
         <RecenterButton
           bottom={recenterButtonBottom}
+          lift={recenterButtonLift}
           label={t("a11y.recenterOnMe")}
           onPress={recenterOnUser}
         />
@@ -543,29 +541,30 @@ function GeoMapViewImpl({
 
 const RECENTER_BUTTON_DEFAULT_BOTTOM = 12;
 
-/** Bottom-right recenter button; slides up and down to stay clear of the selection card. */
+/**
+ * Bottom-right recenter button. `lift` is animated by whoever owns it (the selection card), and
+ * drives a transform on the UI thread, so the button moves without re-rendering the map.
+ */
 function RecenterButton({
   bottom,
+  lift,
   label,
   onPress,
 }: {
   bottom: number;
+  lift?: SharedValue<number>;
   label: string;
   onPress: () => void;
 }) {
-  const reducedMotion = useReducedMotion();
-  const animatedBottom = useSharedValue(bottom);
-
-  useEffect(() => {
-    animatedBottom.value = reducedMotion
-      ? bottom
-      : withTiming(bottom, { duration: 220, easing: Easing.out(Easing.cubic) });
-  }, [bottom, reducedMotion, animatedBottom]);
-
-  const animatedStyle = useAnimatedStyle(() => ({ bottom: animatedBottom.value }));
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: lift ? -lift.value : 0 }],
+  }));
 
   return (
-    <Reanimated.View style={[styles.recenterSlot, animatedStyle]} pointerEvents="box-none">
+    <Reanimated.View
+      style={[styles.recenterSlot, { bottom }, animatedStyle]}
+      pointerEvents="box-none"
+    >
       <Pressable
         accessibilityLabel={label}
         onPress={onPress}
