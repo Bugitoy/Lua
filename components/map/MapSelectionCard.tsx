@@ -101,6 +101,11 @@ type MapSelectionCardProps = {
   onReactToPin?: (pinId: string, reaction: PinReaction) => void;
   onCompareFriend?: (friend: FriendCompareTarget) => void;
   onInviteGoal?: (goal: ScheduledItem) => void;
+  /**
+   * Reports how far up from the screen bottom the card reaches along the right
+   * edge (0 when it isn't there), so the map's recenter button can sit above it.
+   */
+  onRightEdgeCoverChange?: (px: number) => void;
 };
 
 /**
@@ -122,6 +127,7 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
     onClose,
     onOpenYou,
     healthBar,
+    onRightEdgeCoverChange,
   } = props;
   const { t } = useTranslation();
   const { isWide, windowWidth, windowHeight } = useScreenLayout();
@@ -271,6 +277,17 @@ export const MapSelectionCard = memo(function MapSelectionCard(props: MapSelecti
   }, [gone, selection, onClose]);
 
   const showCollapsedHealthOnly = hasUnifiedTabletCard && (!active || gone);
+
+  // Phones: only while a card is open (drop to 0 as soon as it starts closing).
+  // Tablets: the unified card is always there, but in landscape it stops short of the right edge.
+  const coversRightEdge = hasUnifiedTabletCard ? !isLandscapeTablet : selection != null && !gone;
+  const cardBottom = bottomInset + (hasUnifiedTabletCard ? TABLET_BOTTOM_OFFSET : 12);
+  const rightEdgeCover =
+    coversRightEdge && cardSize.height > 0 ? Math.round(cardBottom + cardSize.height) : 0;
+
+  useEffect(() => {
+    onRightEdgeCoverChange?.(rightEdgeCover);
+  }, [rightEdgeCover, onRightEdgeCoverChange]);
 
   if (!showCollapsedHealthOnly && (!active || gone)) {
     return reactorsTarget ? (

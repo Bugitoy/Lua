@@ -264,11 +264,10 @@ export default function MapScreen() {
     ],
   );
 
-  // The health card covers the map's top-right corner, so the recenter button sits just below it.
-  const [cardAreaTop, setCardAreaTop] = useState<number | null>(null);
-  const [healthCardEnd, setHealthCardEnd] = useState<number | null>(null);
-  const healthCardBottom =
-    cardAreaTop != null && healthCardEnd != null ? cardAreaTop + healthCardEnd : null;
+  // The recenter button sits bottom-right, lifted above the selection card while it's open.
+  const [selectionCardCover, setSelectionCardCover] = useState(0);
+  const recenterButtonBottom =
+    selectionCardCover > 0 ? selectionCardCover + 12 : insets.bottom + 12;
 
   return (
     <View className="flex-1 bg-neutral-100">
@@ -282,29 +281,13 @@ export default function MapScreen() {
         friendPins={friendPins}
         onSetDestination={handleSetDestination}
         onSelect={handleSelect}
-        recenterButtonTop={
-          !isWide && healthCardBottom != null ? healthCardBottom + 10 : undefined
-        }
+        recenterButtonBottom={recenterButtonBottom}
       />
 
       <View className="absolute inset-0 z-10" pointerEvents="box-none">
         <MapTopBar topInset={insets.top} />
-        <View
-          className="flex-1"
-          pointerEvents="box-none"
-          onLayout={(e) => setCardAreaTop(e.nativeEvent.layout.y)}
-        >
-          {isWide ? null : (
-            <View
-              pointerEvents="box-none"
-              onLayout={(e) => {
-                const { y, height } = e.nativeEvent.layout;
-                setHealthCardEnd(y + height);
-              }}
-            >
-              <MapHealthBarCard {...healthBarData} />
-            </View>
-          )}
+        <View className="flex-1" pointerEvents="box-none">
+          {isWide ? null : <MapHealthBarCard {...healthBarData} />}
           <MapSelectionCard
             selection={selection}
             scheduledItems={scheduledItems}
@@ -323,6 +306,7 @@ export default function MapScreen() {
             onReactToPin={handleReactToPin}
             onCompareFriend={setCompareFriend}
             onInviteGoal={handleInviteGoalFromMap}
+            onRightEdgeCoverChange={setSelectionCardCover}
           />
         </View>
       </View>

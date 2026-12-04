@@ -3,6 +3,13 @@ import { useIsFocused } from "@react-navigation/native";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import MapView, {
   AnimatedRegion,
   Circle,
@@ -83,8 +90,8 @@ type GeoMapViewProps = {
   onSelect?: (selection: MapSelection | null) => void;
   /** When false the map ignores taps, hides the recenter button, and disables long-press destination drops. */
   interactive?: boolean;
-  /** Distance from the map's top edge to the recenter button, e.g. to sit it below an overlay card. */
-  recenterButtonTop?: number;
+  /** Distance from the map's bottom edge to the recenter button (bottom-right corner); it glides to new values. */
+  recenterButtonBottom?: number;
 };
 
 function regionFor(latitude: number, longitude: number): Region {
@@ -226,7 +233,7 @@ function GeoMapViewImpl({
   onSetDestination,
   onSelect,
   interactive = true,
-  recenterButtonTop,
+  recenterButtonBottom = RECENTER_BUTTON_DEFAULT_BOTTOM,
 }: GeoMapViewProps) {
   const { t } = useTranslation();
   const mapPins = useMapPinBitmaps();
@@ -516,17 +523,11 @@ function GeoMapViewImpl({
       </MapView>
 
       {interactive ? (
-        <Pressable
-          accessibilityLabel={t("a11y.recenterOnMe")}
+        <RecenterButton
+          bottom={recenterButtonBottom}
+          label={t("a11y.recenterOnMe")}
           onPress={recenterOnUser}
-          style={[
-            styles.recenterButton,
-            recenterButtonTop != null ? { top: recenterButtonTop } : null,
-          ]}
-          hitSlop={8}
-        >
-          <Ionicons name="locate" size={18} color="#111827" />
-        </Pressable>
+        />
       ) : null}
 
       {interactive && !currentLocation ? (
@@ -537,6 +538,43 @@ function GeoMapViewImpl({
         </View>
       ) : null}
     </View>
+  );
+}
+
+const RECENTER_BUTTON_DEFAULT_BOTTOM = 12;
+
+/** Bottom-right recenter button; slides up and down to stay clear of the selection card. */
+function RecenterButton({
+  bottom,
+  label,
+  onPress,
+}: {
+  bottom: number;
+  label: string;
+  onPress: () => void;
+}) {
+  const reducedMotion = useReducedMotion();
+  const animatedBottom = useSharedValue(bottom);
+
+  useEffect(() => {
+    animatedBottom.value = reducedMotion
+      ? bottom
+      : withTiming(bottom, { duration: 220, easing: Easing.out(Easing.cubic) });
+  }, [bottom, reducedMotion, animatedBottom]);
+
+  const animatedStyle = useAnimatedStyle(() => ({ bottom: animatedBottom.value }));
+
+  return (
+    <Reanimated.View style={[styles.recenterSlot, animatedStyle]} pointerEvents="box-none">
+      <Pressable
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={styles.recenterButton}
+        hitSlop={8}
+      >
+        <Ionicons name="locate" size={18} color="#111827" />
+      </Pressable>
+    </Reanimated.View>
   );
 }
 
@@ -556,10 +594,11 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 12,
   },
-  recenterButton: {
+  recenterSlot: {
     position: "absolute",
-    top: 96,
     right: 12,
+  },
+  recenterButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
