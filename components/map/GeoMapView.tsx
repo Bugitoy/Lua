@@ -83,6 +83,8 @@ type GeoMapViewProps = {
   onSelect?: (selection: MapSelection | null) => void;
   /** When false the map ignores taps, hides the recenter button, and disables long-press destination drops. */
   interactive?: boolean;
+  /** Distance from the map's top edge to the recenter button, e.g. to sit it below an overlay card. */
+  recenterButtonTop?: number;
 };
 
 function regionFor(latitude: number, longitude: number): Region {
@@ -224,6 +226,7 @@ function GeoMapViewImpl({
   onSetDestination,
   onSelect,
   interactive = true,
+  recenterButtonTop,
 }: GeoMapViewProps) {
   const { t } = useTranslation();
   const mapPins = useMapPinBitmaps();
@@ -516,7 +519,10 @@ function GeoMapViewImpl({
         <Pressable
           accessibilityLabel={t("a11y.recenterOnMe")}
           onPress={recenterOnUser}
-          style={styles.recenterButton}
+          style={[
+            styles.recenterButton,
+            recenterButtonTop != null ? { top: recenterButtonTop } : null,
+          ]}
           hitSlop={8}
         >
           <Ionicons name="locate" size={18} color="#111827" />

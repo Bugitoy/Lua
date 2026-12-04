@@ -264,6 +264,12 @@ export default function MapScreen() {
     ],
   );
 
+  // The health card covers the map's top-right corner, so the recenter button sits just below it.
+  const [cardAreaTop, setCardAreaTop] = useState<number | null>(null);
+  const [healthCardEnd, setHealthCardEnd] = useState<number | null>(null);
+  const healthCardBottom =
+    cardAreaTop != null && healthCardEnd != null ? cardAreaTop + healthCardEnd : null;
+
   return (
     <View className="flex-1 bg-neutral-100">
       <GeoMapView
@@ -276,12 +282,29 @@ export default function MapScreen() {
         friendPins={friendPins}
         onSetDestination={handleSetDestination}
         onSelect={handleSelect}
+        recenterButtonTop={
+          !isWide && healthCardBottom != null ? healthCardBottom + 10 : undefined
+        }
       />
 
       <View className="absolute inset-0 z-10" pointerEvents="box-none">
         <MapTopBar topInset={insets.top} />
-        <View className="flex-1" pointerEvents="box-none">
-          {isWide ? null : <MapHealthBarCard {...healthBarData} />}
+        <View
+          className="flex-1"
+          pointerEvents="box-none"
+          onLayout={(e) => setCardAreaTop(e.nativeEvent.layout.y)}
+        >
+          {isWide ? null : (
+            <View
+              pointerEvents="box-none"
+              onLayout={(e) => {
+                const { y, height } = e.nativeEvent.layout;
+                setHealthCardEnd(y + height);
+              }}
+            >
+              <MapHealthBarCard {...healthBarData} />
+            </View>
+          )}
           <MapSelectionCard
             selection={selection}
             scheduledItems={scheduledItems}
