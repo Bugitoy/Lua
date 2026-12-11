@@ -11,6 +11,13 @@ Lua is a walking app with a pixel-art companion. You set goals at real places on
 
 Built with Expo (SDK 54), Expo Router, React Native, NativeWind, Skia and react-native-maps.
 
+## Screenshots
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/01_walk_to_unlock.jpg" width="170" alt="Map"><br><sub><b>Map</b></sub></td><td align="center"><img src="docs/screenshots/02_plan_real_places.jpg" width="170" alt="Schedule"><br><sub><b>Schedule</b></sub></td><td align="center"><img src="docs/screenshots/03_real_stakes_health.jpg" width="170" alt="Lua is critical"><br><sub><b>Lua is critical</b></sub></td><td align="center"><img src="docs/screenshots/04_keep_lua_thriving.jpg" width="170" alt="Lua is healthy"><br><sub><b>Lua is healthy</b></sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/05_customize_lua.jpg" width="170" alt="Wardrobe"><br><sub><b>Wardrobe</b></sub></td><td align="center"><img src="docs/screenshots/06_todays_xp.jpg" width="170" alt="Today's XP"><br><sub><b>Today's XP</b></sub></td><td align="center"><img src="docs/screenshots/07_stats_momentum.jpg" width="170" alt="Stats"><br><sub><b>Stats</b></sub></td><td align="center"><img src="docs/screenshots/08_friends_leaderboard.jpg" width="170" alt="Leaderboard"><br><sub><b>Leaderboard</b></sub></td></tr>
+</table>
+
 ## Current state
 
 The app runs fully on the phone. Everything is saved locally with AsyncStorage. Accounts are optional: signing in with an email and password (Supabase Auth) gives you a username and friend code, and copies your XP, streak, Lua's outfit and each day's stats to Supabase. Nothing comes back down except your username and display name. Friends aren't built yet, the leaderboard still uses sample players, and buying a costume doesn't charge anything yet.
